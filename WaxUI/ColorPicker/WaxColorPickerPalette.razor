@@ -3,6 +3,7 @@
 @using WaxUI.Slider
 @implements IAsyncDisposable
 @inject IJSRuntime Js
+@inject Microsoft.Extensions.Logging.ILoggerFactory LoggerFactory
 
 <div @ref="_fieldRef"
      role="slider"
@@ -15,7 +16,7 @@
      class="@FieldClass"
      style="@($"background-color: {HueHex}")"
      @onpointerdown="OnFieldPointerDownAsync"
-     @onpointermove="OnFieldPointerMove"
+     @attributes="DragMoveAttributes"
      @onpointerup="OnFieldPointerUpAsync"
      @onpointercancel="OnFieldPointerUpAsync"
      @onkeydown="OnFieldKeyDownAsync">
@@ -130,7 +131,7 @@
     /// <summary>The current pair of HSV and alpha, as the sliders and field see it.</summary>
     private (double Hue, int Saturation, int Value, int Alpha) Current => (Hue, Saturation, Value, Alpha);
 
-    protected override void OnInitialized() => _jsInterop = new WaxJsModule(Js, WaxModulePaths.ColorPicker);
+    protected override void OnInitialized() => _jsInterop = new WaxJsModule(Js, WaxModulePaths.ColorPicker, LoggerFactory.CreateLogger(WaxJsModule.LoggerCategory), Assets);
 
     /// <summary>
     /// Installs the native arrow-key scroll guard (Blazor handlers cannot preventDefault) once the
@@ -176,6 +177,18 @@
         _dragging = true;
         await OnEditingChanged.InvokeAsync(true);
     }
+
+    // pointermove is only subscribed while dragging, so hovering the field sends no
+    // events over the circuit.
+    private static readonly IReadOnlyDictionary<string, object> NoAttributes = new Dictionary<string, object>();
+    private IReadOnlyDictionary<string, object>? _dragMoveAttributes;
+
+    private IReadOnlyDictionary<string, object> DragMoveAttributes => _dragging
+        ? _dragMoveAttributes ??= new Dictionary<string, object>
+        {
+            ["onpointermove"] = EventCallback.Factory.Create<PointerEventArgs>(this, OnFieldPointerMove),
+        }
+        : NoAttributes;
 
     private void OnFieldPointerMove(PointerEventArgs e)
     {

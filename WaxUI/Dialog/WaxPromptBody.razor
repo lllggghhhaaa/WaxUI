@@ -1,17 +1,19 @@
 @using WaxUI.Button
 @using WaxUI.TextField
 
-<div @onkeydown="HandleKeyDown">
-    <WaxDialog Open="true"
-               Title="@Request.Title"
-               Description="@Request.Description"
-               Error="@_error"
-               ConfirmText="@(Request.ConfirmText ?? "Confirm")"
-               CancelText="@(Request.CancelText ?? "Cancel")"
-               ConfirmVariant="@ConfirmVariant"
-               OnClosed="HandleCancel"
-               OnConfirm="HandleConfirm"
-               Class="@Request.Class">
+<WaxDialog Open="@(!Context.IsResolved)"
+           Title="@Request.Title"
+           Description="@Request.Description"
+           Error="@_error"
+           ConfirmText="@(Request.ConfirmText ?? "Confirm")"
+           CancelText="@(Request.CancelText ?? "Cancel")"
+           ConfirmVariant="@ConfirmVariant"
+           CloseOnEscape="@Request.CloseOnEscape"
+           OnClosed="HandleCancel"
+           OnConfirm="HandleConfirm"
+           Class="@Request.Class">
+    @* Enter submits only from the field itself, not from the footer buttons. *@
+    <div @onkeydown="HandleKeyDown">
         <WaxTextField Label="@Request.Label"
                       Placeholder="@Request.Placeholder"
                       @bind-Value="_value"
@@ -21,8 +23,8 @@
                       inputmode="@Request.Inputmode"
                       maxlength="@MaxLengthText"
                       autocomplete="@Request.Autocomplete"/>
-    </WaxDialog>
-</div>
+    </div>
+</WaxDialog>
 
 @code {
     [Parameter, EditorRequired] public WaxDialogContext<string?> Context { get; set; } = null!;
@@ -42,7 +44,8 @@
 
     private void HandleKeyDown(KeyboardEventArgs args)
     {
-        if (args.Key == "Enter")
+        // Ignore Enter that commits an IME composition (CJK input etc.).
+        if (args.Key == "Enter" && !args.IsComposing && !args.Repeat)
             HandleConfirm();
     }
 

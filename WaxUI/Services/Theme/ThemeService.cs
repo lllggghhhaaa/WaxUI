@@ -1,118 +1,59 @@
-﻿using Microsoft.JSInterop;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.JSInterop;
 
 namespace WaxUI.Services.Theme;
 
-public sealed class ThemeService(IJSRuntime js)
-    : IThemeService, IAsyncDisposable
+/// <summary>
+/// Default <see cref="IThemeService"/>: persists the theme preference through
+/// Scripts/theme.ts and applies it to the document. State is committed only after the
+/// browser side succeeded, so <see cref="CurrentTheme"/> never runs ahead of the page.
+/// </summary>
+public sealed class ThemeService : IThemeService, IAsyncDisposable
 {
-    private const string ModulePath = WaxModulePaths.Theme;
+    private readonly WaxJsModule _js;
 
-    private readonly SemaphoreSlim _moduleGate = new(1, 1);
-    private IJSObjectReference? _module;
+    public ThemeService(IJSRuntime js)
+        : this(js, NullLoggerFactory.Instance)
+    {
+    }
+
+    public ThemeService(IJSRuntime js, ILoggerFactory loggerFactory)
+    {
+        ArgumentNullException.ThrowIfNull(loggerFactory);
+        _js = new WaxJsModule(js, WaxModulePaths.Theme, loggerFactory.CreateLogger(WaxJsModule.LoggerCategory));
+    }
 
     public ThemeMode CurrentTheme { get; private set; } = ThemeMode.System;
 
     public event Action? ThemeChanged;
 
-    private async ValueTask<IJSObjectReference> GetModuleAsync()
-    {
-        if (_module is not null)
-            return _module;
-
-        await _moduleGate.WaitAsync();
-        try
-        {
-            if (_module is not null)
-                return _module;
-
-#pragma warning disable BL0016 // Import failures are relayed through the guarded public boundaries that call this helper.
-            var module = await js.InvokeAsync<IJSObjectReference>("import", ModulePath);
-#pragma warning restore BL0016
-
-            _module = module;
-
-            return module;
-        }
-        finally
-        {
-            _moduleGate.Release();
-        }
-    }
-
     public async Task InitializeAsync()
     {
+        // During prerendering the calls don't run (ThemePreloader.razor has already applied
+        // the stored theme before hydration); nothing is committed until they do.
+        var (read, value) = await _js.TryInvokeAsync<string?>("getTheme");
+        if (!read) return;
+
         var theme = ThemeMode.System;
 
-        try
-        {
-            var module = await GetModuleAsync();
+        // IsDefined: TryParse also accepts numbers ("7") and flag combinations.
+        if (Enum.TryParse<ThemeMode>(value, true, out var stored) && Enum.IsDefined(stored))
+            theme = stored;
 
-            var value = await module.InvokeAsync<string?>("getTheme");
+        var (applied, _) = await _js.TryInvokeAsync<object?>("applyTheme", theme.ToString());
+        if (!applied) return;
 
-            if (Enum.TryParse<ThemeMode>(value, true, out var stored))
-                theme = stored;
-
-            await module.InvokeVoidAsync("applyTheme", theme.ToString());
-        }
-        catch (JSDisconnectedException)
-        {
-            // Circuit/app is gone: nothing to commit, no subscribers to notify.
-            return;
-        }
-        catch (InvalidOperationException)
-        {
-            // Expected during static SSR/prerendering where IJSRuntime isn't usable —
-            // ThemePreloader.razor has already applied the stored theme before hydration.
-            // (RendererInfo cannot be ctor-injected into scoped services outside a
-            // renderer scope, so the exception classifies the renderer for us.
-            // Because we only commit after successful application, this is also
-            // safe for genuine interop failures.)
-            return;
-        }
-        catch (JSException)
-        {
-            // Storage-restricted browsers etc.: degrade gracefully, keep prior state.
-            return;
-        }
-        catch (OperationCanceledException)
-        {
-            // Circuit teardown mid-interop.
-            return;
-        }
-
-        // Commit only after the DOM/storage reflect the theme.
-        CurrentTheme = theme;
-        ThemeChanged?.Invoke();
+        Commit(theme);
     }
 
     public async Task SetThemeAsync(ThemeMode theme)
     {
-        try
-        {
-            var module = await GetModuleAsync();
-
-            await module.InvokeVoidAsync("setTheme", theme.ToString());
-        }
-        catch (JSDisconnectedException)
-        {
-            return;
-        }
-        catch (InvalidOperationException)
-        {
-            return;
-        }
-        catch (JSException)
-        {
-            return;
-        }
-        catch (OperationCanceledException)
-        {
-            return;
-        }
+        var (applied, _) = await _js.TryInvokeAsync<object?>("setTheme", theme.ToString());
+        if (!applied) return;
 
         // Commit only after persistence + DOM application succeeded.
-        CurrentTheme = theme;
-        ThemeChanged?.Invoke();
+        Commit(theme);
     }
 
     public async Task ToggleDarkLightAsync()
@@ -127,44 +68,21 @@ public sealed class ThemeService(IJSRuntime js)
                 return;
             default:
                 // System mode: toggle away from whichever scheme the OS currently resolves to.
-                try
-                {
-                    var module = await GetModuleAsync();
+                var (read, system) = await _js.TryInvokeAsync<string>("getSystemTheme");
+                if (!read) return;
 
-                    var system = await module.InvokeAsync<string>("getSystemTheme");
-
-                    await SetThemeAsync(system.Equals("dark", StringComparison.OrdinalIgnoreCase)
-                        ? ThemeMode.Light
-                        : ThemeMode.Dark);
-                }
-                catch (JSDisconnectedException)
-                {
-                }
-                catch (InvalidOperationException)
-                {
-                }
-                catch (JSException)
-                {
-                }
-                catch (OperationCanceledException)
-                {
-                }
-
-                break;
+                await SetThemeAsync(string.Equals(system, "dark", StringComparison.OrdinalIgnoreCase)
+                    ? ThemeMode.Light
+                    : ThemeMode.Dark);
+                return;
         }
     }
 
-    public async ValueTask DisposeAsync()
-    {
-        if (_module is null)
-            return;
+    public ValueTask DisposeAsync() => _js.DisposeAsync();
 
-        try
-        {
-            await _module.DisposeAsync();
-        }
-        catch (JSDisconnectedException)
-        {
-        }
+    private void Commit(ThemeMode theme)
+    {
+        CurrentTheme = theme;
+        ThemeChanged?.Invoke();
     }
 }

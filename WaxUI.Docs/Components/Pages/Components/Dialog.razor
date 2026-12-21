@@ -1,7 +1,10 @@
 @page "/component/dialog"
 @rendermode InteractiveServer
 @using WaxUI.Button
+@using WaxUI.ColorPicker
+@using WaxUI.DatePicker
 @using WaxUI.Dialog
+@using WaxUI.Select
 @using WaxUI.Tabs
 
 <PageTitle>Dialog - WaxUI</PageTitle>
@@ -20,6 +23,12 @@
     <div class="p-6 rounded-3xl bg-card border border-border">
         <h3 class="font-semibold text-foreground mb-1">Rich Content</h3>
         <WaxTab Variant="WaxTabVariant.Primary" Tabs="_contentTabs" TabListClass="mb-4" />
+    </div>
+
+    <div class="p-6 rounded-3xl bg-card border border-border">
+        <h3 class="font-semibold text-foreground mb-1">Form Fields</h3>
+        <p class="mb-3 text-[13px] text-muted-foreground">Selects, date pickers and color pickers float their panels above the dialog card, so they are never clipped by it and open upward when there is no room below.</p>
+        <WaxTab Variant="WaxTabVariant.Primary" Tabs="_formTabs" TabListClass="mb-4" />
     </div>
 
     <div class="p-6 rounded-3xl bg-card border border-border">
@@ -45,11 +54,15 @@
     private bool _contentOpen;
     private bool _errorOpen;
     private bool _nonModalOpen;
+    private bool _formOpen;
+    private string _formEnvironment = "staging";
+    private DateTime? _formDate;
     private int _behindClicks;
     private string? _serviceResult;
     private List<WaxTabItem> _basicTabs = [];
     private List<WaxTabItem> _contentTabs = [];
     private List<WaxTabItem> _errorTabs = [];
+    private List<WaxTabItem> _formTabs = [];
     private List<WaxTabItem> _nonModalTabs = [];
     private List<WaxTabItem> _serviceTabs = [];
 
@@ -141,6 +154,32 @@
             new("Code", Content: @<pre class="bg-muted rounded-xl p-4 overflow-x-auto text-sm"><code>@_contentCode</code></pre>, Icon: "code")
         ];
 
+        _formTabs =
+        [
+            new("Preview", Content: @<div>
+                <WaxButton Variant="WaxButtonVariant.Tonal" OnClick="() => _formOpen = true">Schedule release</WaxButton>
+
+                <WaxDialog Open="_formOpen"
+                           Title="Schedule release"
+                           Description="Pick where and when this release goes out."
+                           ConfirmText="Schedule"
+                           CloseOnEscape="true"
+                           OnClosed="() => _formOpen = false"
+                           OnConfirm="() => _formOpen = false">
+                    <div class="space-y-4">
+                        <WaxSelect TValue="string" @bind-Value="_formEnvironment" Label="Environment">
+                            <WaxSelectOption Value="development" />
+                            <WaxSelectOption Value="staging" />
+                            <WaxSelectOption Value="production" />
+                        </WaxSelect>
+                        <WaxDatePicker Label="Release date" @bind-Value="_formDate" />
+                        <WaxColorPicker Variant="WaxColorPickerVariant.Popover" Label="Label color" DefaultValue="#C4522A" />
+                    </div>
+                </WaxDialog>
+            </div>, Icon: "monitor-dot"),
+            new("Code", Content: @<pre class="bg-muted rounded-xl p-4 overflow-x-auto text-sm"><code>@_formCode</code></pre>, Icon: "code")
+        ];
+
         _errorTabs =
         [
             new("Preview", Content: @<div>
@@ -197,6 +236,37 @@
             new("Code", Content: @<pre class="bg-muted rounded-xl p-4 overflow-x-auto text-sm"><code>@_serviceCode</code></pre>, Icon: "code")
         ];
     }
+
+    private static string _formCode = """
+        @using WaxUI.ColorPicker
+        @using WaxUI.DatePicker
+        @using WaxUI.Dialog
+        @using WaxUI.Select
+
+        <WaxDialog Open="_open"
+                   Title="Schedule release"
+                   Description="Pick where and when this release goes out."
+                   ConfirmText="Schedule"
+                   CloseOnEscape="true"
+                   OnClosed="() => _open = false"
+                   OnConfirm="() => _open = false">
+            <div class="space-y-4">
+                <WaxSelect TValue="string" @bind-Value="_environment" Label="Environment">
+                    <WaxSelectOption Value="development" />
+                    <WaxSelectOption Value="staging" />
+                    <WaxSelectOption Value="production" />
+                </WaxSelect>
+                <WaxDatePicker Label="Release date" @bind-Value="_date" />
+                <WaxColorPicker Variant="WaxColorPickerVariant.Popover" Label="Label color" DefaultValue="#C4522A" />
+            </div>
+        </WaxDialog>
+
+        @code {
+            private bool _open;
+            private string _environment = "staging";
+            private DateTime? _date;
+        }
+        """;
 
     private static string _basicCode = """
         @using WaxUI.Button

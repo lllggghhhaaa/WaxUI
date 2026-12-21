@@ -4,7 +4,7 @@
 
 @inherits WaxComponent
 
-<button @onclick="Toggle" class="@CssClass" style="@Style" @attributes="AdditionalAttributes">
+<button type="button" @onclick="Toggle" class="@CssClass" style="@Style" @attributes="AdditionalAttributes">
     @if (!string.IsNullOrEmpty(Icon))
     {
         <LucideIcon Size="14" Name="@Icon" ClassName="@(Cn.Of("ml-0.5").Value)" />

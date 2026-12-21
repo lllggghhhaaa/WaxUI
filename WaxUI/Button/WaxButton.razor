@@ -1,6 +1,6 @@
 @inherits WaxComponent
 
-<button class="@CssClass" style="@Style" disabled="@Disabled" @onclick="HandleClick" @attributes="AdditionalAttributes">
+<button type="button" class="@CssClass" style="@Style" disabled="@Disabled" @onclick="HandleClick" @attributes="AdditionalAttributes">
     @if (Icon is not null)
     {
         <span class="shrink-0">@Icon</span>
@@ -36,7 +36,6 @@
         (WaxButtonVariant.Neutral, "border-2 border-border text-foreground bg-transparent hover:bg-muted hover:scale-[1.02] active:scale-[0.98]"));
 
     private string CssClass => Cn.Of(
-        Base,
         Base,
         SizeClass,
         VariantClass,

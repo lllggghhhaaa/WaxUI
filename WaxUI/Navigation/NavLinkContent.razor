@@ -14,10 +14,32 @@
     [Parameter, EditorRequired]
     public WaxSidebarItem Item { get; set; } = null!;
 
-    private bool IsActive =>
-        Item.Match == NavLinkMatch.All
-            ? Nav.Uri.Equals(Nav.ToAbsoluteUri(Item.Href).ToString(), StringComparison.OrdinalIgnoreCase)
-            : Nav.Uri.Contains(Item.Href, StringComparison.OrdinalIgnoreCase);
+    // Mirrors NavLink's matching so the icon highlight agrees with the link's active class:
+    // All = same path; Prefix = same path or a sub-path (segment boundary, not a substring).
+    private bool IsActive
+    {
+        get
+        {
+            var target = StripQueryAndFragment(Nav.ToAbsoluteUri(Item.Href).AbsoluteUri);
+            var current = StripQueryAndFragment(Nav.Uri);
+
+            if (string.Equals(current, target, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(current + "/", target, StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+
+            return Item.Match == NavLinkMatch.Prefix
+                && current.StartsWith(target, StringComparison.OrdinalIgnoreCase)
+                && (target.EndsWith('/') || current[target.Length] == '/');
+        }
+    }
+
+    private static string StripQueryAndFragment(string uri)
+    {
+        var end = uri.IndexOfAny(['?', '#']);
+        return end < 0 ? uri : uri[..end];
+    }
 
     protected override void OnInitialized()
     {

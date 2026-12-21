@@ -13,7 +13,7 @@
            value="@Value"
            maxlength="@MaxLength"
            inputmode="@InputMode"
-           pattern="@Pattern"
+           pattern="@HtmlPattern"
            autocomplete="@AutoComplete"
            autocapitalize="off"
            autocorrect="off"
@@ -29,6 +29,7 @@
 @code {
     private bool _focused;
     private Regex? _pattern;
+    private string? _patternSource;
     private WaxInputOtpState _state = WaxInputOtpState.Empty;
 
     /// <summary>The current code. Combine with <see cref="ValueChanged"/> (or <c>@bind-Value</c>).</summary>
@@ -59,17 +60,40 @@
             Disabled ? "opacity-50" : null,
             Class).Value;
 
+    // Pattern is per character, but the HTML pattern attribute validates the whole value,
+    // so repeat it to keep native form validation meaningful.
+    private string? HtmlPattern => string.IsNullOrEmpty(Pattern) ? null : $"(?:{Pattern})*";
+
     protected override void OnParametersSet()
     {
-        _pattern = string.IsNullOrEmpty(Pattern) ? null : new Regex("\\A(?:" + Pattern + ")\\z", RegexOptions.CultureInvariant);
+        if (!string.Equals(_patternSource, Pattern, StringComparison.Ordinal))
+        {
+            _patternSource = Pattern;
+            _pattern = string.IsNullOrEmpty(Pattern)
+                ? null
+                : new Regex("\\A(?:" + Pattern + ")\\z", RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(100));
+        }
+
         RefreshState();
     }
 
     private async Task OnInput(ChangeEventArgs e)
     {
-        var sanitized = Sanitize(e.Value?.ToString());
+        var raw = e.Value?.ToString() ?? string.Empty;
+        var sanitized = Sanitize(raw);
         if (string.Equals(sanitized, Value, StringComparison.Ordinal))
         {
+            if (!string.Equals(raw, sanitized, StringComparison.Ordinal))
+            {
+                // The DOM holds rejected characters the render tree never saw, so a plain
+                // re-render would diff to "no change". Yielding makes the async handler render
+                // the raw text first; the render after it completes writes the sanitized
+                // value back into the input.
+                Value = raw;
+                await Task.Yield();
+                Value = sanitized;
+            }
+
             return;
         }
 

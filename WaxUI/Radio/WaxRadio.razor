@@ -1,29 +1,48 @@
+@using Microsoft.JSInterop
+@using WaxUI.Services
 @using WaxUI.Utils
 
 @inherits WaxComponent
+@implements IAsyncDisposable
+@inject IJSRuntime Js
 
-<div class="@GetContainerClass()" style="@Style" @attributes="AdditionalAttributes">
-    @foreach (var opt in Options)
+<div @ref="_groupRef"
+     class="@GetContainerClass()"
+     style="@Style"
+     role="radiogroup"
+     aria-orientation="@(Orientation == WaxRadioOrientation.Horizontal ? "horizontal" : "vertical")"
+     @attributes="AdditionalAttributes">
+    @for (var i = 0; i < Options.Count; i++)
     {
+        var index = i;
+        var opt = Options[index];
+        var isChecked = Value == opt.Value;
+
         <button type="button"
+                @key="opt.Value"
+                @ref="_optionRefs[index]"
+                role="radio"
+                aria-checked="@WaxAria.Bool(isChecked)"
+                tabindex="@(index == TabStopIndex ? 0 : -1)"
                 @onclick="() => Select(opt)"
+                @onkeydown="e => OnKeyDown(index, e)"
                 disabled="@opt.Disabled"
                 class="@GetButtonClass(opt) group">
 
-            <div class="@GetIndicatorClass(opt)">
-                @if (Value == opt.Value)
+            <span class="@GetIndicatorClass(opt)" aria-hidden="true">
+                @if (isChecked)
                 {
-                    <div class="w-2.5 h-2.5 rounded-full bg-primary"></div>
+                    <span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
                 }
-            </div>
+            </span>
 
-            <div>
-                <p class="text-sm font-medium text-foreground">@opt.Label</p>
+            <span class="block">
+                <span class="block text-sm font-medium text-foreground">@opt.Label</span>
                 @if (!string.IsNullOrEmpty(opt.Description))
                 {
-                    <p class="text-xs text-muted-foreground mt-0.5">@opt.Description</p>
+                    <span class="block text-xs text-muted-foreground mt-0.5">@opt.Description</span>
                 }
-            </div>
+            </span>
         </button>
     }
 </div>
@@ -41,11 +60,90 @@
     [Parameter]
     public WaxRadioOrientation Orientation { get; set; } = WaxRadioOrientation.Vertical;
 
+    private readonly Dictionary<int, ElementReference> _optionRefs = [];
+    private ElementReference _groupRef;
+    private WaxKeyGuard? _keyGuard;
+    private int? _focusIndex;
+
+    /// <summary>Roving tabindex: the checked option, else the first enabled one.</summary>
+    private int TabStopIndex
+    {
+        get
+        {
+            var checkedIndex = Options.FindIndex(o => o.Value == Value && !o.Disabled);
+            return checkedIndex >= 0 ? checkedIndex : Options.FindIndex(o => !o.Disabled);
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _keyGuard = new WaxKeyGuard(Js, InteropLogger, Assets);
+            await _keyGuard.AttachAsync(_groupRef, [..WaxKeyGuard.NavigationKeys, " "]);
+        }
+
+        if (_focusIndex is { } index)
+        {
+            _focusIndex = null;
+            if (_optionRefs.TryGetValue(index, out var option))
+            {
+                try
+                {
+                    await option.FocusAsync();
+                }
+                catch (JSException)
+                {
+                    // Element went away between render and focus.
+                }
+            }
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_keyGuard is not null)
+        {
+            await _keyGuard.DisposeAsync();
+        }
+    }
+
     private async Task Select(RadioOption opt)
     {
         if (opt.Disabled) return;
         Value = opt.Value;
         await ValueChanged.InvokeAsync(opt.Value);
+    }
+
+    private async Task OnKeyDown(int index, KeyboardEventArgs e)
+    {
+        var target = e.Key switch
+        {
+            "ArrowDown" or "ArrowRight" => NextEnabled(index, 1),
+            "ArrowUp" or "ArrowLeft" => NextEnabled(index, -1),
+            "Home" => NextEnabled(-1, 1),
+            "End" => NextEnabled(Options.Count, -1),
+            " " => index,
+            _ => -1,
+        };
+
+        if (target < 0) return;
+
+        // Arrow keys move focus and check the option, as native radio groups do.
+        _focusIndex = target;
+        await Select(Options[target]);
+    }
+
+    private int NextEnabled(int from, int direction)
+    {
+        var count = Options.Count;
+        for (var step = 1; step <= count; step++)
+        {
+            var candidate = ((from + direction * step) % count + count) % count;
+            if (!Options[candidate].Disabled) return candidate;
+        }
+
+        return -1;
     }
 
     private string GetContainerClass() =>

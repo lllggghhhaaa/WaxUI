@@ -12,17 +12,10 @@
  * class that patch wipes the applied class off and the page flashes with the
  * wrong theme for a few frames until interop re-applies it.
  *
- * NOTE: the constants below are duplicated in themePreloader.ts (the inline
- * <head> preloader — keep them in sync). THEME_COOKIE must also match
- * ThemeCookie.Name in Theme/ThemeCookie.cs.
+ * Constants are shared with the inline <head> preloader through shared/theme.ts.
  */
 
-const STORAGE_KEY = "theme";
-const THEME_PREFIX = "theme-";
-const THEME_COOKIE = "wax-theme";
-
-/** Concrete scheme applied to the document: "light" or "dark". */
-type ResolvedTheme = "light" | "dark";
+import { type ResolvedTheme, STORAGE_KEY, THEME_PREFIX, writeThemeCookie } from "./shared/theme";
 
 const media = window.matchMedia("(prefers-color-scheme: dark)");
 const root = document.documentElement;
@@ -47,20 +40,29 @@ function applyClasses(resolved: ResolvedTheme): void {
 
     // Keep the SSR cookie in step with the applied class so enhanced navigation
     // renders the same attribute it would patch (no-op) instead of wiping it.
+    writeThemeCookie(resolved);
+}
+
+// localStorage throws in storage-restricted contexts (sandboxed iframes, some privacy
+// modes); the theme then simply isn't persisted across loads.
+function readStored(): string | null {
     try {
-        document.cookie = `${THEME_COOKIE}=${resolved}; path=/; max-age=31536000; samesite=lax`;
+        return localStorage.getItem(STORAGE_KEY);
     } catch {
-        // Storage-restricted browsers: the server renders a classless <html>;
-        // the preloader still corrects the class before first paint on loads.
+        return null;
     }
 }
 
 export function getTheme(): string | null {
-    return localStorage.getItem(STORAGE_KEY);
+    return readStored();
 }
 
 export function setTheme(theme: string): void {
-    localStorage.setItem(STORAGE_KEY, theme);
+    try {
+        localStorage.setItem(STORAGE_KEY, theme);
+    } catch {
+        // Not persisted; still applied for this page.
+    }
     applyClasses(resolveTheme(theme));
 }
 
@@ -73,5 +75,5 @@ export function applyTheme(theme: string): void {
 }
 
 media.addEventListener("change", () => {
-    applyClasses(resolveTheme(localStorage.getItem(STORAGE_KEY)));
+    applyClasses(resolveTheme(readStored()));
 });

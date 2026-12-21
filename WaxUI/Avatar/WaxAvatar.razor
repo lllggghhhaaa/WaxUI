@@ -1,16 +1,19 @@
+@using System.Globalization
 @using WaxUI.Utils
 
 @inherits WaxComponent
 
 <div class="@CssClass" style="@Style" @attributes="AdditionalAttributes">
-    <div class="@AvatarCssClass">
-        @if (!string.IsNullOrEmpty(Src))
+    <div class="@AvatarCssClass"
+         role="@(ShowImage ? null : "img")"
+         aria-label="@(ShowImage ? null : Name)">
+        @if (ShowImage)
         {
-            <img src="@Src" alt="@Name" class="w-full h-full object-cover" />
+            <img src="@Src" alt="@Name" class="w-full h-full object-cover" @onerror="OnImageError" />
         }
         else
         {
-            @Initials
+            <span aria-hidden="true">@Initials</span>
         }
     </div>
 
@@ -38,6 +41,13 @@
 
     [Parameter]
     public string StatusClass { get; set; } = string.Empty;
+
+    private string? _failedSrc;
+
+    /// <summary>Falls back to initials when there's no source or the image failed to load.</summary>
+    private bool ShowImage => !string.IsNullOrEmpty(Src) && Src != _failedSrc;
+
+    private void OnImageError() => _failedSrc = Src;
 
     private string CssClass => Cn.Of("relative inline-flex shrink-0", Class).Value;
 
@@ -67,11 +77,12 @@
         (2, "bg-accent/30 text-accent-foreground"),
         (3, "bg-muted text-muted-foreground"));
 
+    // First text element (grapheme) of each word, so emoji and surrogate pairs aren't split.
     private string Initials =>
         string.Concat(
             Name.Split(' ', StringSplitOptions.RemoveEmptyEntries)
                 .Take(2)
-                .Select(w => w[0])
+                .Select(w => StringInfo.GetNextTextElement(w))
         ).ToUpperInvariant();
 
     private int ColorIdx => string.IsNullOrEmpty(Name) ? 0 : Name[0] % 4;
@@ -80,7 +91,7 @@
         Cn.Of(
             "rounded-full flex items-center justify-center font-semibold overflow-hidden",
             SizeClass,
-            (string.IsNullOrEmpty(Src), InitialsClass),
+            (!ShowImage, InitialsClass),
             AvatarClass
         ).Value;
 

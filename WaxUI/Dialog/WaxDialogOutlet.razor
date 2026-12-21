@@ -1,3 +1,4 @@
+@using WaxUI.Button
 @implements IDisposable
 @inject IWaxDialogService Dialogs
 
@@ -10,7 +11,8 @@
 
     if (current.Options.UseShell)
     {
-        <WaxDialog Open="true"
+        <WaxDialog @key="current.Id"
+                   Open="@(!current.IsClosing)"
                    Modal="@current.Options.Modal"
                    Title="@current.Options.Title"
                    Description="@current.Options.Description"
@@ -22,7 +24,7 @@
                    CloseOnEscape="current.Options.CloseOnEscape"
                    CancelText="@current.Options.CancelText"
                    ConfirmText="@current.Options.ConfirmText"
-                   ConfirmVariant="@current.Options.ConfirmVariant"
+                   ConfirmVariant="@(current.Options.Danger ? WaxButtonVariant.Danger : current.Options.ConfirmVariant)"
                    ConfirmDisabled="@current.Options.ConfirmDisabled"
                    OnClosed="@(current.Cancel)"
                    OnConfirm="@(current.ConfirmAsync)"

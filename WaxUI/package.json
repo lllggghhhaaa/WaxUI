@@ -3,9 +3,13 @@
   "version": "0.10.0",
   "description": "Blazor component library (Wax). Dependencies live in the repo-root npm workspace.",
   "scripts": {
-    "typecheck:js": "npx tsc -p .",
-    "build:js": "npm run typecheck:js && node Scripts/build.mjs debug",
-    "build:js:min": "npm run typecheck:js && node Scripts/build.mjs release"
+    "typecheck:js": "tsc -p . --incremental --tsBuildInfoFile obj/tsc.tsbuildinfo",
+    "build:js": "npm run typecheck:js && npm run lint:js && node Scripts/build.mjs debug",
+    "build:js:min": "npm run typecheck:js && npm run lint:js && node Scripts/build.mjs release",
+    "watch:js": "node Scripts/build.mjs watch",
+    "test:js": "vitest run",
+    "lint:js": "oxlint --type-aware --deny-warnings Scripts vitest.config.mts",
+    "check:js": "npm run typecheck:js && npm run lint:js && npm run test:js"
   },
   "keywords": [
     "blazor"

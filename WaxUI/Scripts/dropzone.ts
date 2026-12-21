@@ -15,9 +15,9 @@
  * - openPicker / resetInput: the browse button and the Remove button.
  */
 
-interface WaxDotNetCallback {
-    invokeMethodAsync(methodName: string, ...args: unknown[]): Promise<void>;
-}
+import { type DotNetCallback, on } from "./shared/dom";
+
+type WaxDotNetCallback = DotNetCallback;
 
 interface DropTargetState {
     removers: (() => void)[];
@@ -34,18 +34,10 @@ interface WindowDropState {
 
 const targets = new WeakMap<HTMLElement, DropTargetState>();
 
-let windowDrop: WindowDropState | null = null;
+// One entry per screen-scoped overlay, keyed by its root, so several overlays can
+// coexist and detaching one leaves the others' listeners in place.
+const windowDrops = new Map<HTMLElement, WindowDropState>();
 
-function on<E extends Event>(
-    target: EventTarget,
-    type: string,
-    handler: (event: E) => void,
-    removers: (() => void)[],
-): void {
-    const listener: EventListener = (event) => handler(event as E);
-    target.addEventListener(type, listener);
-    removers.push(() => target.removeEventListener(type, listener));
-}
 
 function hasFiles(event: DragEvent): boolean {
     const types = event.dataTransfer?.types;
@@ -110,8 +102,8 @@ export function attachDropTarget(
 
     on<DragEvent>(target, "dragleave", (event) => {
         // Moving over a child fires dragleave on the parent; stay highlighted.
-        const next = event.relatedTarget as Node | null;
-        if (next && target.contains(next)) return;
+        const next = event.relatedTarget;
+        if (next instanceof Node && target.contains(next)) return;
 
         setDragging(false);
     }, removers);
@@ -134,11 +126,11 @@ export function detachDropTarget(target: HTMLElement): void {
 }
 
 export function attachWindowDrop(root: HTMLElement, dotnet: WaxDotNetCallback, maxFiles: number): void {
-    detachWindowDrop();
+    detachWindowDrop(root);
 
     const removers: (() => void)[] = [];
     const state: WindowDropState = { removers, depth: 0, visible: false, dotnet };
-    windowDrop = state;
+    windowDrops.set(root, state);
 
     const setVisible = (value: boolean): void => {
         if (state.visible === value) {
@@ -191,11 +183,12 @@ export function attachWindowDrop(root: HTMLElement, dotnet: WaxDotNetCallback, m
     on<DragEvent>(window, "dragend", hide, removers);
 }
 
-export function detachWindowDrop(): void {
-    if (!windowDrop) return;
+export function detachWindowDrop(root: HTMLElement): void {
+    const state = windowDrops.get(root);
+    if (!state) return;
 
-    for (const remove of windowDrop.removers) remove();
-    windowDrop = null;
+    windowDrops.delete(root);
+    for (const remove of state.removers) remove();
 }
 
 export function openPicker(container: HTMLElement): void {

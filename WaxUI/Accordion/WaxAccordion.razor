@@ -12,9 +12,12 @@
             var i = index;
             var isOpen = _openIndex == i;
             <div class="@Cn.Of("transition-colors duration-200", (isOpen, "bg-card", "bg-background hover:bg-muted/40")).Value">
-                <button @onclick="() => Toggle(i)"
+                <button type="button" @onclick="() => Toggle(i)"
+                        id="@HeaderId(i)"
+                        aria-expanded="@WaxAria.Bool(isOpen)"
+                        aria-controls="@PanelId(i)"
                         class="w-full flex items-center justify-between gap-4 px-6 py-4 text-left cursor-pointer">
-                    <div class="flex items-center gap-3">
+                    <span class="flex items-center gap-3">
                         @if (item.Icon != null)
                         {
                             <span class="@Cn.Of("shrink-0 transition-colors", (isOpen, "text-primary", "text-muted-foreground")).Value">
@@ -24,17 +27,29 @@
                         <span class="@Cn.Of("font-medium transition-colors", (isOpen, "text-primary", "text-foreground")).Value">
                             @item.Title
                         </span>
-                    </div>
+                    </span>
                     <LucideIcon Name="chevron-down" ClassName="@Cn.Of("shrink-0 text-muted-foreground transition-transform duration-300", (isOpen, "rotate-180")).Value" />
                 </button>
-                <div class="@BodyClass(isOpen)">
+                @* inert keeps links/buttons in a collapsed body out of the tab order. *@
+                <div class="@BodyClass(isOpen)"
+                     id="@PanelId(i)"
+                     role="region"
+                     aria-labelledby="@HeaderId(i)"
+                     inert="@(!isOpen)">
                     @* The direct child is the collapsing grid item: it must carry no padding of
                        its own, or the 0fr track stops at the padding instead of collapsing to
-                       zero. Padding lives on the paragraph inside it. *@
+                       zero. Padding lives on the inner wrapper. *@
                     <div class="min-h-0 overflow-hidden">
-                        <p class="@Cn.Of("px-6 pb-5 text-sm text-muted-foreground leading-relaxed transition-opacity duration-300", (isOpen, "opacity-100", "opacity-0")).Value">
-                            @item.Body
-                        </p>
+                        <div class="@Cn.Of("px-6 pb-5 text-sm text-muted-foreground leading-relaxed transition-opacity duration-300", (isOpen, "opacity-100", "opacity-0")).Value">
+                            @if (item.BodyContent is not null)
+                            {
+                                @item.BodyContent
+                            }
+                            else
+                            {
+                                @item.Body
+                            }
+                        </div>
                     </div>
                 </div></div>
             index++;
@@ -53,7 +68,12 @@
     private static string BodyClass(bool isOpen) =>
         "wax-accordion-body" + (isOpen ? " wax-accordion-open" : string.Empty);
 
+    private readonly string _id = $"wax-accordion-{Guid.NewGuid():N}";
     private int? _openIndex;
+
+    private string HeaderId(int index) => $"{_id}-header-{index}";
+
+    private string PanelId(int index) => $"{_id}-panel-{index}";
 
     protected override void OnInitialized()
     {

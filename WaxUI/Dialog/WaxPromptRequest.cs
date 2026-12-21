@@ -35,6 +35,9 @@ public sealed record WaxPromptRequest
 
     public string Class { get; init; } = string.Empty;
 
+    /// <summary>Whether the Escape key cancels the prompt (default true).</summary>
+    public bool CloseOnEscape { get; init; } = true;
+
     /// <summary>
     /// Returns an error line when the current value must not be confirmed
     /// (the dialog stays open showing it), or null to accept.

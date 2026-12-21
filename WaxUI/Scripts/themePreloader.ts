@@ -3,17 +3,11 @@
  * Compiled into the ThemePreloaderScript const (see Scripts/build.mjs) and inlined
  * by ThemePreloader.razor so it executes while the <head> parses — before first
  * paint and before any module import — which is what prevents the wrong-theme
- * flash. Keep it self-contained: no imports, no dependencies, no exports.
- *
- * NOTE: the constants below are duplicated in theme.ts — keep them in sync.
- * (THEME_COOKIE must also match ThemeCookie.Name in Theme/ThemeCookie.cs, which
- * the root component reads to SSR the <html> class.)
+ * flash. It is bundled into a self-contained IIFE: imports are inlined by esbuild,
+ * but keep them tiny (everything here ships inline in every page) and add no exports.
  */
 
-const STORAGE_KEY = "theme";
-const THEME_PREFIX = "theme-";
-const THEME_COOKIE = "wax-theme";
-const VALID: readonly string[] = ["system", "light", "dark"];
+import { STORAGE_KEY, THEME_MODES, THEME_PREFIX, writeThemeCookie } from "./shared/theme";
 
 const root = document.documentElement;
 
@@ -21,8 +15,15 @@ const root = document.documentElement;
     .filter(c => c.startsWith(THEME_PREFIX))
     .forEach(c => root.classList.remove(c));
 
-const stored = localStorage.getItem(STORAGE_KEY)?.toLowerCase();
-const theme = stored && VALID.includes(stored) ? stored : "system";
+// localStorage throws in storage-restricted contexts (sandboxed iframes, some privacy
+// modes); fall back to "system" so a theme class is still applied before first paint.
+let stored: string | undefined;
+try {
+    stored = localStorage.getItem(STORAGE_KEY)?.toLowerCase();
+} catch {
+    stored = undefined;
+}
+const theme = stored && THEME_MODES.includes(stored) ? stored : "system";
 
 const resolved = theme === "dark"
     ? "dark"
@@ -38,9 +39,4 @@ root.classList.add(THEME_PREFIX + resolved);
  * Mirroring the resolved scheme into a cookie lets the root component SSR
  * <html class="theme-…">, making the patch a no-op.
  */
-try {
-    document.cookie = `${THEME_COOKIE}=${resolved}; path=/; max-age=31536000; samesite=lax`;
-} catch {
-    // Storage-restricted browsers: SSR falls back to classless <html> (pre-first-paint
-    // correction still works because this inline script re-applies it on every load).
-}
+writeThemeCookie(resolved);

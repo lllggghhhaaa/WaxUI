@@ -1,15 +1,20 @@
 ﻿@using LucideBlazor
+@using Microsoft.JSInterop
+@using WaxUI.Services
 @using WaxUI.Utils
 
 @inherits WaxComponent
+@implements IAsyncDisposable
+@inject IJSRuntime Js
 
 @if (Inline)
 {
-    <span class="@CssClass"
+    <span @ref="_rootRef"
+          class="@CssClass"
           style="@Style"
           role="button"
           tabindex="0"
-          aria-pressed="@IsRevealed"
+          aria-pressed="@WaxAria.Bool(IsRevealed)"
           @onclick="Toggle"
           @onkeydown="OnKeyDown"
           @attributes="AdditionalAttributes">
@@ -21,11 +26,12 @@
 }
 else
 {
-    <div class="@CssClass"
+    <div @ref="_rootRef"
+         class="@CssClass"
          style="@Style"
          role="button"
          tabindex="0"
-         aria-pressed="@IsRevealed"
+         aria-pressed="@WaxAria.Bool(IsRevealed)"
          @onclick="Toggle"
          @onkeydown="OnKeyDown"
          @attributes="AdditionalAttributes">
@@ -48,6 +54,29 @@ else
     [Parameter] public EventCallback<bool> RevealedChanged { get; set; }
 
     private bool IsRevealed { get; set; }
+
+    private ElementReference _rootRef;
+    private WaxKeyGuard? _keyGuard;
+    private bool? _guardedInline;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // Switching Inline swaps the root element (span <-> div), so re-attach to the new one.
+        if (_guardedInline == Inline) return;
+        _guardedInline = Inline;
+
+        // role="button" on a span/div: Space must toggle, not scroll the page.
+        _keyGuard ??= new WaxKeyGuard(Js, InteropLogger, Assets);
+        await _keyGuard.AttachAsync(_rootRef, [" "]);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_keyGuard is not null)
+        {
+            await _keyGuard.DisposeAsync();
+        }
+    }
 
     private bool Controlled => RevealedChanged.HasDelegate;
 

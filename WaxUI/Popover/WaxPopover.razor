@@ -3,6 +3,7 @@
 @using WaxUI.Utils
 
 @inherits WaxComponent
+@implements IAsyncDisposable
 @inject IJSRuntime Js
 
 @* ---- Flexible anchored popover: floating panel positioned by Scripts/popover.ts ---- *@
@@ -61,25 +62,29 @@
     private WaxJsModule _js = default!;
 
     private bool _open;
-    private bool _lastSetOpen;
+    private bool _lastOpenParam;
     private bool _positioned;
     private string? _appliedPlacement;
+    private WaxPopoverSyncState? _lastSync;
 
     protected override void OnInitialized()
     {
-        _js = new WaxJsModule(Js, WaxModulePaths.Popover);
+        _js = new WaxJsModule(Js, WaxModulePaths.Popover, InteropLogger, Assets);
         _open = Open;
-        _lastSetOpen = Open;
+        _lastOpenParam = Open;
         _dotnetRef = DotNetObjectReference.Create(this);
     }
 
     protected override void OnParametersSet()
     {
-        // Adopt externally driven Open changes; ignore echoes of our own OpenChanged pushes.
-        if (Open == _open || Open == _lastSetOpen) return;
+        // Adopt only real changes of the Open parameter, so a parent re-render that passes
+        // the same (possibly stale) value doesn't override internally driven state.
+        if (Open == _lastOpenParam) return;
+
+        _lastOpenParam = Open;
+        if (Open == _open) return;
 
         _open = Open;
-        _lastSetOpen = Open;
         _positioned = false;
         _appliedPlacement = null;
         var opened = _open;
@@ -88,12 +93,20 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        var syncState = new WaxPopoverSyncState(_open, Trigger.ToString().ToLowerInvariant(), Placement.ToPlacementName(), Offset, ShowArrow, CloseOnEscape);
+
+        // While closed nothing needs measuring, so skip the interop call unless the
+        // state itself changed (parent re-renders would otherwise each cost a round trip).
+        // While open every render re-syncs, since content changes can resize the panel.
+        if (!firstRender && !_open && syncState == _lastSync) return;
+        _lastSync = syncState;
+
         var applied = await _js.InvokeAsync<string?>("sync",
             _triggerRef,
             _panelRef,
             ShowArrow ? _arrowRef : null,
             _dotnetRef,
-            new WaxPopoverSyncState(_open, Trigger.ToString().ToLowerInvariant(), Placement.ToPlacementName(), Offset, ShowArrow));
+            syncState);
 
         if (!_open)
         {
@@ -135,7 +148,6 @@
         if (_open == open || (open && Disabled)) return;
 
         _open = open;
-        _lastSetOpen = open;
         _positioned = false;
         _appliedPlacement = null;
         await OpenChanged.InvokeAsync(open);
@@ -175,7 +187,7 @@
         _ = InvokeAsync(StateHasChanged);
     }
 
-    private sealed record WaxPopoverSyncState(bool Open, string Trigger, string Placement, int Offset, bool Arrow);
+    private sealed record WaxPopoverSyncState(bool Open, string Trigger, string Placement, int Offset, bool Arrow, bool CloseOnEscape);
 
     private string PanelClass => Cn.Of(
         WaxPopoverStyles.Panel,

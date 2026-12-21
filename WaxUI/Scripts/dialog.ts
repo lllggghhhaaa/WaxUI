@@ -1,6 +1,6 @@
-interface WaxDialogCallback {
-    invokeMethodAsync(methodName: string, ...args: unknown[]): Promise<void>;
-}
+import { type DotNetCallback, on } from "./shared/dom";
+
+type WaxDialogCallback = DotNetCallback;
 
 export interface WaxDialogOpenOptions {
     modal: boolean;
@@ -33,11 +33,6 @@ function unlockScroll(): void {
     lockedOverflow = null;
 }
 
-function on<T extends Event>(target: EventTarget, type: string, handler: (e: T) => void, removers: (() => void)[]): void {
-    const listener: EventListener = (e) => handler(e as T);
-    target.addEventListener(type, listener);
-    removers.push(() => target.removeEventListener(type, listener));
-}
 
 function teardown(dialog: HTMLDialogElement): void {
     const state = states.get(dialog);
@@ -86,10 +81,16 @@ export function show(
         lockScroll();
         dialog.showModal();
     } else {
-        on(dialog, "keydown", (e: KeyboardEvent) => {
-            if (e.key === "Escape") {
-                void dotnet.invokeMethodAsync("OnWaxDialogCancel");
-            }
+        // Listen on window (the end of the bubble path) rather than the dialog, and skip
+        // Escapes already handled inside it: an open popover, select or menu in the
+        // dialog prevents the key's default from its own listener, which on the dialog
+        // element would run too late to be seen. Modal dialogs get this for free, since
+        // preventing keydown's default also suppresses the native cancel event.
+        on(window, "keydown", (e: KeyboardEvent) => {
+            if (e.key !== "Escape" || e.defaultPrevented) return;
+            if (!(e.target instanceof Node) || !dialog.contains(e.target)) return;
+
+            void dotnet.invokeMethodAsync("OnWaxDialogCancel");
         }, removers);
         dialog.show();
     }

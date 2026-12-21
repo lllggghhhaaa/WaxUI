@@ -51,6 +51,9 @@ internal sealed class WaxInstanceStore<T> where T : class
         return removed;
     }
 
+    /// <summary>Raises <see cref="Changed"/> for a state change inside an instance.</summary>
+    public void NotifyChanged() => Changed?.Invoke();
+
     public bool Clear()
     {
         lock (_gate)

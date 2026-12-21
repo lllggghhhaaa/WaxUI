@@ -37,7 +37,7 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        _js ??= new WaxJsModule(Js, WaxModulePaths.Popover);
+        _js ??= new WaxJsModule(Js, WaxModulePaths.Popover, InteropLogger, Assets);
 
         var applied = await _js.InvokeAsync<string?>("attachAnchored",
             Instance.Anchor,

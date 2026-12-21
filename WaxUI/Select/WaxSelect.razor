@@ -1,16 +1,24 @@
+@using System.Globalization
 @using LucideBlazor
+@using Microsoft.JSInterop
+@using WaxUI.Services
 @using WaxUI.Utils
 
 @inherits WaxComponent
 @implements IWaxSelectHost
+@implements IAsyncDisposable
+@inject IJSRuntime Js
 
 @typeparam TValue
 
-<div class="@WrapperClass" style="@Style"
+@* Default actions of the handled keys are prevented by WaxKeyGuard while open (Tab stays free). *@
+<div @ref="_rootRef" class="@WrapperClass" style="@Style"
      @onkeydown="OnKeyDown"
-     @onkeydown:preventDefault="@_open"
      @onkeydown:stopPropagation="@_open">
-    <button type="button"
+    @* Select-only combobox pattern: role=combobox makes aria-activedescendant valid here. *@
+    <button @ref="_triggerRef"
+            type="button"
+            role="combobox"
             class="@TriggerClass"
             disabled="@Disabled"
             aria-haspopup="listbox"
@@ -46,12 +54,15 @@
 
     @if (_open)
     {
-        <div class="fixed inset-0 z-[94]" aria-hidden="true" @onclick="Close"></div>
+        <div @ref="_backdropRef" class="fixed inset-0 z-[94]" aria-hidden="true" @onclick="Close"></div>
 
-        <div id="@ListboxId"
+        @* Positioned by WaxDropdownAnchor: fixed, so dialogs and scroll areas don't clip it. *@
+        <div @ref="_panelRef"
+             id="@ListboxId"
              role="listbox"
              aria-label="@Label"
-             class="@PanelClass">
+             class="@PanelClass"
+             style="@WaxDropdownAnchor.HiddenStyle">
             @{
                 var resolvedOptions = ResolvedOptions;
             }
@@ -144,6 +155,39 @@
     private readonly string _id = $"wax-select-{Guid.NewGuid():N}";
     private bool _open;
     private int _highlightedIndex;
+    private ElementReference _rootRef;
+    private ElementReference _triggerRef;
+    private ElementReference _panelRef;
+    private ElementReference _backdropRef;
+    private WaxKeyGuard? _keyGuard;
+    private WaxDropdownAnchor? _anchor;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _keyGuard = new WaxKeyGuard(Js, InteropLogger, Assets);
+            await _keyGuard.AttachAsync(_rootRef, [..WaxKeyGuard.NavigationKeys, "Enter", " ", "Escape"],
+                "[aria-haspopup='listbox'][aria-expanded='true']");
+        }
+
+        _anchor ??= new WaxDropdownAnchor(Js, InteropLogger, Assets);
+        await _anchor.SyncAsync(_open, _triggerRef, _panelRef, _backdropRef,
+            "bottom-start", matchWidth: true, fitHeight: true);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_keyGuard is not null)
+        {
+            await _keyGuard.DisposeAsync();
+        }
+
+        if (_anchor is not null)
+        {
+            await _anchor.DisposeAsync();
+        }
+    }
 
     private string ListboxId => $"{_id}-listbox";
 
@@ -151,8 +195,25 @@
 
     private string? ActiveOptionId => _highlightedIndex >= 0 ? OptionId(_highlightedIndex) : null;
 
+    // Options and the selected item are read many times per render; cache them until
+    // parameters, the registered children or the value change.
+    private IReadOnlyList<WaxSelectOptionItem>? _resolvedCache;
+    private WaxSelectOptionItem? _selectedCache;
+    private bool _selectedCached;
+
+    private void InvalidateOptions()
+    {
+        _resolvedCache = null;
+        _selectedCache = null;
+        _selectedCached = false;
+    }
+
+    protected override void OnParametersSet() => InvalidateOptions();
+
     private IReadOnlyList<WaxSelectOptionItem> ResolvedOptions =>
-        Options is { } options ? options.ToList() : _childOptions.Select(option => option.ToItem()).ToList();
+        _resolvedCache ??= Options is { } options
+            ? options.ToList()
+            : _childOptions.Select(option => option.ToItem()).ToList();
 
     private bool IsSelected(WaxSelectOptionItem option) =>
         EqualityComparer<TValue>.Default.Equals(Value, Parse(option.Value));
@@ -161,8 +222,13 @@
     {
         get
         {
-            var resolved = ResolvedOptions;
-            return resolved.FirstOrDefault(IsSelected);
+            if (!_selectedCached)
+            {
+                _selectedCache = ResolvedOptions.FirstOrDefault(IsSelected);
+                _selectedCached = true;
+            }
+
+            return _selectedCache;
         }
     }
 
@@ -200,7 +266,7 @@
             _open ? "rotate-180" : null).Value;
 
     private string PanelClass => Cn.Of(
-        "absolute left-0 right-0 top-full z-[95] mt-2 max-h-72 overflow-y-auto rounded-3xl border border-border bg-popover p-2 text-popover-foreground shadow-2xl shadow-black/15",
+        "fixed z-[95] m-0 max-h-72 overflow-y-auto rounded-3xl border border-border bg-popover p-2 text-popover-foreground shadow-2xl shadow-black/15",
         WaxMotion.DropdownEnter).Value;
 
     private string RowClass(WaxSelectOptionItem option, int index) =>
@@ -251,6 +317,7 @@
         }
 
         Value = Parse(option.Value);
+        InvalidateOptions();
         await ValueChanged.InvokeAsync(Value);
         Close();
     }
@@ -337,27 +404,43 @@
     void IWaxSelectHost.Register(WaxSelectOption option)
     {
         _childOptions.Add(option);
+        InvalidateOptions();
+
+        // ComponentBase already coalesces repeated StateHasChanged calls into one queued render.
         _ = InvokeAsync(StateHasChanged);
     }
 
-    void IWaxSelectHost.Unregister(WaxSelectOption option) => _childOptions.Remove(option);
+    void IWaxSelectHost.Unregister(WaxSelectOption option)
+    {
+        _childOptions.Remove(option);
+        InvalidateOptions();
+    }
 
     private static TValue? Parse(string raw)
     {
         var targetType = Nullable.GetUnderlyingType(typeof(TValue)) ?? typeof(TValue);
-        if (string.IsNullOrEmpty(raw))
+        if (targetType == typeof(string))
         {
-            return targetType == typeof(string) ? (TValue)(object)string.Empty : default;
+            return (TValue)(object)raw;
         }
 
-        object? converted = targetType == typeof(string) ? raw
-            : targetType == typeof(Guid) ? Guid.TryParse(raw, out var guid) ? guid : default(Guid?)
-            : targetType == typeof(int) ? int.TryParse(raw, out var i) ? i : default(int?)
-            : targetType == typeof(long) ? long.TryParse(raw, out var l) ? l : default(long?)
-            : targetType == typeof(double) ? double.TryParse(raw, out var d) ? d : default(double?)
-            : targetType == typeof(bool) ? bool.TryParse(raw, out var b) ? b : default(bool?)
-            : default;
+        if (string.IsNullOrEmpty(raw))
+        {
+            return default;
+        }
 
-        return (TValue?)converted;
+        if (targetType.IsEnum)
+        {
+            return Enum.TryParse(targetType, raw, ignoreCase: true, out var member) ? (TValue)member : default;
+        }
+
+        // Option values are culture-neutral markup strings ("1.5", "true", a Guid…),
+        // so parse them with the invariant culture whatever the server's locale is.
+        if (BindConverter.TryConvertTo<TValue>(raw, CultureInfo.InvariantCulture, out var value))
+        {
+            return value;
+        }
+
+        return default;
     }
 }

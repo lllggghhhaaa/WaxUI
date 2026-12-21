@@ -83,15 +83,9 @@ public sealed class WaxAlertService : IWaxAlertService
 
     public void Clear()
     {
-        var alerts = _alerts.Items;
-        if (alerts.Count == 0)
-        {
-            return;
-        }
-
-        _alerts.Clear();
-
-        foreach (var alert in alerts)
+        // Dismiss rather than drop, so each alert plays its exit animation and is then
+        // removed by its RemoveWhenDismissedAsync continuation.
+        foreach (var alert in _alerts.Items)
         {
             alert.Dismiss();
         }
@@ -100,6 +94,10 @@ public sealed class WaxAlertService : IWaxAlertService
     private async Task RemoveWhenDismissedAsync(WaxAlertInstance alert)
     {
         await alert.Dismissed;
+
+        // Re-render the outlet so it switches this alert to its exit classes; programmatic
+        // and timed dismissals don't originate from an outlet event otherwise.
+        _alerts.NotifyChanged();
 
         // Keep the dismissed instance in the store long enough for the outlet to
         // play its exit animation (it renders dismissed alerts with animate-out

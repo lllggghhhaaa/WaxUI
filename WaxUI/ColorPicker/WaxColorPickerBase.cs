@@ -51,6 +51,36 @@ public abstract class WaxColorPickerBase : WaxComponent, IAsyncDisposable
 
     private protected WaxJsModule? _jsInterop;
     protected ElementReference _triggerRef;
+    protected ElementReference _panelRef;
+    protected ElementReference _backdropRef;
+    private WaxDropdownAnchor? _anchor;
+    private WaxKeyGuard? _escapeGuard;
+    protected ElementReference _rootRef;
+
+    /// <summary>Popover/swatch panels render hidden until WaxDropdownAnchor has placed them.</summary>
+    protected string? PanelStyle => Variant == WaxColorPickerVariant.Inline ? null : WaxDropdownAnchor.HiddenStyle;
+
+    /// <summary>
+    /// Anchors the floating panel to the trigger (fixed, flips upward, not clipped by
+    /// dialogs). Subclasses call it from OnAfterRenderAsync.
+    /// </summary>
+    protected async Task SyncDropdownAsync()
+    {
+        if (_escapeGuard is null)
+        {
+            // Escape closes the open panel (or format menu) itself; without preventing its
+            // default it would also cancel an enclosing modal WaxDialog.
+            _escapeGuard = new WaxKeyGuard(Js, InteropLogger, Assets);
+            await _escapeGuard.AttachAsync(_rootRef, ["Escape"], "[aria-expanded='true']");
+        }
+
+        if (Variant == WaxColorPickerVariant.Inline) return;
+
+        _anchor ??= new WaxDropdownAnchor(Js, InteropLogger, Assets);
+        await (Variant == WaxColorPickerVariant.Popover
+            ? _anchor.SyncAsync(IsOpen, _triggerRef, _panelRef, _backdropRef, "bottom-start", matchWidth: true)
+            : _anchor.SyncAsync(IsOpen, _triggerRef, _panelRef, _backdropRef, "bottom"));
+    }
     protected ElementReference _hexInputRef;
 
     // Parameters -----------------------------------------------------------------------------
@@ -123,7 +153,7 @@ public abstract class WaxColorPickerBase : WaxComponent, IAsyncDisposable
 
     protected override void OnInitialized()
     {
-        _jsInterop = new WaxJsModule(Js, WaxModulePaths.ColorPicker);
+        _jsInterop = new WaxJsModule(Js, WaxModulePaths.ColorPicker, InteropLogger, Assets);
 
         LoadSource(Value ?? DefaultValue);
         _format = DefaultFormat;
@@ -154,6 +184,16 @@ public abstract class WaxColorPickerBase : WaxComponent, IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
+        if (_anchor is not null)
+        {
+            await _anchor.DisposeAsync();
+        }
+
+        if (_escapeGuard is not null)
+        {
+            await _escapeGuard.DisposeAsync();
+        }
+
         if (_jsInterop is not null)
         {
             try
@@ -486,8 +526,8 @@ public abstract class WaxColorPickerBase : WaxComponent, IAsyncDisposable
             KhamsinClass variantClass = Variant switch
             {
                 WaxColorPickerVariant.Inline => Cn.Of(WaxColorPickerStyles.Panel, "w-[300px] max-w-full"),
-                WaxColorPickerVariant.Popover => Cn.Of(WaxColorPickerStyles.Panel, "absolute left-0 right-0 top-full z-[95] mt-2 w-full", WaxMotion.DropdownEnter),
-                WaxColorPickerVariant.Swatch => Cn.Of(WaxColorPickerStyles.Panel, "absolute left-1/2 top-full z-[95] mt-2 w-[300px] max-w-[calc(100vw_-_2rem)] -translate-x-1/2", WaxMotion.DropdownEnter),
+                WaxColorPickerVariant.Popover => Cn.Of(WaxColorPickerStyles.Panel, "fixed z-[95]", WaxMotion.DropdownEnter),
+                WaxColorPickerVariant.Swatch => Cn.Of(WaxColorPickerStyles.Panel, "fixed z-[95] w-[300px] max-w-[calc(100vw_-_2rem)]", WaxMotion.DropdownEnter),
                 _ => throw new ArgumentOutOfRangeException(nameof(Variant)),
             };
 

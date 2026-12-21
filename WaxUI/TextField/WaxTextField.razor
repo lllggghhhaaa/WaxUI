@@ -19,6 +19,8 @@
                placeholder="@(_focused ? Placeholder : string.Empty)"
                disabled="@Disabled"
                class="@InputClass"
+               aria-invalid="@WaxAria.Bool(HasError)"
+               aria-describedby="@(HasMessage ? MessageId : null)"
                @attributes="AdditionalAttributes" />
 
         @if (Variant == WaxFieldVariant.Filled)
@@ -31,10 +33,10 @@
         </label>
     </div>
 
-    @if (!string.IsNullOrEmpty(Error) || !string.IsNullOrEmpty(Helper))
+    @if (HasMessage)
     {
-        <p class="@Kx.When(HasError, "text-destructive", "text-muted-foreground") text-xs px-4">
-            @(Error ?? Helper)
+        <p id="@MessageId" class="@Kx.When(HasError, "text-destructive", "text-muted-foreground") text-xs px-4">
+            @(HasError ? Error : Helper)
         </p>
     }
 </div>
@@ -56,6 +58,8 @@
 
     private bool HasIcon => Icon is not null;
     private bool HasError => !string.IsNullOrEmpty(Error);
+    private bool HasMessage => HasError || !string.IsNullOrEmpty(Helper);
+    private string MessageId => $"{_fieldId}-message";
     private bool HasValue => !string.IsNullOrWhiteSpace(Value);
     private bool IsActive => _focused || HasValue;
 

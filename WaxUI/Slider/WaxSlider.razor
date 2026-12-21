@@ -26,10 +26,16 @@
             </div>
         </div>
 
+        @* The native inputs are transparent (.wax-slider-input) with a 20px thumb, the same
+           size as the visual thumb, so both travel the same 10px-inset path. Each visual thumb
+           directly follows its input so .wax-slider-input:focus-visible + .wax-slider-thumb
+           can show the keyboard focus ring. *@
         @if (IsRange)
         {
-            @* Two stacked native inputs. The .wax-range-input rule makes only their (invisible)
-               thumbs hit-testable, so each thumb stays draggable despite the shared track. *@
+            @* Two stacked native inputs. The .wax-range-input rule makes only their thumbs
+               hit-testable, so each thumb stays draggable despite the shared track. When both
+               sit together in the upper half, the low input goes on top: otherwise the high
+               thumb would cover it at the maximum and the range could never be widened. *@
             <input id="@_inputId"
                    type="range"
                    min="@Inv(Min)"
@@ -38,9 +44,11 @@
                    value="@Inv(Low)"
                    disabled="@Disabled"
                    aria-label="@MinimumLabel"
+                   style="@(LowOnTop ? "z-index: 2" : "z-index: 1")"
                    @oninput="OnStartInput"
                    @onchange="OnStartChange"
-                   class="wax-range-input absolute w-full h-5 cursor-pointer disabled:cursor-not-allowed" />
+                   class="wax-slider-input wax-range-input absolute w-full h-5 cursor-pointer disabled:cursor-not-allowed" />
+            <div class="@ThumbClass" style="@ThumbStyleAt(Low)" aria-hidden="true"></div>
 
             <input type="range"
                    min="@Inv(Min)"
@@ -49,18 +57,11 @@
                    value="@Inv(High)"
                    disabled="@Disabled"
                    aria-label="@MaximumLabel"
+                   style="@(LowOnTop ? "z-index: 1" : "z-index: 2")"
                    @oninput="OnEndInput"
                    @onchange="OnEndChange"
-                   class="wax-range-input absolute w-full h-5 cursor-pointer disabled:cursor-not-allowed" />
-
-            <div class="absolute w-5 h-5 rounded-full shadow-md border-2 border-background transition-all duration-100 pointer-events-none"
-                 style="@ThumbStyleAt(Low)"
-                 aria-hidden="true">
-            </div>
-            <div class="absolute w-5 h-5 rounded-full shadow-md border-2 border-background transition-all duration-100 pointer-events-none"
-                 style="@ThumbStyleAt(High)"
-                 aria-hidden="true">
-            </div>
+                   class="wax-slider-input wax-range-input absolute w-full h-5 cursor-pointer disabled:cursor-not-allowed" />
+            <div class="@ThumbClass" style="@ThumbStyleAt(High)" aria-hidden="true"></div>
         }
         else
         {
@@ -73,12 +74,8 @@
                    disabled="@Disabled"
                    @oninput="OnInput"
                    @onchange="OnNativeChange"
-                   class="absolute w-full opacity-0 h-5 cursor-pointer disabled:cursor-not-allowed" />
-
-            <div class="absolute w-5 h-5 rounded-full shadow-md border-2 border-background transition-all duration-100 pointer-events-none"
-                 style="@ThumbStyleAt(Value)"
-                 aria-hidden="true">
-            </div>
+                   class="wax-slider-input absolute w-full h-5 cursor-pointer disabled:cursor-not-allowed" />
+            <div class="@ThumbClass" style="@ThumbStyleAt(Value)" aria-hidden="true"></div>
         }
     </div>
 </div>
@@ -131,6 +128,13 @@
 
     private bool IsRange => ValueEnd.HasValue;
 
+    private bool LowOnTop => High - Low <= Step / 2 && PercentageOf(Low) >= 50;
+
+    // Concatenated outside Cn.Of: wax-slider-thumb is a marker class from app.css.
+    private static readonly string ThumbClass =
+        Cn.Of("absolute w-5 h-5 rounded-full shadow-md border-2 border-background transition-all duration-100 pointer-events-none z-[3]").Value
+        + " wax-slider-thumb";
+
     private double Low => ValueEnd is { } end ? Math.Min(Value, end) : Value;
 
     private double High => ValueEnd is { } end ? Math.Max(Value, end) : Value;
@@ -153,21 +157,25 @@
         : IsRange ? RangeTrackStyle : DefaultTrackStyle;
 
     private string DefaultTrackStyle =>
-        $"width: {Inv(PercentageOf(Value), "0.##")}%; background-color: {Color.CssValue};{DisabledStyle}";
+        $"width: {TrackPosition(Value)}; background-color: {Color.CssValue};{DisabledStyle}";
 
     private string RangeTrackStyle
     {
         get
         {
-            var low = PercentageOf(Low);
-            var high = PercentageOf(High);
-            return $"margin-left: {Inv(low, "0.##")}%; width: {Inv(Math.Max(0, high - low), "0.##")}%; "
+            var span = Math.Max(0, PercentageOf(High) - PercentageOf(Low)) / 100;
+            return $"margin-left: {TrackPosition(Low)}; width: calc((100% - 20px) * {Inv(span, "0.####")}); "
                  + $"background-color: {Color.CssValue};{DisabledStyle}";
         }
     }
 
+    // A native thumb's centre travels from 10px to (width - 10px), not 0..100%; the visual
+    // thumb and the fill follow that same inset path so they line up at the extremes.
+    private string TrackPosition(double value) =>
+        $"calc(10px + (100% - 20px) * {Inv(PercentageOf(value) / 100, "0.####")})";
+
     private string ThumbStyleAt(double value) =>
-        $"left: calc({Inv(PercentageOf(value), "0.##")}% - 10px); background-color: {Color.CssValue};{DisabledStyle}"
+        $"left: calc((100% - 20px) * {Inv(PercentageOf(value) / 100, "0.####")}); background-color: {Color.CssValue};{DisabledStyle}"
         + (ThumbStyle is { Length: > 0 } ? $" {ThumbStyle}" : string.Empty);
 
     private double PercentageOf(double value)

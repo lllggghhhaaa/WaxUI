@@ -19,7 +19,7 @@
         }
     </div>
 
-    <div @ref="_zoneRef" class="@ZoneClass" aria-disabled="@Disabled">
+    <div @ref="_zoneRef" class="@ZoneClass" aria-disabled="@WaxAria.Bool(Disabled)">
         <InputFile class="sr-only"
                    accept="@Accept"
                    tabindex="-1"
@@ -148,10 +148,12 @@
             return;
         }
 
+        // A rejected file never replaces the current one, so the parent's state (set via
+        // OnFileSelected / OnRemoved) and the zone stay in sync; only the error is shown.
         if (e.FileCount != 1)
         {
-            _file = null;
             _error = "Drop a single file.";
+            _dragging = false;
             return;
         }
 
@@ -160,7 +162,6 @@
 
         if (error is not null)
         {
-            _file = null;
             _error = error;
             _dragging = false;
             return;
@@ -189,7 +190,7 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        _jsInterop ??= new WaxJsModule(Js, WaxModulePaths.Dropzone);
+        _jsInterop ??= new WaxJsModule(Js, WaxModulePaths.Dropzone, InteropLogger, Assets);
 
         if (Disabled && _attached)
         {

@@ -22,7 +22,8 @@
         }
         @if (DescriptionContent is not null)
         {
-            <p class="mb-3 mt-0 shrink-0 text-[13px] text-muted-foreground">@DescriptionContent</p>
+            @* div, not p: the fragment may contain block content. *@
+            <div class="mb-3 mt-0 shrink-0 text-[13px] text-muted-foreground">@DescriptionContent</div>
         }
         else if (!string.IsNullOrEmpty(Description))
         {
@@ -165,7 +166,7 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        _jsInterop ??= new WaxJsModule(Js, WaxModulePaths.Dialog);
+        _jsInterop ??= new WaxJsModule(Js, WaxModulePaths.Dialog, InteropLogger, Assets);
 
         try
         {

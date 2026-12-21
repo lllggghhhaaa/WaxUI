@@ -5,6 +5,14 @@ namespace WaxUI.Accordion;
 public class WaxAccordionItemData
 {
     public string Title { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Body as raw HTML. Rendered unescaped, so only pass trusted markup; prefer
+    /// <see cref="BodyContent"/>, which wins when both are set.
+    /// </summary>
     public MarkupString Body { get; set; }
+
+    /// <summary>Body as a render fragment (escaped, can hold components).</summary>
+    public RenderFragment? BodyContent { get; set; }
     public RenderFragment? Icon { get; set; }
 }

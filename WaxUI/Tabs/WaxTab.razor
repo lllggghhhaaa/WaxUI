@@ -1,12 +1,16 @@
 @using LucideBlazor
+@using Microsoft.JSInterop
+@using WaxUI.Services
 @using WaxUI.Utils
 
 @inherits WaxComponent
+@implements IAsyncDisposable
+@inject IJSRuntime Js
 
 <div class="@CssClass" style="@Style" @attributes="AdditionalAttributes">
     @if (Tabs is { Count: > 0 })
     {
-        <div class="@GetTabListClass()" role="tablist" aria-label="@AriaLabel">
+        <div @ref="_tabListRef" class="@GetTabListClass()" role="tablist" aria-label="@AriaLabel">
             @for (var i = 0; i < Tabs.Count; i++)
             {
                 var index = i;
@@ -15,6 +19,7 @@
 
                 <button type="button"
                         @key="index"
+                        @ref="_tabRefs[index]"
                         id="@GetTabId(index)"
                         role="tab"
                         aria-selected="@(isActive ? "true" : "false")"
@@ -65,6 +70,11 @@
     private static readonly KhamsinClass PanelEnterClass = Cn.Of("animate-wax-fade duration-150");
 
     private readonly string _componentId = $"wax-tab-{Guid.NewGuid():N}";
+    private readonly Dictionary<int, ElementReference> _tabRefs = [];
+    private ElementReference _tabListRef;
+    private WaxKeyGuard? _keyGuard;
+    private bool _guardAttached;
+    private bool _focusActiveTab;
     private int _activeIndex;
 
     [Parameter, EditorRequired]
@@ -144,8 +154,49 @@
         }
     }
 
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_guardAttached && Tabs is { Count: > 0 })
+        {
+            // Arrow/Home/End drive the tabs; stop them from also scrolling the page.
+            _guardAttached = true;
+            _keyGuard = new WaxKeyGuard(Js, InteropLogger, Assets);
+            await _keyGuard.AttachAsync(_tabListRef, WaxKeyGuard.NavigationKeys);
+        }
+
+        if (_focusActiveTab)
+        {
+            // Roving tabindex: keyboard moves focus along with the selection.
+            _focusActiveTab = false;
+            if (_tabRefs.TryGetValue(CurrentIndex, out var tab))
+            {
+                try
+                {
+                    await tab.FocusAsync();
+                }
+                catch (JSException)
+                {
+                    // Element went away between render and focus.
+                }
+            }
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_keyGuard is not null)
+        {
+            await _keyGuard.DisposeAsync();
+        }
+    }
+
     private async Task OnKeyDown(int index, KeyboardEventArgs e)
     {
+        if (e.Key is "ArrowRight" or "ArrowDown" or "ArrowLeft" or "ArrowUp" or "Home" or "End")
+        {
+            _focusActiveTab = true;
+        }
+
         switch (e.Key)
         {
             case "ArrowRight":

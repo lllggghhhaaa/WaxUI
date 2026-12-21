@@ -1,7 +1,7 @@
 @using LucideBlazor
 @inherits WaxColorPickerBase
 
-<div class="@WrapperClass" style="@Style" @attributes="AdditionalAttributes">
+<div @ref="_rootRef" class="@WrapperClass" style="@Style" @attributes="AdditionalAttributes">
     @if (Name is { Length: > 0 })
     {
         <input type="hidden" name="@Name" value="@CurrentValue" />
@@ -28,13 +28,15 @@
 
         @if (IsOpen)
         {
-            <div class="@WaxColorPickerStyles.ClickAway" aria-hidden="true" @onclick="CloseOpenAsync"></div>
+            <div @ref="_backdropRef" class="@WaxColorPickerStyles.ClickAway" aria-hidden="true" @onclick="CloseOpenAsync"></div>
         }
     }
 
     @if (PanelVisible)
     {
-        <fieldset class="@PanelClass"
+        <fieldset @ref="_panelRef"
+                  class="@PanelClass"
+                  style="@PanelStyle"
                   role="@(Variant == WaxColorPickerVariant.Inline ? null : "dialog")"
                   aria-label="@Label"
                   disabled="@Disabled"
@@ -111,6 +113,8 @@
 </div>
 
 @code {
+    protected override Task OnAfterRenderAsync(bool firstRender) => SyncDropdownAsync();
+
     private RenderFragment<Channel> ChannelTemplate => channel =>
         @<WaxColorChannelInput @key="channel.Label"
                                Label="@channel.Label"

@@ -78,7 +78,8 @@
 
     /* Respect the OS reduce-motion preference once for the whole library: every
        animation and transition collapses to an instant state change, looping
-       animations (caret, indeterminate progress) settle on their end state. */
+       animations (caret) settle on their end state; the indeterminate progress bar
+       becomes a static bar instead (see below). */
     @media (prefers-reduced-motion: reduce) {
         *,
         *::before,
@@ -87,6 +88,14 @@
             animation-iteration-count: 1 !important;
             transition-duration: 0.01ms !important;
             scroll-behavior: auto !important;
+        }
+
+        /* A sweep that runs once would leave an empty track; show a static, dimmed
+           full-width bar so "busy" stays visible without motion. */
+        .animate-wax-indeterminate {
+            animation: none !important;
+            width: 100% !important;
+            opacity: 0.45;
         }
     }
 }
@@ -128,42 +137,61 @@
 
 /* Component-internal helpers. */
 @layer components {
-    /* Ranged WaxSlider: both native inputs span the whole track, so only their (invisible)
-       thumbs may capture the pointer - otherwise the top input would swallow the other's drags. */
-    .wax-range-input {
-        pointer-events: none;
+    /* WaxSlider native inputs: transparent, with an invisible 20px thumb matching the
+       visual thumb, so the native thumb and the drawn one share the same travel path. */
+    .wax-slider-input {
         -webkit-appearance: none;
         appearance: none;
         background: transparent;
+        margin: 0;
+        outline: none;
     }
 
-    .wax-range-input::-webkit-slider-runnable-track {
+    .wax-slider-input::-webkit-slider-runnable-track {
         background: transparent;
         border: 0;
+    }
+
+    .wax-slider-input::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 20px;
+        height: 20px;
+        border: 0;
+        border-radius: 9999px;
+        background: transparent;
+    }
+
+    .wax-slider-input::-moz-range-track {
+        background: transparent;
+        border: 0;
+    }
+
+    .wax-slider-input::-moz-range-thumb {
+        width: 20px;
+        height: 20px;
+        border: 0;
+        border-radius: 9999px;
+        background: transparent;
+    }
+
+    /* The input itself is invisible, so its keyboard focus shows on the visual thumb. */
+    .wax-slider-input:focus-visible + .wax-slider-thumb {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+    }
+
+    /* Ranged WaxSlider: both native inputs span the whole track, so only their thumbs may
+       capture the pointer - otherwise the top input would swallow the other's drags. */
+    .wax-range-input {
+        pointer-events: none;
     }
 
     .wax-range-input::-webkit-slider-thumb {
-        -webkit-appearance: none;
-        appearance: none;
-        width: 20px;
-        height: 20px;
-        border: 0;
-        border-radius: 9999px;
-        background: transparent;
         pointer-events: auto;
     }
 
-    .wax-range-input::-moz-range-track {
-        background: transparent;
-        border: 0;
-    }
-
     .wax-range-input::-moz-range-thumb {
-        width: 20px;
-        height: 20px;
-        border: 0;
-        border-radius: 9999px;
-        background: transparent;
         pointer-events: auto;
     }
 
@@ -187,8 +215,12 @@
         animation: wax-dialog-backdrop-in 200ms var(--ease-out) both;
     }
 
+    /* backwards, not both: a forwards fill would leave an identity transform on the
+       card after the entrance, which makes it the containing block of position:fixed
+       descendants - its overflow-hidden would then clip floating panels (select,
+       date and color pickers, popovers) opened inside the dialog. */
     .wax-dialog-card {
-        animation: wax-dialog-card-in 200ms var(--ease-emphasized) both;
+        animation: wax-dialog-card-in 200ms var(--ease-emphasized) backwards;
     }
 
     .wax-dialog.wax-dialog-closing {

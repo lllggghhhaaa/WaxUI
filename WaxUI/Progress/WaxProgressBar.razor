@@ -3,7 +3,13 @@
 
 @inherits WaxComponent
 
-<div class="@CssClass" style="@Style" @attributes="AdditionalAttributes">
+<div class="@CssClass"
+     style="@Style"
+     role="progressbar"
+     aria-valuemin="0"
+     aria-valuemax="100"
+     aria-valuenow="@(Indeterminate ? null : ClampedValue.ToString(System.Globalization.CultureInfo.InvariantCulture))"
+     @attributes="AdditionalAttributes">
     @if (Indeterminate)
     {
         @* Sweeping bar (keyframes in khamsin.json): 40% wide, gliding across the
@@ -30,7 +36,9 @@
     private string CssClass => 
         Cn.Of("w-full bg-muted rounded-full h-2 overflow-hidden", Class).Value;
 
-    private string TrackStyle => $"width: {Value}%; background-color: {Color.CssValue};";
+    private int ClampedValue => Math.Clamp(Value, 0, 100);
+
+    private string TrackStyle => $"width: {ClampedValue}%; background-color: {Color.CssValue};";
 
     private string IndeterminateStyle => $"background-color: {Color.CssValue};";
 }

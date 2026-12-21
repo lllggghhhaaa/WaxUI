@@ -27,6 +27,11 @@ public sealed class WaxDialogInstance
     /// <summary>The dialog content, with its context already cascaded.</summary>
     internal RenderFragment Body { get; }
 
+    /// <summary>Resolved and playing its exit animation; removed from the outlet shortly.</summary>
+    internal bool IsClosing { get; private set; }
+
+    internal void MarkClosing() => IsClosing = true;
+
     internal void Cancel() => _cancel();
 
     internal Task ConfirmAsync() => _confirm?.Invoke() ?? Task.CompletedTask;

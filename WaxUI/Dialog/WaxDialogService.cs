@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Components;
 using WaxUI.Services;
+using WaxUI.Utils;
 
 namespace WaxUI.Dialog;
 
@@ -10,6 +11,8 @@ namespace WaxUI.Dialog;
 /// </summary>
 public sealed class WaxDialogService : IWaxDialogService
 {
+    private static readonly TimeSpan ExitDelay = TimeSpan.FromMilliseconds(WaxMotion.ExitMs + 350);
+
     private readonly WaxInstanceStore<WaxDialogInstance> _dialogs = new();
 
     public event Action? Changed
@@ -130,6 +133,13 @@ public sealed class WaxDialogService : IWaxDialogService
     private async Task RemoveWhenResolvedAsync<T>(WaxDialogContext<T> context, WaxDialogInstance instance)
     {
         await context.Task;
+
+        // Re-render with Open=false so the dialog plays its exit animation, then drop it.
+        // The delay covers the render/interop round trip plus the 150 ms exit; removing
+        // earlier would dispose the element mid-animation.
+        instance.MarkClosing();
+        _dialogs.NotifyChanged();
+        await Task.Delay(ExitDelay);
         _dialogs.Remove(instance);
     }
 
@@ -137,6 +147,9 @@ public sealed class WaxDialogService : IWaxDialogService
         WaxDialogContext<T> context, RenderFragment<WaxDialogContext<T>> content) => builder =>
     {
         builder.OpenComponent<CascadingValue<WaxDialogContext<T>>>(0);
+        // Keyed by context so the outlet never hands one dialog's subtree to another
+        // when a lower dialog in the stack closes.
+        builder.SetKey(context);
         builder.AddAttribute(1, nameof(CascadingValue<WaxDialogContext<T>>.Value), context);
         builder.AddAttribute(2, nameof(CascadingValue<WaxDialogContext<T>>.IsFixed), true);
         builder.AddAttribute(3, nameof(CascadingValue<WaxDialogContext<T>>.ChildContent),
@@ -147,6 +160,9 @@ public sealed class WaxDialogService : IWaxDialogService
     private static RenderFragment BuildComponentBody<T>(WaxDialogContext<T> context, Type component) => builder =>
     {
         builder.OpenComponent<CascadingValue<WaxDialogContext<T>>>(0);
+        // Keyed by context so the outlet never hands one dialog's subtree to another
+        // when a lower dialog in the stack closes.
+        builder.SetKey(context);
         builder.AddAttribute(1, nameof(CascadingValue<WaxDialogContext<T>>.Value), context);
         builder.AddAttribute(2, nameof(CascadingValue<WaxDialogContext<T>>.IsFixed), true);
         builder.AddAttribute(3, nameof(CascadingValue<WaxDialogContext<T>>.ChildContent),

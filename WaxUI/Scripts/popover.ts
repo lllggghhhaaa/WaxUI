@@ -12,9 +12,9 @@
 // behaviour for popovers opened through IWaxPopoverService, whose panel lives in
 // WaxPopoverOutlet instead of next to its trigger in the component tree.
 
-interface WaxPopoverCallback {
-    invokeMethodAsync(methodName: string, ...args: unknown[]): Promise<void>;
-}
+import { type DotNetCallback, on, perFrame } from "./shared/dom";
+
+type WaxPopoverCallback = DotNetCallback;
 
 export interface WaxPopoverSyncOptions {
     open: boolean;
@@ -22,6 +22,7 @@ export interface WaxPopoverSyncOptions {
     placement: string; // "bottom-start" | "top" | ... (side + optional start/end)
     offset: number;
     arrow: boolean;
+    closeOnEscape: boolean;
 }
 
 interface PopoverState {
@@ -45,16 +46,91 @@ const VIEWPORT_MARGIN = 8;
 const HOVER_CLOSE_DELAY = 120;
 const ARROW = 8; // px square (size-2); rotated 45° it protrudes ARROW/2 past the edge
 
-function on<T extends Event>(
-    target: EventTarget,
-    type: string,
-    handler: (e: T) => void,
-    removers: (() => void)[],
-    capture = false,
-): void {
-    const listener: EventListener = (e) => handler(e as T);
-    target.addEventListener(type, listener, capture);
-    removers.push(() => target.removeEventListener(type, listener, capture));
+
+/* ---- Escape stack ----------------------------------------------------------------
+ *
+ * One document listener for every open popover: Escape closes only the most recently
+ * opened one that allows it, and its default is prevented so an enclosing <dialog>
+ * isn't cancelled by the same key press. Keys already handled (defaultPrevented, e.g.
+ * by an open WaxSelect or WaxMenu inside the panel) are left alone.
+ */
+
+interface EscapeEntry {
+    enabled: () => boolean;
+    close: () => void;
+}
+
+const escapeStack: EscapeEntry[] = [];
+let escapeListening = false;
+
+function onEscapeKey(e: KeyboardEvent): void {
+    if (e.key !== "Escape" || e.defaultPrevented) return;
+
+    for (let i = escapeStack.length - 1; i >= 0; i--) {
+        const entry = escapeStack[i];
+        if (!entry.enabled()) continue;
+
+        e.preventDefault();
+        entry.close();
+        return;
+    }
+}
+
+function pushEscape(entry: EscapeEntry, removers: (() => void)[]): void {
+    escapeStack.push(entry);
+    if (!escapeListening) {
+        document.addEventListener("keydown", onEscapeKey);
+        escapeListening = true;
+    }
+
+    removers.push(() => {
+        const index = escapeStack.indexOf(entry);
+        if (index >= 0) escapeStack.splice(index, 1);
+        if (escapeStack.length === 0 && escapeListening) {
+            document.removeEventListener("keydown", onEscapeKey);
+            escapeListening = false;
+        }
+    });
+}
+
+
+/* ---- Fixed-position containing block ----------------------------------------------
+ *
+ * position: fixed is relative to the viewport only while no ancestor establishes a
+ * containing block for it (transform/translate/scale/filter/contain/...). WaxDialog
+ * centres itself with a translate, so a panel inside a dialog is positioned relative
+ * to the dialog instead. Coordinates here are computed in viewport space and shifted
+ * by that ancestor's origin.
+ */
+
+/** A computed value other than its initial one ("" covers properties a browser doesn't know). */
+function isSet(value: string | undefined, initial = "none"): boolean {
+    return value !== undefined && value !== "" && value !== initial;
+}
+
+export function createsFixedContainingBlock(s: CSSStyleDeclaration): boolean {
+    return isSet(s.transform)
+        || isSet(s.translate)
+        || isSet(s.scale)
+        || isSet(s.rotate)
+        || isSet(s.perspective)
+        || isSet(s.filter)
+        || isSet(s.backdropFilter)
+        || /transform|perspective|filter|translate|scale|rotate/.test(s.willChange ?? "")
+        || /paint|layout|strict|content/.test(s.contain ?? "")
+        || isSet(s.containerType, "normal");
+}
+
+/** Viewport position of the origin `left/top: 0` maps to for a fixed element. */
+function fixedOrigin(el: HTMLElement): { x: number; y: number } {
+    for (let a = el.parentElement; a && a !== document.documentElement; a = a.parentElement) {
+        if (createsFixedContainingBlock(getComputedStyle(a))) {
+            const r = a.getBoundingClientRect();
+            return { x: r.left + a.clientLeft - a.scrollLeft, y: r.top + a.clientTop - a.scrollTop };
+        }
+    }
+
+    return { x: 0, y: 0 };
 }
 
 function clamp(value: number, lo: number, hi: number): number {
@@ -130,27 +206,33 @@ function bindFloating(state: PopoverState): void {
         }
     }, state.removers);
 
-    on(document, "keydown", (e: KeyboardEvent) => {
-        if (e.key === "Escape") void dotnet.invokeMethodAsync("OnWaxPopoverEscape");
+    pushEscape({
+        enabled: () => state.opts.closeOnEscape,
+        close: () => void dotnet.invokeMethodAsync("OnWaxPopoverEscape"),
     }, state.removers);
 
-    // Capture phase: scroll events don't bubble, so this is how nested scroll
-    // containers keep the anchored panel glued to its trigger.
-    on(window, "scroll", () => {
+    const reposition = perFrame(() => {
         const applied = applyPosition(state);
         if (applied !== state.applied) {
             state.applied = applied;
             void state.dotnet.invokeMethodAsync("OnWaxPopoverAppliedPlacement", applied);
         }
-    }, state.removers, true);
+    }, state.removers);
 
-    on(window, "resize", () => applyPosition(state), state.removers);
+    // Capture phase: scroll events don't bubble, so this is how nested scroll
+    // containers keep the anchored panel glued to its trigger.
+    on(window, "scroll", reposition, state.removers, true);
+    on(window, "resize", reposition, state.removers);
 }
 
 function unbindFloating(state: PopoverState): void {
     cancelCloseTimer(state);
     for (const remove of state.removers) remove();
     state.removers = [];
+}
+
+function isSide(value: string | undefined): value is Side {
+    return value === "top" || value === "bottom" || value === "left" || value === "right";
 }
 
 function fitsOnSide(side: Side, rect: DOMRect, pw: number, ph: number, offset: number): boolean {
@@ -180,7 +262,7 @@ function position(
     const m = VIEWPORT_MARGIN;
 
     const [sideToken, alignToken] = placement.split("-");
-    let side: Side = sideToken as Side;
+    let side: Side = isSide(sideToken) ? sideToken : "bottom";
     const align = alignToken ?? "center";
 
     const opposite: Record<Side, Side> = { top: "bottom", bottom: "top", left: "right", right: "left" };
@@ -222,8 +304,9 @@ function position(
         y = clamp(y, m, vh - m - ph);
     }
 
-    panel.style.left = `${Math.round(x)}px`;
-    panel.style.top = `${Math.round(y)}px`;
+    const origin = fixedOrigin(panel);
+    panel.style.left = `${Math.round(x - origin.x)}px`;
+    panel.style.top = `${Math.round(y - origin.y)}px`;
 
     if (arrow !== null) {
         if (side === "top" || side === "bottom") {
@@ -383,19 +466,18 @@ export function attachAnchored(
             }
         }, removers);
 
-        on(document, "keydown", (e: KeyboardEvent) => {
-            if (e.key === "Escape" && created.opts.closeOnEscape) {
-                void created.dotnet.invokeMethodAsync("OnWaxPopoverServiceEscape");
-            }
+        pushEscape({
+            enabled: () => created.opts.closeOnEscape,
+            close: () => void created.dotnet.invokeMethodAsync("OnWaxPopoverServiceEscape"),
         }, removers);
 
-        const reposition = (): void => {
+        const reposition = perFrame(() => {
             const applied = applyAnchoredPosition(created);
             if (applied !== created.applied) {
                 created.applied = applied;
                 void created.dotnet.invokeMethodAsync("OnWaxPopoverServicePlacement", applied);
             }
-        };
+        }, removers);
 
         // Capture phase: scroll events don't bubble, so nested scroll containers keep
         // the panel glued to its anchor.
@@ -419,4 +501,122 @@ export function detachAnchored(panel: HTMLElement): void {
 
     for (const remove of state.removers) remove();
     anchoredStates.delete(panel);
+}
+
+/* ---- Anchored dropdowns (WaxSelect, WaxDatePicker, WaxColorPicker) ------------------
+ *
+ * The component renders its panel with position:fixed (hidden via inline
+ * visibility:hidden) and its click-away backdrop, then calls anchorDropdown once per
+ * open. The panel is placed with the same flip/shift math as popovers, so it escapes
+ * overflow-hidden ancestors (dialog cards, scroll areas) and opens upward when there's
+ * no room below. It follows scroll, resize and size changes of panel or trigger, and
+ * the backdrop is stretched over the viewport even inside a transformed dialog.
+ *
+ * Keyed by a component id rather than the panel element: by the time Blazor reports
+ * the close, the panel is already gone from the DOM and its reference can't resolve.
+ */
+
+export interface WaxDropdownOptions {
+    placement: string;
+    offset: number;
+    /** Panel takes the trigger's width (select lists, field-style pickers). */
+    matchWidth: boolean;
+    /** Scrollable panel that may shrink to the larger free side when it fits neither. */
+    fitHeight: boolean;
+}
+
+interface DropdownState {
+    trigger: HTMLElement;
+    panel: HTMLElement;
+    backdrop: HTMLElement | null;
+    opts: WaxDropdownOptions;
+    removers: (() => void)[];
+}
+
+const dropdowns = new Map<string, DropdownState>();
+
+function layoutDropdown(state: DropdownState): string {
+    const { trigger, panel, backdrop, opts } = state;
+    const rect = trigger.getBoundingClientRect();
+
+    if (opts.matchWidth) {
+        panel.style.width = `${Math.round(rect.width)}px`;
+    }
+
+    if (opts.fitHeight) {
+        panel.style.maxHeight = "";
+        const below = window.innerHeight - rect.bottom - opts.offset - VIEWPORT_MARGIN;
+        const above = rect.top - opts.offset - VIEWPORT_MARGIN;
+        if (panel.offsetHeight > below && panel.offsetHeight > above) {
+            panel.style.maxHeight = `${Math.max(below, above, 120)}px`;
+        }
+    }
+
+    const applied = position(trigger, panel, null, opts.placement, opts.offset);
+
+    if (backdrop) {
+        const origin = fixedOrigin(backdrop);
+        backdrop.style.left = `${-origin.x}px`;
+        backdrop.style.top = `${-origin.y}px`;
+        backdrop.style.right = "auto";
+        backdrop.style.bottom = "auto";
+        backdrop.style.width = `${window.innerWidth}px`;
+        backdrop.style.height = `${window.innerHeight}px`;
+    }
+
+    return applied;
+}
+
+export function anchorDropdown(
+    key: string,
+    trigger: HTMLElement | null,
+    panel: HTMLElement | null,
+    backdrop: HTMLElement | null,
+    options: WaxDropdownOptions,
+): string | null {
+    releaseDropdown(key);
+    if (!trigger || !panel) return null;
+
+    const removers: (() => void)[] = [];
+    const state: DropdownState = { trigger, panel, backdrop, opts: options, removers };
+    dropdowns.set(key, state);
+
+    const update = perFrame(() => {
+        if (!panel.isConnected) {
+            releaseDropdown(key);
+            return;
+        }
+
+        layoutDropdown(state);
+    }, removers);
+
+    // Capture phase: scroll events don't bubble, so nested scroll containers are seen too.
+    on(window, "scroll", update, removers, true);
+    on(window, "resize", update, removers);
+
+    if (typeof ResizeObserver === "function") {
+        const observer = new ResizeObserver(update);
+        observer.observe(panel);
+        observer.observe(trigger);
+        removers.push(() => observer.disconnect());
+    }
+
+    const applied = layoutDropdown(state);
+
+    // Reveal, and replay the entrance animation that ran while the panel was hidden
+    // and unpositioned during the render round trip.
+    panel.style.visibility = "";
+    for (const animation of panel.getAnimations?.() ?? []) {
+        animation.currentTime = 0;
+    }
+
+    return applied;
+}
+
+export function releaseDropdown(key: string): void {
+    const state = dropdowns.get(key);
+    if (!state) return;
+
+    dropdowns.delete(key);
+    for (const remove of state.removers) remove();
 }

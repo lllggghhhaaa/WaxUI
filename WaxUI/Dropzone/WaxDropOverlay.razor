@@ -16,7 +16,7 @@
         @ChildContent
     }
 
-    <div class="@PanelWrapperClass" aria-hidden="@(!IsVisible)">
+    <div class="@PanelWrapperClass" aria-hidden="@WaxAria.Bool(!IsVisible)">
         <div class="@IconBubbleClass">
             <LucideIcon Name="cloud-upload" Size="@IconSize" />
         </div>
@@ -124,7 +124,7 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        _jsInterop ??= new WaxJsModule(Js, WaxModulePaths.Dropzone);
+        _jsInterop ??= new WaxJsModule(Js, WaxModulePaths.Dropzone, InteropLogger, Assets);
 
         // Reattach when the scope changes or AutoShow is toggled.
         var scope = AutoShow ? Scope : (WaxDropScope?)null;
@@ -152,7 +152,7 @@
         switch (scope)
         {
             case WaxDropScope.Screen:
-                await _jsInterop.InvokeAsync<object?>("detachWindowDrop");
+                await _jsInterop.InvokeAsync<object?>("detachWindowDrop", _rootRef);
                 break;
             case WaxDropScope.Region:
                 await _jsInterop.InvokeAsync<object?>("detachDropTarget", _rootRef);

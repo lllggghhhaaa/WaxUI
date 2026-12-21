@@ -3,6 +3,7 @@
 @using WaxUI.Services
 @implements IAsyncDisposable
 @inject IJSRuntime Js
+@inject Microsoft.Extensions.Logging.ILoggerFactory LoggerFactory
 
 <div class="flex min-w-0 flex-1 flex-col items-center gap-0.5">
     <div class="flex w-full min-w-0 items-baseline justify-center gap-0.5">
@@ -62,7 +63,7 @@
     private static string FormatValue(double value) =>
         value.ToString("0.###", CultureInfo.InvariantCulture);
 
-    protected override void OnInitialized() => _jsInterop = new WaxJsModule(Js, WaxModulePaths.ColorPicker);
+    protected override void OnInitialized() => _jsInterop = new WaxJsModule(Js, WaxModulePaths.ColorPicker, LoggerFactory.CreateLogger(WaxJsModule.LoggerCategory), Assets);
 
     private void OnFocus()
     {

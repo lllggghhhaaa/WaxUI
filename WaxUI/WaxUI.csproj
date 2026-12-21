@@ -20,32 +20,84 @@
         <None Include="../README.md" Pack="true" PackagePath="" />
         <Content Remove="package.json" />
         <Content Remove="tsconfig.json" />
+        <Content Remove=".oxlintrc.json" />
     </ItemGroup>
 
-    <!-- Shared npm pipeline bootstrap (TypeScript/esbuild). -->
-    <Target Name="NpmInstall" BeforeTargets="BuildScripts"
-            Condition="!Exists('$(RepoRoot)node_modules/typescript/package.json') Or !Exists('$(RepoRoot)node_modules/esbuild/package.json')">
+    <!-- ==== TypeScript pipeline (Scripts/ -> esbuild, see Scripts/build.mjs) ====
+         Every top-level Scripts/*.ts except themePreloader.ts becomes wwwroot/js/<name>.g.js
+         (ES modules loaded through WaxModulePaths/WaxJsModule); themePreloader.ts becomes
+         ThemePreloaderScript.generated.cs (inline <head> script, avoids a theme flash).
+
+         Incremental: BuildScripts only runs when a script input changed, the configuration's
+         script mode (debug/release) differs from the last run, or an expected output is
+         missing. IDE design-time builds never run npm. -->
+    <PropertyGroup>
+        <WaxScriptsMode Condition="'$(Configuration)' == 'Release'">release</WaxScriptsMode>
+        <WaxScriptsMode Condition="'$(WaxScriptsMode)' == ''">debug</WaxScriptsMode>
+        <WaxScriptsStampDir>$(BaseIntermediateOutputPath)wax-scripts\</WaxScriptsStampDir>
+        <WaxScriptsStamp>$(WaxScriptsStampDir)$(WaxScriptsMode).stamp</WaxScriptsStamp>
+        <WaxNpmStamp>$(RepoRoot)node_modules\.package-lock.json</WaxNpmStamp>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <WaxScriptInput Include="Scripts\**\*.ts;Scripts\build.mjs;tsconfig.json;.oxlintrc.json;package.json;$(RepoRoot)package-lock.json" />
+        <WaxScriptEntry Include="Scripts\*.ts" Exclude="Scripts\themePreloader.ts;Scripts\*.d.ts" />
+        <WaxScriptExpected Include="@(WaxScriptEntry->'wwwroot\js\%(Filename).g.js')" />
+        <WaxScriptExpected Include="Services\Theme\ThemePreloaderScript.generated.cs" />
+    </ItemGroup>
+
+    <!-- (Re)installs the repo-root npm workspace when package-lock.json changes. npm ci
+         rewrites node_modules/.package-lock.json, which serves as the up-to-date stamp. -->
+    <Target Name="NpmInstall"
+            Condition="'$(DesignTimeBuild)' != 'true'"
+            Inputs="$(RepoRoot)package-lock.json"
+            Outputs="$(WaxNpmStamp)">
         <Exec Command="npm ci --no-audit --no-fund --loglevel=error" WorkingDirectory="$(RepoRoot)" />
+        <Touch Files="$(WaxNpmStamp)" />
     </Target>
 
-
-    <!-- TypeScript pipeline. Sources in Scripts/, compiled by esbuild: theme.g.js (ES module
-         used by ThemeService), colorPicker.g.js, dialog.g.js, popover.g.js and dropzone.g.js
-         (ES modules loaded through WaxModulePaths/WaxJsModule) and
-         ThemePreloaderScript.generated.cs (inline <head> script const rendered by
-         ThemePreloader.razor, kept inline to avoid a theme flash). -->
-    <Target Name="BuildScripts" BeforeTargets="BeforeBuild" DependsOnTargets="NpmInstall">
-        <Exec Command="npm run build:js" Condition="'$(Configuration)' != 'Release'" />
-        <Exec Command="npm run build:js:min" Condition="'$(Configuration)' == 'Release'" />
+    <!-- A deleted output forces a rebuild even though the stamp is newer than the inputs. -->
+    <Target Name="_WaxCheckScriptOutputs" Condition="'$(DesignTimeBuild)' != 'true'">
         <ItemGroup>
-            <!-- Generated modules are ignored by git, so a clean checkout has no evaluation-time
-                 glob for them. Add them before static web assets are discovered. -->
-            <Content Remove="wwwroot/js/*.g.js" />
-            <Content Include="wwwroot/js/*.g.js" />
+            <_WaxMissingScriptOutput Include="@(WaxScriptExpected)" Condition="!Exists('%(FullPath)')" />
+        </ItemGroup>
+        <Delete Files="$(WaxScriptsStamp)" Condition="'@(_WaxMissingScriptOutput)' != ''" />
+    </Target>
+
+    <Target Name="BuildScripts"
+            Condition="'$(DesignTimeBuild)' != 'true'"
+            DependsOnTargets="NpmInstall;_WaxCheckScriptOutputs"
+            Inputs="@(WaxScriptInput)"
+            Outputs="$(WaxScriptsStamp)">
+        <Exec Command="npm run build:js" Condition="'$(WaxScriptsMode)' == 'debug'" />
+        <Exec Command="npm run build:js:min" Condition="'$(WaxScriptsMode)' == 'release'" />
+        <!-- One stamp per mode; dropping the others makes a later switch back rebuild. -->
+        <ItemGroup>
+            <_WaxStaleStamp Include="$(WaxScriptsStampDir)*.stamp" Exclude="$(WaxScriptsStamp)" />
+        </ItemGroup>
+        <Delete Files="@(_WaxStaleStamp)" />
+        <MakeDir Directories="$(WaxScriptsStampDir)" />
+        <Touch Files="$(WaxScriptsStamp)" AlwaysCreate="true" />
+    </Target>
+
+    <!-- Always runs (also when BuildScripts is skipped or in design-time builds): generated
+         modules are ignored by git, so a clean checkout has no evaluation-time glob for them.
+         Add them before static web assets are discovered. -->
+    <Target Name="IncludeGeneratedScripts" BeforeTargets="BeforeBuild" DependsOnTargets="BuildScripts">
+        <ItemGroup>
+            <!-- Remove by name, not by wildcard: a wildcard only matches files that still exist,
+                 so it would keep items for maps a Release build has just deleted. -->
+            <Content Remove="@(Content)"
+                     Condition="$([System.String]::Copy('%(Identity)').Replace('\','/').StartsWith('wwwroot/js/')) And ($([System.String]::Copy('%(Identity)').EndsWith('.g.js')) Or $([System.String]::Copy('%(Identity)').EndsWith('.g.js.map')))" />
+            <Content Include="wwwroot/js/*.g.js;wwwroot/js/*.g.js.map" />
             <!-- Remove+Include so an evaluation-time glob of the generated file is not compiled twice. -->
             <Compile Remove="Services\Theme\ThemePreloaderScript.generated.cs" />
             <Compile Include="Services\Theme\ThemePreloaderScript.generated.cs" />
         </ItemGroup>
+    </Target>
+
+    <Target Name="CleanScripts" AfterTargets="Clean">
+        <RemoveDir Directories="$(WaxScriptsStampDir)" />
     </Target>
 
     <ItemGroup>

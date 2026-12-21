@@ -14,7 +14,12 @@ public sealed class WaxDialogContext<T>
 
     internal Task<WaxDialogResult<T>> Task => _completion.Task;
 
-    internal bool IsResolved => _completion.Task.IsCompleted;
+    /// <summary>
+    /// True once the dialog was closed or cancelled. The instance stays rendered briefly
+    /// afterwards for the exit animation; custom (shell-less) content should bind its
+    /// own WaxDialog's Open to <c>!IsResolved</c> to play it.
+    /// </summary>
+    public bool IsResolved => _completion.Task.IsCompleted;
 
     /// <summary>Arbitrary payload provided by the code that opened the dialog.</summary>
     public object? State { get; internal init; }

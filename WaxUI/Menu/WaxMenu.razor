@@ -1,7 +1,11 @@
 @using LucideBlazor
+@using Microsoft.JSInterop
+@using WaxUI.Services
 @using WaxUI.Utils
 
 @inherits WaxComponent
+@implements IAsyncDisposable
+@inject IJSRuntime Js
 
 @* ---- Floating positioned context menu ---- *@
 <div class="fixed inset-0 z-[80] cursor-default"
@@ -9,8 +13,14 @@
      @oncontextmenu="HandleBackdropContext"
      @oncontextmenu:preventDefault></div>
 
-<div class="@PanelClass"
+@* Scripts/menu.ts keeps the panel in the viewport and handles arrow-key focus movement. *@
+<div @ref="_panelRef"
+     class="@PanelClass"
      style="@($"left:{(int)X}px;top:{(int)Y}px")"
+     role="menu"
+     aria-label="@HeaderLabel"
+     tabindex="-1"
+     @onkeydown="HandleKeyDown"
      @oncontextmenu="(() => { })"
      @oncontextmenu:preventDefault>
     @if (HeaderLabel is { Length: > 0 })
@@ -43,6 +53,7 @@
             var item = Items[index];
             <button type="button"
                     role="menuitem"
+                    tabindex="-1"
                     disabled="@item.Disabled"
                     class="@RowClass(item.Danger, item.Disabled)"
                     @onclick="() => ItemClicked.InvokeAsync(position)">
@@ -91,8 +102,38 @@
     /// <summary>Fires on backdrop click or backdrop right-click.</summary>
     [Parameter] public EventCallback Closed { get; set; }
 
+    private ElementReference _panelRef;
+    private WaxJsModule? _js;
+    private (double X, double Y) _placedAt;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _js = new WaxJsModule(Js, WaxModulePaths.Menu, InteropLogger, Assets);
+            _placedAt = (X, Y);
+            await _js.InvokeVoidAsync("attach", _panelRef, X, Y);
+        }
+        else if (_js is not null && _placedAt != (X, Y))
+        {
+            _placedAt = (X, Y);
+            await _js.InvokeVoidAsync("place", _panelRef, X, Y);
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_js is null) return;
+
+        await _js.InvokeVoidAsync("detach", _panelRef);
+        await _js.DisposeAsync();
+    }
+
+    private Task HandleKeyDown(KeyboardEventArgs e) =>
+        e.Key is "Escape" or "Tab" ? Closed.InvokeAsync() : Task.CompletedTask;
+
     private string PanelClass =>
-        Cn.Of("fixed z-[85] w-56 max-w-80 rounded-3xl border border-border bg-popover p-2 text-popover-foreground shadow-2xl shadow-black/15",
+        Cn.Of("fixed z-[85] m-0 w-56 max-w-80 rounded-3xl border border-border bg-popover p-2 text-popover-foreground shadow-2xl shadow-black/15 outline-none",
             WaxMotion.PanelEnter, Class).Value;
 
     private static int ParseSlider(ChangeEventArgs args, int min, int max, int fallback) =>
@@ -109,7 +150,7 @@
     private void HandleBackdropContext() => _ = Closed.InvokeAsync();
 
     private static string RowClass(bool danger, bool disabled) =>
-        Cn.Of("flex w-full cursor-pointer items-center gap-3 rounded-2xl border-0 bg-transparent px-3 py-2 text-left text-sm font-medium transition-colors ").Value +
-        (danger ? "text-destructive hover:bg-destructive/10" : "text-foreground hover:bg-muted") +
+        Cn.Of("flex w-full cursor-pointer items-center gap-3 rounded-2xl border-0 bg-transparent px-3 py-2 text-left text-sm font-medium transition-colors outline-none ").Value +
+        (danger ? "text-destructive hover:bg-destructive/10 focus-visible:bg-destructive/10" : "text-foreground hover:bg-muted focus-visible:bg-muted") +
         (disabled ? " opacity-40 pointer-events-none" : string.Empty);
 }

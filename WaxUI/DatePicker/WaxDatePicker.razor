@@ -1,14 +1,19 @@
 @using System.Globalization
 @using LucideBlazor
+@using Microsoft.JSInterop
+@using WaxUI.Services
 @using WaxUI.Utils
 
 @inherits WaxComponent
+@implements IAsyncDisposable
+@inject IJSRuntime Js
 
-<div class="@WrapperClass" style="@Style" @onkeydown="OnKeyDown" @attributes="AdditionalAttributes">
-    <p class="mb-2 font-mono text-xs text-muted-foreground">@Label.ToUpperInvariant()</p>
+<div @ref="_rootRef" class="@WrapperClass" style="@Style" @onkeydown="OnKeyDown" @attributes="AdditionalAttributes">
+    <label for="@_triggerId" class="mb-2 block font-mono text-xs text-muted-foreground">@Label.ToUpperInvariant()</label>
 
     <div class="relative">
         <button @ref="_triggerRef"
+                id="@_triggerId"
                 type="button"
                 class="@TriggerClass"
                 disabled="@Disabled"
@@ -22,9 +27,14 @@
 
         @if (_open)
         {
-            <div class="fixed inset-0 z-20" aria-hidden="true" @onclick="Close"></div>
+            <div @ref="_backdropRef" class="fixed inset-0 z-[94]" aria-hidden="true" @onclick="Close"></div>
 
-            <div role="dialog" aria-label="@($"{Label} calendar")" class="@PanelClass">
+            @* Positioned by WaxDropdownAnchor: fixed, so dialogs and scroll areas don't clip it. *@
+            <div @ref="_panelRef"
+                 role="dialog"
+                 aria-label="@($"{Label} calendar")"
+                 class="@PanelClass"
+                 style="@WaxDropdownAnchor.HiddenStyle">
                 <div class="flex items-center justify-between px-1 pb-2">
                     <button type="button" class="@NavButtonClass" aria-label="Previous month" @onclick="() => ShiftMonth(-1)">
                         <LucideIcon Name="chevron-left" Size="16" />
@@ -74,6 +84,39 @@
     private DateTime? _value;
     private DateTime _viewMonth;
     private bool _open;
+    private readonly string _triggerId = $"wax-date-{Guid.NewGuid():N}";
+    private ElementReference _panelRef;
+    private ElementReference _backdropRef;
+    private WaxDropdownAnchor? _anchor;
+    private WaxKeyGuard? _escapeGuard;
+    private ElementReference _rootRef;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            // Escape closes the calendar itself; without preventing its default it would
+            // also cancel an enclosing modal WaxDialog.
+            _escapeGuard = new WaxKeyGuard(Js, InteropLogger, Assets);
+            await _escapeGuard.AttachAsync(_rootRef, ["Escape"], "[aria-expanded='true']");
+        }
+
+        _anchor ??= new WaxDropdownAnchor(Js, InteropLogger, Assets);
+        await _anchor.SyncAsync(_open, _triggerRef, _panelRef, _backdropRef, "bottom-end");
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_anchor is not null)
+        {
+            await _anchor.DisposeAsync();
+        }
+
+        if (_escapeGuard is not null)
+        {
+            await _escapeGuard.DisposeAsync();
+        }
+    }
 
     /// <summary>Selected date; bind with <c>@bind-Value</c> to control it.</summary>
     [Parameter] public DateTime? Value { get; set; }
@@ -154,7 +197,7 @@
         _open ? "rotate-180" : null).Value;
 
     private string PanelClass =>
-        Cn.Of("absolute right-0 z-30 mt-2 w-[19rem] max-w-[calc(100vw_-_2rem)] rounded-3xl border border-border bg-popover p-3 text-popover-foreground shadow-xl",
+        Cn.Of("fixed z-[95] m-0 w-[19rem] max-w-[calc(100vw_-_2rem)] rounded-3xl border border-border bg-popover p-3 text-popover-foreground shadow-xl",
             WaxMotion.DropdownEnter).Value;
 
     private static readonly string NavButtonClass =
