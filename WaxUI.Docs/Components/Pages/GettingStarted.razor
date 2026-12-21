@@ -18,7 +18,7 @@
 
     <div class="p-6 rounded-3xl bg-card border border-border">
         <h2 class="font-semibold text-foreground mb-1">Register Services</h2>
-        <p class="text-sm text-muted-foreground mb-4">Add WaxUI to the service collection in <code class="bg-muted px-1 rounded">Program.cs</code>.</p>
+        <p class="text-sm text-muted-foreground mb-4">Add WaxUI to the service collection in <code class="bg-muted px-1 rounded-[0.25rem]">Program.cs</code>.</p>
         <pre class="bg-muted rounded-xl p-4 overflow-x-auto text-sm"><code>builder.Services.AddWaxUI();</code></pre>
     </div>
 
@@ -27,7 +27,7 @@
         <p class="text-sm text-muted-foreground mb-4">
             WaxUI uses Khamsin for utility CSS. Add Khamsin to projects that write utility
             classes, then link the generated stylesheet. Blazor Server apps can serve it with
-            <code class="bg-muted px-1 rounded">app.MapKhamsinCss()</code> instead.
+            <code class="bg-muted px-1 rounded-[0.25rem]">app.MapKhamsinCss()</code> instead.
         </p>
         <pre class="bg-muted rounded-xl p-4 overflow-x-auto text-sm"><code>dotnet add package Khamsin --version 0.3.0</code></pre>
         <pre class="bg-muted rounded-xl p-4 overflow-x-auto text-sm mt-3"><code>@@* App.razor *@@
@@ -36,7 +36,7 @@
 
     <div class="p-6 rounded-3xl bg-card border border-border">
         <h2 class="font-semibold text-foreground mb-1">Add Imports</h2>
-        <p class="text-sm text-muted-foreground mb-4">Add the following to your <code class="bg-muted px-1 rounded">_Imports.razor</code>.</p>
+        <p class="text-sm text-muted-foreground mb-4">Add the following to your <code class="bg-muted px-1 rounded-[0.25rem]">_Imports.razor</code>.</p>
         <pre class="bg-muted rounded-xl p-4 overflow-x-auto text-sm"><code>@@using WaxUI
 @@using WaxUI.Theme
 @@using WaxUI.Services.Theme
@@ -62,7 +62,7 @@
 
     <div class="p-6 rounded-3xl bg-card border border-border">
         <h2 class="font-semibold text-foreground mb-1">Include Theme Support</h2>
-        <p class="text-sm text-muted-foreground mb-4">Add <code class="bg-muted px-1 rounded">FontMap.razor</code> and <code class="bg-muted px-1 rounded">ThemePreloader.razor</code> to your root layout, and render the theme class on <code class="bg-muted px-1 rounded">&lt;html&gt;</code> from the <code class="bg-muted px-1 rounded">wax-theme</code> cookie (via <code class="bg-muted px-1 rounded">ThemeCookie</code>). Without the SSR class, Blazor's enhanced navigation replays a classless <code class="bg-muted px-1 rounded">&lt;html&gt;</code> and the theme flashes on every page change.</p>
+        <p class="text-sm text-muted-foreground mb-4">Add <code class="bg-muted px-1 rounded-[0.25rem]">FontMap.razor</code> and <code class="bg-muted px-1 rounded-[0.25rem]">ThemePreloader.razor</code> to your root layout, and render the theme class on <code class="bg-muted px-1 rounded-[0.25rem]">&lt;html&gt;</code> from the <code class="bg-muted px-1 rounded-[0.25rem]">wax-theme</code> cookie (via <code class="bg-muted px-1 rounded-[0.25rem]">ThemeCookie</code>). Without the SSR class, Blazor's enhanced navigation replays a classless <code class="bg-muted px-1 rounded-[0.25rem]">&lt;html&gt;</code> and the theme flashes on every page change.</p>
         <pre class="bg-muted rounded-xl p-4 overflow-x-auto text-sm"><code>@@* App.razor *@@
 @@inject IHttpContextAccessor HttpContextAccessor
 
@@ -76,7 +76,7 @@
     private string? ThemeClassAttr =&gt;
         ThemeCookie.ReadThemeClass(HttpContextAccessor.HttpContext);
 }</code></pre>
-        <p class="text-sm text-muted-foreground mt-3">Register the accessor in <code class="bg-muted px-1 rounded">Program.cs</code>: <code class="bg-muted px-1 rounded">builder.Services.AddHttpContextAccessor();</code></p>
+        <p class="text-sm text-muted-foreground mt-3">Register the accessor in <code class="bg-muted px-1 rounded-[0.25rem]">Program.cs</code>: <code class="bg-muted px-1 rounded-[0.25rem]">builder.Services.AddHttpContextAccessor();</code></p>
     </div>
 
     <div class="p-6 rounded-3xl bg-card border border-border">

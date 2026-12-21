@@ -6,7 +6,7 @@
 @inherits WaxComponent
 
 <div class="@CssClass" role="@Role" style="@Style" @attributes="AdditionalAttributes">
-    <LucideIcon Name="@IconName" Size="16" ClassName="shrink-0"/>
+    <LucideIcon Name="@IconName" Size="16" ClassName="@(Cn.Of("mt-0.5 shrink-0").Value)"/>
     <div class="min-w-0 flex-1">
         @if (Spoiler)
         {
@@ -55,10 +55,10 @@
 
     private string IconName => Icon ?? Severity switch
     {
-        WaxAlertSeverity.Destructive => "circle-alert",
+        WaxAlertSeverity.Destructive => "circle-exclamation-point",
         WaxAlertSeverity.Success => "check",
         WaxAlertSeverity.Info => "info",
-        WaxAlertSeverity.Warning => "triangle-alert",
+        WaxAlertSeverity.Warning => "triangle-exclamation-point",
         _ => throw new ArgumentOutOfRangeException(nameof(Severity)),
     };
 
