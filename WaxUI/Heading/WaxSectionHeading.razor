@@ -20,10 +20,13 @@
 </div>
 
 @code {
+    /// <summary>Small label above the title.</summary>
     [Parameter] public string Eyebrow { get; set; } = string.Empty;
 
+    /// <summary>The heading text.</summary>
     [Parameter] public string Title { get; set; } = string.Empty;
 
+    /// <summary>Supporting text under the title.</summary>
     [Parameter] public string Description { get; set; } = string.Empty;
 
     /// <summary>Hides Title and Description behind a blur + gradient veil, revealed on click (Eyebrow stays visible).</summary>

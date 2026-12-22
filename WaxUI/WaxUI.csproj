@@ -12,7 +12,11 @@
         <RepositoryType>git</RepositoryType>
         <PackageTags>blazor</PackageTags>
         <PackageReadmeFile>README.md</PackageReadmeFile>
-        <PackageVersion>1.3.0</PackageVersion>
+        <!-- Version (not just PackageVersion) so the assembly carries it too; the docs read it. -->
+        <Version>1.4.0</Version>
+        <!-- XML docs feed IntelliSense in consuming apps and the docs' API tables. -->
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+        <NoWarn>$(NoWarn);CS1591</NoWarn>
         <RepoRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\'))</RepoRoot>
     </PropertyGroup>
 

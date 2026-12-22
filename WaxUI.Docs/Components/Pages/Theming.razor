@@ -1,0 +1,124 @@
+@page "/theming"
+@using WaxUI.Theme
+
+<DocsPage Title="Theming">
+    <Lead>
+        Every color, radius and font in WaxUI comes from CSS custom properties in <code>tokens.css</code>, which Khamsin
+        bundles into the stylesheet. Dark mode swaps the same tokens, so components never need per-theme code.
+    </Lead>
+    <ChildContent>
+        <section class="p-6 rounded-3xl bg-card border border-border space-y-3 scroll-mt-20" id="how-it-works">
+            <h3 class="font-semibold text-foreground m-0" data-toc>How it works</h3>
+            <p class="m-0 text-sm text-muted-foreground">
+                The theme is a class on <code>&lt;html&gt;</code>: <code>theme-light</code> or <code>theme-dark</code>.
+                <code>dark:</code> utilities match <code>html.theme-dark</code>, and the token overrides live under
+                <code>.theme-dark</code>. The user's preference (light, dark or system) is stored in
+                <code>localStorage</code>; System follows the operating system.
+            </p>
+            <p class="m-0 text-sm text-muted-foreground">
+                <code>&lt;ThemePreloader /&gt;</code> applies the class inline in <code>&lt;head&gt;</code> before the first
+                paint, and mirrors it into the <code>wax-theme</code> cookie so the server can render the class too. See
+                <a href="getting-started#theme-support">Getting Started</a> for the setup.
+            </p>
+        </section>
+
+        <DocsExample Title="Switching themes" Demo="typeof(Demos.Guides.ThemeSwitcher)">
+            <Description>
+                <code>IThemeService</code> reads and changes the preference. <code>ThemeChanged</code> fires whenever any
+                component changes it, like the switcher at the bottom of this site's sidebar.
+            </Description>
+        </DocsExample>
+
+        <section class="p-6 rounded-3xl bg-card border border-border scroll-mt-20" id="color-tokens">
+            <h3 class="font-semibold text-foreground mb-1" data-toc>Color tokens</h3>
+            <p class="mt-0 mb-4 text-[13px] text-muted-foreground">
+                Each token is a Khamsin color (<code>bg-primary</code>, <code>text-muted-foreground</code>,
+                <code>border-border</code>…) and a CSS variable. Swatches follow the active theme.
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                @foreach (var (token, use) in ColorTokens)
+                {
+                    <div class="flex items-center gap-3 rounded-2xl border border-border p-2.5">
+                        <span class="w-10 h-10 shrink-0 rounded-xl border border-border" style="background: var(--@token)"></span>
+                        <span class="min-w-0">
+                            <code class="block text-xs font-semibold text-foreground">--@token</code>
+                            <span class="block text-xs text-muted-foreground">@use</span>
+                        </span>
+                    </div>
+                }
+            </div>
+        </section>
+
+        <section class="p-6 rounded-3xl bg-card border border-border space-y-3 scroll-mt-20" id="customizing">
+            <h3 class="font-semibold text-foreground m-0" data-toc>Customizing</h3>
+            <p class="m-0 text-sm text-muted-foreground">
+                Override tokens in your own stylesheet, loaded after the Khamsin stylesheet. Set light values on
+                <code>:root</code> and dark values on <code>.theme-dark</code>:
+            </p>
+            <CodeBlock Language="css" Code="@OverrideCode" />
+            <p class="m-0 text-sm text-muted-foreground">
+                Components that take a <code>Color</code> accept any token, or an explicit CSS value:
+            </p>
+            <CodeBlock Code="@ColorCode" />
+        </section>
+
+        <section class="p-6 rounded-3xl bg-card border border-border space-y-3 scroll-mt-20" id="radius-and-fonts">
+            <h3 class="font-semibold text-foreground m-0" data-toc>Radius and fonts</h3>
+            <p class="m-0 text-sm text-muted-foreground">
+                <code>--radius</code> (1.25rem) drives <code>rounded-sm</code> to <code>rounded-xl</code>. The display face
+                (Fraunces) and mono face (JetBrains Mono) are configured in <code>khamsin.json</code> and loaded by
+                <code>&lt;FontMap /&gt;</code>; override them in your own Khamsin configuration.
+            </p>
+        </section>
+    </ChildContent>
+</DocsPage>
+
+@code {
+    private static readonly (string Token, string Use)[] ColorTokens =
+    [
+        ("background", "Page background"),
+        ("foreground", "Body text"),
+        ("card", "Cards and panels"),
+        ("popover", "Floating surfaces"),
+        ("primary", "Brand, focus and selection"),
+        ("primary-foreground", "Text on primary"),
+        ("secondary", "Secondary actions"),
+        ("accent", "Highlights"),
+        ("muted", "Subtle fills"),
+        ("muted-foreground", "Secondary text"),
+        ("destructive", "Errors and danger"),
+        ("border", "Borders and dividers"),
+        ("input-background", "Field backgrounds"),
+        ("tonal", "Tonal buttons"),
+        ("ring", "Focus rings"),
+        ("chart-1", "Chart series 1"),
+        ("chart-2", "Chart series 2"),
+        ("chart-3", "Chart series 3"),
+        ("chart-4", "Chart series 4"),
+        ("chart-5", "Chart series 5"),
+    ];
+
+    private const string OverrideCode = """
+        :root {
+            --primary: #2F6FDE;
+            --primary-foreground: #FFFFFF;
+            --ring: #2F6FDE;
+            --radius: 0.75rem;
+        }
+
+        .theme-dark {
+            --primary: #6EA0FF;
+            --primary-foreground: #0B1220;
+            --ring: #6EA0FF;
+        }
+        """;
+
+    private const string ColorCode = """
+        @using WaxUI.Badge
+        @using WaxUI.Theme
+
+        <WaxBadge Color="WaxColor.Primary">Built-in</WaxBadge>
+        <WaxBadge Color="new WaxColor("chart-4")">Any token</WaxBadge>
+        <WaxBadge Color="WaxColor.Custom("#3A8FA8")">Any CSS color</WaxBadge>
+        """;
+}

@@ -38,10 +38,15 @@
 </label>
 
 @code {
+    /// <summary>Whether the switch is on. Use with ValueChanged or @bind-Value.</summary>
     [Parameter] public bool Value { get; set; }
+    /// <summary>Raised with the new state when the switch is toggled.</summary>
     [Parameter] public EventCallback<bool> ValueChanged { get; set; }
+    /// <summary>Text next to the switch; also its accessible name.</summary>
     [Parameter] public string? Label { get; set; }
+    /// <summary>Disables the switch.</summary>
     [Parameter] public bool Disabled { get; set; }
+    /// <summary>Size of the switch.</summary>
     [Parameter] public WaxSwitchSize Size { get; set; } = WaxSwitchSize.Large;
 
     /// <summary>False renders a pure display switch (no button element, no click handling) for rows that own the interaction.</summary>
@@ -50,8 +55,10 @@
     /// <summary>Renders the check glyph inside the thumb while on (pass false for minimal toggles).</summary>
     [Parameter] public bool ShowCheck { get; set; } = true;
 
+    /// <summary>Extra CSS classes for the track.</summary>
     [Parameter] public string TrackClass { get; set; } = string.Empty;
 
+    /// <summary>Extra CSS classes for the thumb.</summary>
     [Parameter] public string ThumbClass { get; set; } = string.Empty;
 
     private async Task HandleClick()

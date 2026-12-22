@@ -17,8 +17,10 @@ namespace WaxUI.Dialog;
 /// </remarks>
 public sealed record WaxDialogOptions
 {
+    /// <summary>Dialog heading; also its accessible name.</summary>
     public string? Title { get; init; }
 
+    /// <summary>Supporting text under the title.</summary>
     public string? Description { get; init; }
 
     /// <summary>Replaces the plain description paragraph with rich content.</summary>
@@ -58,8 +60,10 @@ public sealed record WaxDialogOptions
     /// <summary>Cancel-button text; leave unset to hide the cancel button.</summary>
     public string? CancelText { get; init; }
 
+    /// <summary>Style of the confirm button; Danger for destructive actions.</summary>
     public WaxButtonVariant ConfirmVariant { get; init; } = WaxButtonVariant.Filled;
 
+    /// <summary>Disables the confirm button of the standard shell.</summary>
     public bool ConfirmDisabled { get; init; }
 
     /// <summary>Replaces the default cancel/confirm footer entirely.</summary>

@@ -1,0 +1,24 @@
+@* One example: heading (listed in "On this page"), optional notes, and a Preview / Code
+   tab pair. The page stays statically rendered; only the demo runs interactively. *@
+
+<section class="p-6 rounded-3xl bg-card border border-border scroll-mt-20" id="@Anchor">
+    <h3 class="font-semibold text-foreground mb-1" data-toc>@Title</h3>
+    @if (Description is not null)
+    {
+        <div class="mb-3 text-[13px] text-muted-foreground">@Description</div>
+    }
+    <DemoTabs Demo="@Demo.FullName" @rendermode="InteractiveServer" />
+</section>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = string.Empty;
+
+    /// <summary>The demo component under Components/Demos; its source is the Code tab.</summary>
+    [Parameter, EditorRequired] public Type Demo { get; set; } = null!;
+
+    [Parameter] public RenderFragment? Description { get; set; }
+
+    [Parameter] public string? Id { get; set; }
+
+    private string Anchor => Id ?? Slug.From(Title);
+}

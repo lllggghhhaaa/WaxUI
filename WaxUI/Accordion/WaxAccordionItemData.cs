@@ -4,6 +4,7 @@ namespace WaxUI.Accordion;
 
 public class WaxAccordionItemData
 {
+    /// <summary>Header text of the panel.</summary>
     public string Title { get; set; } = string.Empty;
 
     /// <summary>
@@ -14,5 +15,6 @@ public class WaxAccordionItemData
 
     /// <summary>Body as a render fragment (escaped, can hold components).</summary>
     public RenderFragment? BodyContent { get; set; }
+    /// <summary>Optional icon rendered before the title.</summary>
     public RenderFragment? Icon { get; set; }
 }

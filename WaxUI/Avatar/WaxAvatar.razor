@@ -24,21 +24,27 @@
 </div>
 
 @code {
+    /// <summary>Image URL. When missing or when the image fails to load, the initials of Name are shown.</summary>
     [Parameter]
     public string? Src { get; set; }
 
+    /// <summary>The person's name: the accessible label and the source of the fallback initials.</summary>
     [Parameter, EditorRequired]
     public string Name { get; set; } = string.Empty;
 
+    /// <summary>Avatar diameter.</summary>
     [Parameter]
     public WaxAvatarSize Size { get; set; } = WaxAvatarSize.Medium;
 
+    /// <summary>Optional presence dot: online, away, busy or offline.</summary>
     [Parameter]
     public WaxAvatarStatus? Status { get; set; }
 
+    /// <summary>Extra CSS classes for the circular avatar element.</summary>
     [Parameter]
     public string AvatarClass { get; set; } = string.Empty;
 
+    /// <summary>Extra CSS classes for the status dot.</summary>
     [Parameter]
     public string StatusClass { get; set; } = string.Empty;
 

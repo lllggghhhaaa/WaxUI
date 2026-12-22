@@ -1,0 +1,28 @@
+@* Members of a service interface with their doc summaries (Services/ApiDocs.cs). *@
+
+<section class="p-6 rounded-3xl bg-card border border-border scroll-mt-20" id="@("api-" + Slug.From(Service.Name))">
+    <h3 class="font-mono text-sm font-semibold text-foreground mb-4" data-toc data-toc-label="@Service.Name">@Service.Name</h3>
+    <div class="overflow-x-auto">
+        <table class="docs-api w-full text-sm">
+            <thead>
+                <tr>
+                    <th>Member</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var member in ApiDocs.Members(Service))
+                {
+                    <tr>
+                        <td><code class="text-foreground">@((MarkupString)CodeHighlighter.Highlight(member.Signature, "csharp"))</code></td>
+                        <td class="text-muted-foreground min-w-56">@member.Description</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public Type Service { get; set; } = null!;
+}

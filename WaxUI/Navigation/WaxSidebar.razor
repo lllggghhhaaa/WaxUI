@@ -43,15 +43,19 @@
 </aside>
 
 @code {
+    /// <summary>Content above the navigation, such as a logo.</summary>
     [Parameter]
     public RenderFragment? Header { get; set; }
 
+    /// <summary>Content pinned below the navigation.</summary>
     [Parameter]
     public RenderFragment? Footer { get; set; }
 
+    /// <summary>Navigation groups and their links.</summary>
     [Parameter, EditorRequired]
     public List<WaxSidebarGroup> Groups { get; set; } = [];
     
+    /// <summary>Extra CSS classes for every link.</summary>
     [Parameter]
     public string ItemClass { get; set; } = string.Empty;
 

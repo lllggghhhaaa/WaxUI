@@ -31,10 +31,13 @@
     /// <summary>Two-way bindable open state; also driven by Show/Hide/Toggle.</summary>
     [Parameter] public bool Open { get; set; }
 
+    /// <summary>Raised when the popover opens or closes; binding it makes Open controlled.</summary>
     [Parameter] public EventCallback<bool> OpenChanged { get; set; }
 
+    /// <summary>The element the popover is anchored to and opened from.</summary>
     [Parameter] public RenderFragment? TriggerContent { get; set; }
 
+    /// <summary>The panel content. The panel has no padding of its own.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     /// <summary>Gap between trigger and panel, in px.</summary>
@@ -46,13 +49,16 @@
     /// <summary>Close when a pointer press lands outside trigger and panel.</summary>
     [Parameter] public bool CloseOnOutsideClick { get; set; } = true;
 
+    /// <summary>Closes the popover when Escape is pressed.</summary>
     [Parameter] public bool CloseOnEscape { get; set; } = true;
 
     /// <summary>Blocks opening; closing stays allowed.</summary>
     [Parameter] public bool Disabled { get; set; }
 
+    /// <summary>Raised after the popover opens.</summary>
     [Parameter] public EventCallback Opened { get; set; }
 
+    /// <summary>Raised after the popover closes.</summary>
     [Parameter] public EventCallback Closed { get; set; }
 
     private ElementReference _triggerRef;

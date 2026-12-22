@@ -1,0 +1,79 @@
+@page "/services"
+@using WaxUI.Alert
+@using WaxUI.Dialog
+@using WaxUI.Menu
+@using WaxUI.Popover
+@using WaxUI.Services.Theme
+
+<DocsPage Title="Services & Outlets">
+    <Lead>
+        Dialogs, alerts, popovers and context menus can be opened from code through scoped services. Each service only
+        keeps track of what is open; a matching outlet component, placed once in your layout, renders it.
+    </Lead>
+    <ChildContent>
+        <section class="p-6 rounded-3xl bg-card border border-border space-y-4 scroll-mt-20" id="setup">
+            <h3 class="font-semibold text-foreground m-0" data-toc>Setup</h3>
+            <p class="m-0 text-sm text-muted-foreground">Register the services once in <code>Program.cs</code>:</p>
+            <CodeBlock Language="csharp" Code="@RegisterCode" />
+            <p class="m-0 text-sm text-muted-foreground">
+                Then add the outlets you use to the layout. They must be interactive, because services are opened from
+                interactive components; give each one a render mode if the layout itself is static. Outlets render nothing
+                while their service has nothing open.
+            </p>
+            <CodeBlock Code="@OutletsCode" />
+            <p class="m-0 text-sm text-muted-foreground">
+                The services are scoped, so with interactive server rendering every component in a circuit shares the same
+                instances, and an outlet in the layout shows what any page opened.
+            </p>
+        </section>
+
+        <DocsExample Title="Typed dialog content" Demo="typeof(Demos.Guides.CustomDialog)">
+            <Description>
+                Beyond <code>ConfirmAsync</code> and <code>PromptAsync</code>, <code>ShowAsync&lt;T&gt;</code> takes any render
+                fragment (or a component implementing <code>IWaxDialogContent&lt;T&gt;</code>) and awaits a typed result.
+            </Description>
+        </DocsExample>
+
+        <p class="m-0 text-sm text-muted-foreground">
+            More examples: <a href="component/dialog#from-code-service">dialogs</a>,
+            <a href="component/alert#from-code-service">alerts</a>,
+            <a href="component/popover#from-code-service">popovers</a> and
+            <a href="component/menu#from-code-service">menus</a>.
+        </p>
+
+        <DocsHeading Text="API" />
+        <ServiceApi Service="typeof(IWaxDialogService)" />
+        <ServiceApi Service="typeof(IWaxAlertService)" />
+        <ServiceApi Service="typeof(IWaxPopoverService)" />
+        <ServiceApi Service="typeof(IWaxMenuService)" />
+        <ServiceApi Service="typeof(IThemeService)" />
+        <ApiTable Component="typeof(WaxDialogOptions)" />
+    </ChildContent>
+</DocsPage>
+
+@code {
+    private const string RegisterCode = """
+        using WaxUI;
+
+        builder.Services.AddRazorComponents()
+            .AddInteractiveServerComponents();
+
+        // Theme, dialog, alert, popover and menu services (scoped).
+        builder.Services.AddWaxUI();
+        """;
+
+    private const string OutletsCode = """
+        @using WaxUI.Alert
+        @using WaxUI.Dialog
+        @using WaxUI.Menu
+        @using WaxUI.Popover
+        @inherits LayoutComponentBase
+
+        <main>@Body</main>
+
+        <WaxDialogOutlet @rendermode="InteractiveServer" />
+        <WaxAlertOutlet @rendermode="InteractiveServer" />
+        <WaxPopoverOutlet @rendermode="InteractiveServer" />
+        <WaxMenuOutlet @rendermode="InteractiveServer" />
+        """;
+}

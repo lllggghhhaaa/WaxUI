@@ -77,9 +77,11 @@
     private bool _focusActiveTab;
     private int _activeIndex;
 
+    /// <summary>The tabs and their panels.</summary>
     [Parameter, EditorRequired]
     public List<WaxTabItem> Tabs { get; set; } = [];
 
+    /// <summary>Primary (underlined) or secondary (pill) tabs.</summary>
     [Parameter]
     public WaxTabVariant Variant { get; set; } = WaxTabVariant.Primary;
 
@@ -90,6 +92,7 @@
     [Parameter]
     public int? ActiveIndex { get; set; }
 
+    /// <summary>Raised with the index of the newly selected tab.</summary>
     [Parameter]
     public EventCallback<int> ActiveIndexChanged { get; set; }
 
@@ -97,15 +100,19 @@
     [Parameter]
     public int DefaultActiveIndex { get; set; }
 
+    /// <summary>Accessible name of the tab list.</summary>
     [Parameter]
     public string? AriaLabel { get; set; }
 
+    /// <summary>Extra CSS classes for the tab list.</summary>
     [Parameter]
     public string TabListClass { get; set; } = string.Empty;
 
+    /// <summary>Extra CSS classes for every tab button.</summary>
     [Parameter]
     public string TabButtonClass { get; set; } = string.Empty;
 
+    /// <summary>Extra CSS classes for the panel.</summary>
     [Parameter]
     public string TabContentClass { get; set; } = string.Empty;
 

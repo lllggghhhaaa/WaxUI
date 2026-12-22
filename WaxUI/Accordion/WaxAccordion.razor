@@ -58,7 +58,9 @@
 </div>
 
 @code {
+    /// <summary>The panels to render, in order.</summary>
     [Parameter] public List<WaxAccordionItemData>? Items { get; set; }
+    /// <summary>Index of the panel open on first render; -1 starts with all panels closed.</summary>
     [Parameter] public int DefaultOpenIndex { get; set; }
 
     private string CssClass => Cn.Of("divide-y divide-border rounded-3xl overflow-hidden border border-border", Class).Value;

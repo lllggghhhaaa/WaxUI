@@ -13,6 +13,7 @@ builder.Services.AddRazorComponents()
 // from the wax-theme cookie (see ThemeCookie; without it, Blazor's enhanced
 // navigation replays a classless <html> and the theme flashes on every change).
 builder.Services.AddWaxUI();
+builder.Services.AddSingleton<WaxUI.Docs.Services.DemoSources>();
 builder.Services.AddHttpContextAccessor();
 
 var app = builder.Build();

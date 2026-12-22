@@ -41,22 +41,29 @@
 </button>
 
 @code {
+    /// <summary>The chip label.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
+    /// <summary>Optional Lucide icon name shown before the label.</summary>
     [Parameter] public string? Icon { get; set; }
+    /// <summary>Filter (toggles), suggestion (single choice) or input (removable).</summary>
     [Parameter] public WaxChipVariant Variant { get; set; } = WaxChipVariant.Filter;
 
     /// <summary>Hides the chip label behind a blur + gradient veil. The first click reveals it instead of toggling.</summary>
     [Parameter] public bool Spoiler { get; set; }
 
+    /// <summary>Selected state. Use with ValueChanged or @bind-Value.</summary>
     [Parameter]
     public bool Value { get; set; }
 
+    /// <summary>Raised with the new selected state when the chip is toggled.</summary>
     [Parameter]
     public EventCallback<bool> ValueChanged { get; set; }
 
+    /// <summary>Raised with the new selected state after every toggle, also when Value is not bound.</summary>
     [Parameter]
     public EventCallback<bool> OnToggle { get; set; }
 
+    /// <summary>Raised when the remove button of an Input chip is clicked.</summary>
     [Parameter]
     public EventCallback OnRemove { get; set; }
 

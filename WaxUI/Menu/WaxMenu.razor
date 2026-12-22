@@ -69,8 +69,10 @@
 </div>
 
 @code {
+    /// <summary>Horizontal viewport position (px) of the menu's top-left corner; the menu stays inside the viewport.</summary>
     [Parameter] public double X { get; set; }
 
+    /// <summary>Vertical viewport position (px) of the menu's top-left corner.</summary>
     [Parameter] public double Y { get; set; }
 
     /// <summary>Target display name for the header; omit (null) for a headerless menu.</summary>
@@ -79,6 +81,7 @@
     /// <summary>Menu category ("member", "channel"…) shown small and capitalized next to the header.</summary>
     [Parameter] public string HeaderKind { get; set; } = "member";
 
+    /// <summary>The menu rows.</summary>
     [Parameter] public IReadOnlyList<WaxMenuItem> Items { get; set; } = [];
 
     /// <summary>Fires with the row's index; the owning view maps indexes back to its own item models.</summary>
@@ -87,10 +90,13 @@
     /// <summary>Optional inline slider row; null hides it.</summary>
     [Parameter] public int? SliderValue { get; set; }
 
+    /// <summary>Minimum of the optional slider row.</summary>
     [Parameter] public int SliderMin { get; set; }
 
+    /// <summary>Maximum of the optional slider row.</summary>
     [Parameter] public int SliderMax { get; set; } = 200;
 
+    /// <summary>Accessible label of the slider row.</summary>
     [Parameter] public string SliderLabel { get; set; } = "Adjust";
 
     /// <summary>Fires while dragging (live application, no persistence).</summary>

@@ -1,0 +1,63 @@
+@* Parameter reference for one component, generated from the component type and the
+   library's XML docs (see Services/ApiDocs.cs). *@
+
+<section class="p-6 rounded-3xl bg-card border border-border scroll-mt-20" id="@Anchor">
+    <h3 class="font-mono text-sm font-semibold text-foreground mb-4" data-toc data-toc-label="@Name">@Name</h3>
+    <div class="overflow-x-auto">
+        <table class="docs-api w-full text-sm">
+            <thead>
+                <tr>
+                    <th>@(ApiDocs.IsComponent(Component) ? "Parameter" : "Property")</th>
+                    <th>Type</th>
+                    <th>Default</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var p in ApiDocs.For(Component))
+                {
+                    <tr>
+                        <td class="whitespace-nowrap">
+                            <code class="font-medium text-foreground">@p.Name</code>
+                            @if (p.Required)
+                            {
+                                <span class="docs-required" title="Must be set">required</span>
+                            }
+                        </td>
+                        <td><code class="text-primary">@p.Type</code></td>
+                        <td class="whitespace-nowrap">
+                            @if (p.Default is not null)
+                            {
+                                <code>@p.Default</code>
+                            }
+                            else
+                            {
+                                <span class="text-muted-foreground">—</span>
+                            }
+                        </td>
+                        <td class="text-muted-foreground min-w-56">
+                            @p.Description
+                            @if (p.Values.Count > 0)
+                            {
+                                <span class="block mt-1">
+                                    @foreach (var value in p.Values)
+                                    {
+                                        <code class="docs-enum">@value</code>
+                                    }
+                                </span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public Type Component { get; set; } = null!;
+
+    private string Name => ApiDocs.ComponentName(Component);
+
+    private string Anchor => "api-" + Slug.From(Component.Name.Split('`')[0]);
+}

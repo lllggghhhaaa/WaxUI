@@ -45,15 +45,24 @@
     private readonly string _fieldId = $"wax-field-{Guid.NewGuid():N}";
     private bool _focused;
 
+    /// <summary>Floating label; also the input's accessible name.</summary>
     [Parameter, EditorRequired] public string Label { get; set; } = default!;
+    /// <summary>Placeholder shown while the field is empty and focused.</summary>
     [Parameter] public string? Placeholder { get; set; }
+    /// <summary>The text. Use with ValueChanged or @bind-Value.</summary>
     [Parameter] public string Value { get; set; } = string.Empty;
+    /// <summary>Raised with the new text as the user types.</summary>
     [Parameter] public EventCallback<string> ValueChanged { get; set; }
 
+    /// <summary>Helper text under the field; linked to the input for screen readers.</summary>
     [Parameter] public string? Helper { get; set; }
+    /// <summary>Error message; marks the field invalid and replaces the helper text.</summary>
     [Parameter] public string? Error { get; set; }
+    /// <summary>Optional leading icon.</summary>
     [Parameter] public RenderFragment? Icon { get; set; }
+    /// <summary>Filled or outlined field.</summary>
     [Parameter] public WaxFieldVariant Variant { get; set; } = WaxFieldVariant.Filled;
+    /// <summary>Disables the field.</summary>
     [Parameter] public bool Disabled { get; set; }
 
     private bool HasIcon => Icon is not null;

@@ -83,8 +83,10 @@
 @code {
     private readonly string _inputId = $"slider-{Guid.NewGuid():N}";
 
+    /// <summary>The value, or the lower bound when ValueEnd is set. Use with ValueChanged or @bind-Value.</summary>
     [Parameter] public double Value { get; set; }
 
+    /// <summary>Raised with the new value while the thumb moves.</summary>
     [Parameter] public EventCallback<double> ValueChanged { get; set; }
 
     /// <summary>
@@ -93,22 +95,31 @@
     /// </summary>
     [Parameter] public double? ValueEnd { get; set; }
 
+    /// <summary>Raised with the new upper bound of a range slider.</summary>
     [Parameter] public EventCallback<double> ValueEndChanged { get; set; }
 
+    /// <summary>Smallest allowed value.</summary>
     [Parameter] public double Min { get; set; } = 0;
 
+    /// <summary>Largest allowed value.</summary>
     [Parameter] public double Max { get; set; } = 100;
 
+    /// <summary>Granularity of the value.</summary>
     [Parameter] public double Step { get; set; } = 1;
 
+    /// <summary>Fill and thumb color: a built-in token, any token name, or a custom CSS color.</summary>
     [Parameter] public WaxColor Color { get; set; } = WaxColor.Primary;
 
+    /// <summary>Visible label; also the accessible name of the input(s).</summary>
     [Parameter] public string? Label { get; set; }
 
+    /// <summary>Shows the current value next to the label.</summary>
     [Parameter] public bool ShowValue { get; set; } = true;
 
+    /// <summary>Number format of the shown value, e.g. "0" or "0.0".</summary>
     [Parameter] public string Format { get; set; } = "0.##";
 
+    /// <summary>Disables the slider.</summary>
     [Parameter] public bool Disabled { get; set; }
 
     /// <summary>

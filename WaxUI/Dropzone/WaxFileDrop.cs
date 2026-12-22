@@ -40,6 +40,8 @@ internal static class WaxFileDrop
     }
 
     /// <summary>Returns an error message, or <c>null</c> when the file is acceptable.</summary>
+    /// <param name="file">The selected or dropped file.</param>
+    /// <param name="accept">The input's accept list (extensions and MIME types); empty accepts anything.</param>
     /// <param name="maxSize">Maximum size in bytes; zero or negative means unlimited.</param>
     public static string? Validate(IBrowserFile file, string accept, long maxSize)
     {

@@ -12,9 +12,13 @@
 </button>
 
 @code {
+    /// <summary>Button size.</summary>
     [Parameter] public WaxFabSize Size { get; set; } = WaxFabSize.Medium;
+    /// <summary>Color scheme of the button.</summary>
     [Parameter] public WaxFabVariant Variant { get; set; } = WaxFabVariant.Primary;
+    /// <summary>Lucide icon name; also the accessible name when there is no label.</summary>
     [Parameter, EditorRequired] public string Icon { get; set; }
+    /// <summary>Optional label; makes the button an extended FAB.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private string RootClass =>

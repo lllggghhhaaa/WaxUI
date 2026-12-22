@@ -1,0 +1,23 @@
+@* Page shell: title, lead paragraph and the page's sections. *@
+
+<PageTitle>@Title - WaxUI</PageTitle>
+
+<header class="mb-8">
+    <h1 class="text-3xl font-display font-bold text-foreground mb-2">@Title</h1>
+    @if (Lead is not null)
+    {
+        <p class="m-0 text-muted-foreground">@Lead</p>
+    }
+</header>
+
+<div class="space-y-6">
+    @ChildContent
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = string.Empty;
+
+    [Parameter] public RenderFragment? Lead { get; set; }
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

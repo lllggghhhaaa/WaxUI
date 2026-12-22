@@ -48,15 +48,19 @@
 </div>
 
 @code {
+    /// <summary>The choices, in order.</summary>
     [Parameter, EditorRequired]
     public List<RadioOption> Options { get; set; } = [];
 
+    /// <summary>Value of the selected option. Use with ValueChanged or @bind-Value.</summary>
     [Parameter]
     public string Value { get; set; } = string.Empty;
 
+    /// <summary>Raised with the newly selected value.</summary>
     [Parameter]
     public EventCallback<string> ValueChanged { get; set; }
 
+    /// <summary>Stacks the options vertically or lays them out in a row.</summary>
     [Parameter]
     public WaxRadioOrientation Orientation { get; set; } = WaxRadioOrientation.Vertical;
 
@@ -160,5 +164,9 @@
                 : "border-border group-hover:border-primary/50"
         ).Value;
 
+    /// <param name="Label">Visible text of the option.</param>
+    /// <param name="Value">Value bound to WaxRadio.Value when selected.</param>
+    /// <param name="Description">Optional supporting text under the label.</param>
+    /// <param name="Disabled">Shows the option but prevents selecting it.</param>
     public record RadioOption(string Label, string Value, string? Description = null, bool Disabled = false);
 }

@@ -3,8 +3,16 @@
 }
 
 main {
-    margin-left: 16rem;
     min-height: 100vh;
+    /* Room for the mobile top bar (DocsSidebar). */
+    padding-top: 3.5rem;
+}
+
+@media (min-width: 1024px) {
+    main {
+        margin-left: 16rem;
+        padding-top: 0;
+    }
 }
 
 #blazor-error-ui {

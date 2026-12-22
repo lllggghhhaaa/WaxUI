@@ -19,8 +19,10 @@
 </div>
 
 @code {
+    /// <summary>Main message, e.g. "No projects yet".</summary>
     [Parameter] public string Headline { get; set; } = string.Empty;
 
+    /// <summary>Supporting text under the headline.</summary>
     [Parameter] public string Detail { get; set; } = string.Empty;
 
     /// <summary>Hides headline and detail behind a blur + gradient veil, revealed on click.</summary>

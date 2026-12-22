@@ -1,0 +1,44 @@
+@* Keyboard interactions of a component. Keys: one or more key names separated by " + "
+   (chord) or " / " (alternatives). *@
+
+<section class="p-6 rounded-3xl bg-card border border-border">
+    <div class="overflow-x-auto">
+        <table class="docs-api w-full text-sm">
+            <thead>
+                <tr>
+                    <th>Key</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var (keys, action) in Keys)
+                {
+                    <tr>
+                        <td class="whitespace-nowrap">
+                            @foreach (var (part, index) in keys.Split(" / ").Select((k, i) => (k, i)))
+                            {
+                                @if (index > 0)
+                                {
+                                    <span class="text-muted-foreground"> or </span>
+                                }
+                                @foreach (var (key, keyIndex) in part.Split(" + ").Select((k, i) => (k, i)))
+                                {
+                                    @if (keyIndex > 0)
+                                    {
+                                        <span class="text-muted-foreground">+</span>
+                                    }
+                                    <kbd class="docs-kbd">@key</kbd>
+                                }
+                            }
+                        </td>
+                        <td class="text-muted-foreground">@action</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<(string Keys, string Action)> Keys { get; set; } = [];
+}

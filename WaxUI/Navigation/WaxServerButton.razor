@@ -20,9 +20,13 @@
 </div>
 
 @code {
+    /// <summary>Highlights the button as the current server.</summary>
     [Parameter] public bool Active { get; set; }
+    /// <summary>Accessible name and tooltip.</summary>
     [Parameter] public string? Title { get; set; }
+    /// <summary>The button content, usually an icon or initials.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
+    /// <summary>Raised when the button is clicked.</summary>
     [Parameter] public EventCallback OnClick { get; set; }
 
     private const string Base =

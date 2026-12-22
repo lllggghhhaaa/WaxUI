@@ -24,10 +24,13 @@ public interface IWaxAlertService
         WaxAlertSeverity severity = WaxAlertSeverity.Info,
         TimeSpan? duration = null);
 
+    /// <summary>Shows a success alert; it closes after <paramref name="duration"/> (default five seconds).</summary>
     WaxAlertInstance Success(string message, TimeSpan? duration = null);
 
+    /// <summary>Shows an informational alert.</summary>
     WaxAlertInstance Info(string message, TimeSpan? duration = null);
 
+    /// <summary>Shows a warning alert.</summary>
     WaxAlertInstance Warning(string message, TimeSpan? duration = null);
 
     /// <summary>Shows a destructive alert (errors).</summary>

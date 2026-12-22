@@ -16,9 +16,13 @@
 </span>
 
 @code {
+    /// <summary>The badge text.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
+    /// <summary>Theme color: a built-in token such as WaxColor.Primary, any token name, or a custom CSS color.</summary>
     [Parameter] public WaxColor Color { get; set; } = WaxColor.Primary;
+    /// <summary>Filled, soft (tinted) or outlined.</summary>
     [Parameter] public WaxBadgeVariant Variant { get; set; } = WaxBadgeVariant.Filled;
+    /// <summary>Text size and padding.</summary>
     [Parameter] public WaxBadgeSize Size { get; set; } = WaxBadgeSize.Medium;
 
     /// <summary>Hides the badge text behind a blur + gradient veil, revealed on click.</summary>

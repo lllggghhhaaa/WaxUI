@@ -23,8 +23,13 @@ internal sealed class WaxDropdownAnchor : IAsyncDisposable
     public WaxDropdownAnchor(IJSRuntime jsRuntime, ILogger? logger = null, ResourceAssetCollection? assets = null) =>
         _js = new WaxJsModule(jsRuntime, WaxModulePaths.Popover, logger, assets);
 
+    /// <summary>Anchors the panel to the trigger while open and releases it when closed.</summary>
     /// <param name="open">Whether the panel is currently rendered.</param>
+    /// <param name="trigger">Element the panel is placed against.</param>
+    /// <param name="panel">The floating panel.</param>
+    /// <param name="backdrop">Optional click-catching backdrop, stretched over the viewport.</param>
     /// <param name="placement">Popover placement name, e.g. "bottom-start" or "bottom-end".</param>
+    /// <param name="offset">Gap between trigger and panel, in pixels.</param>
     /// <param name="matchWidth">Panel takes the trigger's width.</param>
     /// <param name="fitHeight">Scrollable panel that may shrink when neither side has room.</param>
     public async Task SyncAsync(

@@ -1,0 +1,23 @@
+@* Highlighted code with a copy button (handled by wwwroot/docs.js, so it also works on
+   statically rendered pages). *@
+
+<div class="docs-code relative" data-code>
+    <button type="button" class="docs-copy" data-copy aria-label="Copy code">
+        <LucideIcon Name="copy" Size="14" />
+        <span data-copy-label>Copy</span>
+    </button>
+    <pre class="m-0 bg-muted rounded-xl p-4 pr-24 overflow-x-auto text-sm leading-relaxed"><code>@((MarkupString)Rendered)</code></pre>
+</div>
+
+@code {
+    /// <summary>The code to show (and copy).</summary>
+    [Parameter, EditorRequired] public string Code { get; set; } = string.Empty;
+
+    /// <summary>razor (default), csharp, css, json or shell.</summary>
+    [Parameter] public string Language { get; set; } = "razor";
+
+    /// <summary>Pre-highlighted HTML for <see cref="Code"/>, e.g. cached by DemoSources.</summary>
+    [Parameter] public string? Html { get; set; }
+
+    private string Rendered => Html ?? CodeHighlighter.Highlight(Code.Trim(), Language);
+}

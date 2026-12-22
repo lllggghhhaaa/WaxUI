@@ -9,11 +9,17 @@
 </button>
 
 @code {
+    /// <summary>Visual style; Danger for destructive actions.</summary>
     [Parameter] public WaxButtonVariant Variant { get; set; } = WaxButtonVariant.Filled;
+    /// <summary>Height, padding and text size.</summary>
     [Parameter] public WaxButtonSize Size { get; set; } = WaxButtonSize.Medium;
+    /// <summary>The button label.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
+    /// <summary>Optional icon rendered before the label.</summary>
     [Parameter] public RenderFragment? Icon { get; set; }
+    /// <summary>Disables the button.</summary>
     [Parameter] public bool Disabled { get; set; }
+    /// <summary>Raised when the button is clicked.</summary>
     [Parameter] public EventCallback OnClick { get; set; }
 
     private const string Base =

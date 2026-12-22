@@ -14,11 +14,17 @@
 </button>
 
 @code {
+    /// <summary>Button size.</summary>
     [Parameter] public WaxIconButtonSize Size { get; set; } = WaxIconButtonSize.Medium;
+    /// <summary>Shows the pressed/selected state, e.g. for toolbar toggles.</summary>
     [Parameter] public bool Active { get; set; }
+    /// <summary>Disables the button.</summary>
     [Parameter] public bool Disabled { get; set; }
+    /// <summary>Accessible name and tooltip. Always set it: the button has no visible text.</summary>
     [Parameter] public string? Title { get; set; }
+    /// <summary>Raised when the button is clicked.</summary>
     [Parameter] public EventCallback OnClick { get; set; }
+    /// <summary>The icon.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private const string Base =

@@ -26,10 +26,15 @@
 </button>
 
 @code {
+    /// <summary>The reaction emoji.</summary>
     [Parameter] public string Emoji { get; set; } = string.Empty;
+    /// <summary>Number of reactions shown next to the emoji.</summary>
     [Parameter] public int Count { get; set; }
+    /// <summary>Whether the current user has reacted. Use with ValueChanged or @bind-Value.</summary>
     [Parameter] public bool Value { get; set; }
+    /// <summary>Raised with the new state when the chip is toggled.</summary>
     [Parameter] public EventCallback<bool> ValueChanged { get; set; }
+    /// <summary>Raised with the new state after every toggle, also when Value is not bound.</summary>
     [Parameter] public EventCallback<bool> OnToggle { get; set; }
 
     /// <summary>Hides the reaction count behind a blur + gradient veil. The first click reveals it instead of reacting.</summary>

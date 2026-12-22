@@ -29,11 +29,17 @@
 </button>
 
 @code {
+    /// <summary>Channel name.</summary>
     [Parameter] public string Label { get; set; } = string.Empty;
+    /// <summary>Lucide icon name shown before the label.</summary>
     [Parameter] public string Icon { get; set; } = "hash";
+    /// <summary>Highlights the button as the current channel.</summary>
     [Parameter] public bool Active { get; set; }
+    /// <summary>Shows an unread dot.</summary>
     [Parameter] public bool ShowDot { get; set; }
+    /// <summary>Unread count badge; hidden when zero.</summary>
     [Parameter] public int Count { get; set; }
+    /// <summary>Raised when the button is clicked.</summary>
     [Parameter] public EventCallback OnClick { get; set; }
 
     private const string Base =

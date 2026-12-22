@@ -5,13 +5,16 @@ namespace WaxUI.Dialog;
 /// <summary>Input of <see cref="IWaxDialogService.PromptAsync(WaxPromptRequest)"/>.</summary>
 public sealed record WaxPromptRequest
 {
+    /// <summary>Dialog heading.</summary>
     public required string Title { get; init; }
 
+    /// <summary>Supporting text above the field.</summary>
     public string? Description { get; init; }
 
     /// <summary>Field label shown above the input.</summary>
     public string Label { get; init; } = string.Empty;
 
+    /// <summary>Placeholder of the input field.</summary>
     public string? Placeholder { get; init; }
 
     /// <summary>Initial value of the input.</summary>
@@ -26,13 +29,16 @@ public sealed record WaxPromptRequest
     /// <summary>Optional hard cap on input length.</summary>
     public int? MaxLength { get; init; }
 
+    /// <summary>Label of the confirm button.</summary>
     public string? ConfirmText { get; init; }
 
+    /// <summary>Label of the cancel button.</summary>
     public string? CancelText { get; init; }
 
     /// <summary>Shorthand for a filled destructive confirm button.</summary>
     public bool Danger { get; init; }
 
+    /// <summary>Extra CSS classes for the dialog card.</summary>
     public string Class { get; init; } = string.Empty;
 
     /// <summary>Whether the Escape key cancels the prompt (default true).</summary>

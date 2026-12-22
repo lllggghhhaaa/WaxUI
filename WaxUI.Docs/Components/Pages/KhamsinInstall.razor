@@ -1,5 +1,4 @@
-﻿@page "/khamsin/install"
-@rendermode InteractiveServer
+@page "/khamsin/install"
 
 <PageTitle>Install Khamsin - WaxUI</PageTitle>
 
@@ -11,7 +10,7 @@
 <div class="space-y-8">
 
     <div class="p-6 rounded-3xl bg-muted border border-border">
-        <h2 class="font-semibold text-foreground mb-1">Package</h2>
+        <h2 class="font-semibold text-foreground mb-1 scroll-mt-20" id="package" data-toc>Package</h2>
         <p class="text-sm text-muted-foreground">
             Khamsin 0.6.0 bundles library CSS into <code class="bg-card px-1 rounded-[0.25rem]">khamsin.css</code>
             and emits a Tailwind-compatible preflight. The package carries the runtime, the analyzer and
@@ -26,40 +25,37 @@
     </div>
 
     <div class="p-6 rounded-3xl bg-card border border-border">
-        <h2 class="font-semibold text-foreground mb-1">Add the package</h2>
+        <h2 class="font-semibold text-foreground mb-1 scroll-mt-20" id="add-the-package" data-toc>Add the package</h2>
         <p class="text-sm text-muted-foreground mb-4">
             Install Khamsin into every project that writes Khamsin classes.
         </p>
-        <pre class="bg-muted rounded-[calc(var(--radius)_+_4px)] p-4 overflow-x-auto text-sm"><code>dotnet add package Khamsin --version 0.6.0</code></pre>
+        <CodeBlock Language="shell" Code="@Snippet1" />
         <p class="text-sm text-muted-foreground mt-4 mb-2">Or add the reference by hand:</p>
-        <pre class="bg-muted rounded-[calc(var(--radius)_+_4px)] p-4 overflow-x-auto text-sm"><code>&lt;ItemGroup&gt;
-  &lt;PackageReference Include="Khamsin" Version="0.6.0" /&gt;
-&lt;/ItemGroup&gt;</code></pre>
+        <CodeBlock Language="razor" Code="@Snippet2" />
     </div>
 
     <div class="p-6 rounded-3xl bg-card border border-border">
-        <h2 class="font-semibold text-foreground mb-1">Add the imports</h2>
+        <h2 class="font-semibold text-foreground mb-1 scroll-mt-20" id="add-the-imports" data-toc>Add the imports</h2>
         <p class="text-sm text-muted-foreground mb-4">
             Make <code class="bg-muted px-1 rounded-[0.25rem]">KhamsinClass</code> and the
             <code class="bg-muted px-1 rounded-[0.25rem]">Kx</code> helpers available to components.
         </p>
-        <pre class="bg-muted rounded-[calc(var(--radius)_+_4px)] p-4 overflow-x-auto text-sm"><code>@@using Khamsin</code></pre>
+        <CodeBlock Code="@Snippet3" />
     </div>
 
     <div class="p-6 rounded-3xl bg-card border border-border">
-        <h2 class="font-semibold text-foreground mb-1">Load the stylesheet</h2>
+        <h2 class="font-semibold text-foreground mb-1 scroll-mt-20" id="load-the-stylesheet" data-toc>Load the stylesheet</h2>
         <p class="text-sm text-muted-foreground mb-4">
             The build task generates <code class="bg-muted px-1 rounded-[0.25rem]">khamsin.css</code> and
             registers it as a static web asset. The file contains the theme, preflight, library CSS and
             the utilities this app renders. Link it like any other stylesheet:
         </p>
-        <pre class="bg-muted rounded-[calc(var(--radius)_+_4px)] p-4 overflow-x-auto text-sm"><code>@@* App.razor *@@
-&lt;link rel="stylesheet" href="khamsin.css" /&gt;</code></pre>
+        <CodeBlock Code="@Snippet4" />
         <p class="text-sm text-muted-foreground mt-4 mb-2">
             A Blazor Server app can serve the generated file from an endpoint instead, with a content
             hash and a one-year immutable cache policy:
         </p>
-        <pre class="bg-muted rounded-[calc(var(--radius)_+_4px)] p-4 overflow-x-auto text-sm"><code>app.MapKhamsinCss();</code></pre>
+        <CodeBlock Language="csharp" Code="@Snippet5" />
         <p class="text-sm text-muted-foreground mt-4">
             On .NET 11 the static-web-assets compression pass rejects Khamsin's registration. Set
             <code class="bg-muted px-1 rounded-[0.25rem]">KhamsinRegisterStaticWebAsset</code> to
@@ -69,7 +65,7 @@
     </div>
 
     <div class="p-6 rounded-3xl bg-card border border-border">
-        <h2 class="font-semibold text-foreground mb-1">Theme tokens</h2>
+        <h2 class="font-semibold text-foreground mb-1 scroll-mt-20" id="theme-tokens" data-toc>Theme tokens</h2>
         <p class="text-sm text-muted-foreground mb-4">
             A library can ship its own <code class="bg-muted px-1 rounded-[0.25rem]">khamsin.json</code>.
             Khamsin embeds that config in the assembly, and every consuming app merges it under its own
@@ -80,10 +76,7 @@
             being copied into the app.
         </p>
         <p class="text-sm text-muted-foreground mb-2">Values can stay in CSS custom properties:</p>
-        <pre class="bg-muted rounded-[calc(var(--radius)_+_4px)] p-4 overflow-x-auto text-sm"><code>{
-  "dark": ".theme-dark",
-  "colors": { "primary": "var(--primary)" }
-}</code></pre>
+        <CodeBlock Language="json" Code="@Snippet6" />
         <p class="text-sm text-muted-foreground mt-4">
             Merge order is built-in defaults, then referenced libraries in assembly-name order, then the
             app's own <code class="bg-muted px-1 rounded-[0.25rem]">khamsin.json</code>. The app always
@@ -99,33 +92,19 @@
     </div>
 
     <div class="p-6 rounded-3xl bg-card border border-border">
-        <h2 class="font-semibold text-foreground mb-1">Give a component defaults</h2>
+        <h2 class="font-semibold text-foreground mb-1 scroll-mt-20" id="give-a-component-defaults" data-toc>Give a component defaults</h2>
         <p class="text-sm text-muted-foreground mb-4">
             Components expose a <code class="bg-muted px-1 rounded-[0.25rem]">Khamsin</code> parameter by
             inheriting from <code class="bg-muted px-1 rounded-[0.25rem]">KhamsinComponentBase</code> and
             concatenating their defaults with it.
         </p>
-        <pre class="bg-muted rounded-[calc(var(--radius)_+_4px)] p-4 overflow-x-auto text-sm"><code>@@inherits KhamsinComponentBase
-
-&lt;button type="button" class="@@(Defaults + Khamsin)"&gt;@@ChildContent&lt;/button&gt;
-
-@@code {
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
-}</code></pre>
+        <CodeBlock Code="@Snippet7" />
         <p class="text-sm text-muted-foreground mt-4 mb-2">
             Closed class lists belong in the code-behind, where Khamsin reads them semantically:
         </p>
-        <pre class="bg-muted rounded-[calc(var(--radius)_+_4px)] p-4 overflow-x-auto text-sm"><code>// PrimaryButton.razor.cs
-@@using Khamsin;
-
-public partial class PrimaryButton : KhamsinComponentBase
-{
-    [KhamsinClasses]
-    private const string Defaults = "rounded-[calc(var(--radius)_-_2px)] bg-ocean-600 px-4 py-2 text-white";
-}</code></pre>
+        <CodeBlock Language="csharp" Code="@Snippet8" />
         <p class="text-sm text-muted-foreground mt-4 mb-2">Consumers then override only what they need:</p>
-        <pre class="bg-muted rounded-[calc(var(--radius)_+_4px)] p-4 overflow-x-auto text-sm"><code>&lt;PrimaryButton Khamsin=&quot;@@("px-6")&quot;&gt;Save&lt;/PrimaryButton&gt;</code></pre>
+        <CodeBlock Code="@Snippet9" />
         <p class="text-sm text-muted-foreground mt-3">
             <code class="bg-muted px-1 rounded-[0.25rem]">px-6</code> wins over the default
             <code class="bg-muted px-1 rounded-[0.25rem]">px-4</code> at runtime. Both classes are in the
@@ -134,12 +113,11 @@ public partial class PrimaryButton : KhamsinComponentBase
     </div>
 
     <div class="p-6 rounded-3xl bg-card border border-border">
-        <h2 class="font-semibold text-foreground mb-1">Verify the install</h2>
+        <h2 class="font-semibold text-foreground mb-1 scroll-mt-20" id="verify-the-install" data-toc>Verify the install</h2>
         <p class="text-sm text-muted-foreground mb-4">
             Build a web or executable project. The task writes the stylesheet after compilation:
         </p>
-        <pre class="bg-muted rounded-[calc(var(--radius)_+_4px)] p-4 overflow-x-auto text-sm"><code>dotnet build
-# obj/&lt;configuration&gt;/&lt;tfm&gt;/khamsin.css</code></pre>
+        <CodeBlock Language="shell" Code="@Snippet10" />
         <p class="text-sm text-muted-foreground mt-3">
             Open the file and check that it contains the classes your markup actually uses, for
             example <code class="bg-muted px-1 rounded-[0.25rem]">.px-6</code> and
@@ -150,7 +128,7 @@ public partial class PrimaryButton : KhamsinComponentBase
     </div>
 
     <div class="p-6 rounded-3xl bg-card border border-border">
-        <h2 class="font-semibold text-foreground mb-1">Build settings</h2>
+        <h2 class="font-semibold text-foreground mb-1 scroll-mt-20" id="build-settings" data-toc>Build settings</h2>
         <p class="text-sm text-muted-foreground mb-4">
             All settings are optional. Set them in the project file or on the command line.
         </p>
@@ -185,7 +163,7 @@ public partial class PrimaryButton : KhamsinComponentBase
     </div>
 
     <div class="p-6 rounded-3xl bg-card border border-border">
-        <h2 class="font-semibold text-foreground mb-1">Troubleshooting</h2>
+        <h2 class="font-semibold text-foreground mb-1 scroll-mt-20" id="troubleshooting" data-toc>Troubleshooting</h2>
         <ul class="list-none space-y-2 text-sm text-muted-foreground">
             <li>
                 <span class="text-foreground font-medium">NU1101: package not found.</span>
@@ -216,3 +194,66 @@ public partial class PrimaryButton : KhamsinComponentBase
     </div>
 
 </div>
+
+@code {
+    private const string Snippet1 = """
+        dotnet add package Khamsin --version 0.6.0
+        """;
+
+    private const string Snippet2 = """
+        <ItemGroup>
+          <PackageReference Include="Khamsin" Version="0.6.0" />
+        </ItemGroup>
+        """;
+
+    private const string Snippet3 = """
+        @using Khamsin
+        """;
+
+    private const string Snippet4 = """
+        @* App.razor *@
+        <link rel="stylesheet" href="khamsin.css" />
+        """;
+
+    private const string Snippet5 = """
+        app.MapKhamsinCss();
+        """;
+
+    private const string Snippet6 = """
+        {
+          "dark": ".theme-dark",
+          "colors": { "primary": "var(--primary)" }
+        }
+        """;
+
+    private const string Snippet7 = """
+        @inherits KhamsinComponentBase
+
+        <button type="button" class="@(Defaults + Khamsin)">@ChildContent</button>
+
+        @code {
+            [Parameter]
+            public RenderFragment? ChildContent { get; set; }
+        }
+        """;
+
+    private const string Snippet8 = """
+        // PrimaryButton.razor.cs
+        using Khamsin;
+
+        public partial class PrimaryButton : KhamsinComponentBase
+        {
+            [KhamsinClasses]
+            private const string Defaults = "rounded-[calc(var(--radius)_-_2px)] bg-ocean-600 px-4 py-2 text-white";
+        }
+        """;
+
+    private const string Snippet9 = """
+        <PrimaryButton Khamsin="@("px-6")">Save</PrimaryButton>
+        """;
+
+    private const string Snippet10 = """
+        dotnet build
+        # obj/<configuration>/<tfm>/khamsin.css
+        """;
+}

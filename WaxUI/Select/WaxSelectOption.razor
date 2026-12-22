@@ -18,6 +18,7 @@
     /// <summary>Small pill at the row's right (e.g. "Popular").</summary>
     [Parameter] public string? Badge { get; set; }
 
+    /// <summary>Shows the option but prevents selecting it.</summary>
     [Parameter] public bool Disabled { get; set; }
 
     internal WaxSelectOptionItem ToItem() => new(Value, Label, Icon, Description, Badge, Disabled);

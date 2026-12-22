@@ -31,7 +31,9 @@
 </div>
 
 @code {
+    /// <summary>Elevated (shadow, lifts on hover), filled (muted background) or outlined (border only).</summary>
     [Parameter] public WaxCardVariant Variant { get; set; } = WaxCardVariant.Elevated;
+    /// <summary>The card body.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     /// <summary>Optional header title; rendered with Icon in a primary-tinted row.</summary>

@@ -1,6 +1,8 @@
 namespace WaxUI.QrCode;
 
 /// <summary>Result of encoding text into a QR Code symbol.</summary>
+/// <param name="Size">Modules per side.</param>
+/// <param name="Modules">Dark (true) and light modules, indexed [row, column].</param>
 /// <param name="IsFinder">Modules belonging to the three 7x7 finder patterns; the component draws these as styled eyes.</param>
 /// <param name="IsFunction">All structural modules (finders, separators, timing, alignment, format, version, dark module); the logo excavation must keep these.</param>
 internal sealed record QrMatrix(int Size, bool[,] Modules, bool[,] IsFinder, bool[,] IsFunction);

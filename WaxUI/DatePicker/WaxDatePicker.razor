@@ -121,6 +121,7 @@
     /// <summary>Selected date; bind with <c>@bind-Value</c> to control it.</summary>
     [Parameter] public DateTime? Value { get; set; }
 
+    /// <summary>Raised with the picked date, or null when cleared.</summary>
     [Parameter] public EventCallback<DateTime?> ValueChanged { get; set; }
 
     /// <summary>Initial date when <see cref="Value"/> is unbound.</summary>
@@ -129,6 +130,7 @@
     /// <summary>Uppercase field label shown above the trigger.</summary>
     [Parameter] public string Label { get; set; } = "Date";
 
+    /// <summary>Text shown in the field while no date is selected.</summary>
     [Parameter] public string Placeholder { get; set; } = "Choose a date";
 
     /// <summary>.NET format string for the selected date.</summary>
@@ -146,6 +148,7 @@
     /// <summary>Shows the "Clear date" action while a date is selected.</summary>
     [Parameter] public bool Clearable { get; set; } = true;
 
+    /// <summary>Disables the field.</summary>
     [Parameter] public bool Disabled { get; set; }
 
     private static CultureInfo Culture => CultureInfo.CurrentCulture;

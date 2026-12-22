@@ -1,44 +1,119 @@
-@rendermode InteractiveServer
 @implements IDisposable
 @inject IThemeService Theme
-@using LucideBlazor
+@inject NavigationManager Navigation
 @using WaxUI.Badge
 @using WaxUI.Navigation
 @using WaxUI.Services.Theme
-@using WaxUI.Switch
 @using WaxUI.Theme
 
-<WaxSidebar Groups="_groups">
+@* Mobile top bar: the sidebar is an off-canvas drawer below the lg breakpoint. *@
+<header class="lg:hidden fixed top-0 inset-x-0 z-30 h-14 flex items-center gap-3 px-4 border-b border-border bg-card/90 backdrop-blur-xs">
+    <button type="button"
+            class="w-9 h-9 -ml-1 rounded-xl flex items-center justify-center text-foreground hover:bg-muted cursor-pointer"
+            aria-label="Open navigation"
+            aria-controls="docs-sidebar"
+            aria-expanded="@(_open ? "true" : "false")"
+            @onclick="() => _open = true">
+        <LucideIcon Name="menu" Size="20" />
+    </button>
+    <a href="" class="flex items-center gap-2 no-underline text-foreground">
+        <span class="w-7 h-7 rounded-xl bg-primary flex items-center justify-center">
+            <LucideIcon Name="coffee" Size="14" ClassName="text-primary-foreground" />
+        </span>
+        <span class="font-display font-semibold">WaxUI</span>
+    </a>
+</header>
+
+@if (_open)
+{
+    <div class="lg:hidden fixed inset-0 z-[35] bg-black/40 animate-wax-fade" aria-hidden="true" @onclick="() => _open = false"></div>
+}
+
+<WaxSidebar Groups="FilteredGroups" id="docs-sidebar" Class="@SidebarClass">
     <Header>
         <div class="flex items-center gap-3 mb-3">
-            <div class="w-9 h-9 rounded-2xl bg-primary flex items-center justify-center">
-                <LucideIcon Name="coffee" Size="18" ClassName="text-primary-foreground" />
-            </div>
-            <div>
-                <p class="font-display font-semibold text-foreground leading-tight">WaxUI</p>
-                <p class="text-xs text-muted-foreground">.</p>
-            </div>
+            <a href="" class="flex items-center gap-3 no-underline flex-1 min-w-0">
+                <span class="w-9 h-9 rounded-2xl bg-primary flex items-center justify-center shrink-0">
+                    <LucideIcon Name="coffee" Size="18" ClassName="text-primary-foreground" />
+                </span>
+                <span class="min-w-0">
+                    <span class="block font-display font-semibold text-foreground leading-tight">WaxUI</span>
+                    <span class="block text-xs text-muted-foreground">Blazor components</span>
+                </span>
+            </a>
+            <button type="button"
+                    class="lg:hidden w-8 h-8 rounded-xl flex items-center justify-center text-muted-foreground hover:bg-muted cursor-pointer"
+                    aria-label="Close navigation"
+                    @onclick="() => _open = false">
+                <LucideIcon Name="x" Size="18" />
+            </button>
         </div>
-        <WaxBadge Color="WaxColor.Muted">v1.3.0</WaxBadge>
+        <WaxBadge Color="WaxColor.Muted">v@(DocsInfo.Version)</WaxBadge>
+
+        <div class="relative mt-4">
+            <LucideIcon Name="search" Size="14" ClassName="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+            <input id="docs-search"
+                   type="search"
+                   class="w-full h-9 pl-8 pr-12 rounded-xl border border-border bg-input-background text-sm text-foreground placeholder:text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                   placeholder="Search"
+                   aria-label="Search pages"
+                   autocomplete="off"
+                   @bind="_query"
+                   @bind:event="oninput"
+                   @onkeydown="OnSearchKeyDown" />
+            <kbd class="absolute right-2 top-1/2 -translate-y-1/2 px-1.5 rounded-md border border-border text-[11px] text-muted-foreground font-mono pointer-events-none">Ctrl K</kbd>
+        </div>
+        @if (FilteredGroups.Count == 0)
+        {
+            <p class="mt-3 mb-0 text-sm text-muted-foreground">No pages match “@_query”.</p>
+        }
     </Header>
 
     <Footer>
-        <div class="flex items-center justify-between px-2">
-            <span class="text-sm text-muted-foreground">Dark mode</span>
-            <WaxSwitch Value="_darkMode" ValueChanged="OnDarkModeChanged" />
+        <div class="flex items-center justify-between gap-2 px-2">
+            <span class="text-sm text-muted-foreground">Theme</span>
+            <div class="flex items-center gap-0.5 p-0.5 rounded-xl bg-muted" role="radiogroup" aria-label="Theme">
+                @foreach (var (mode, icon, label) in ThemeOptions)
+                {
+                    var selected = _theme == mode;
+                    <button type="button"
+                            role="radio"
+                            aria-checked="@(selected ? "true" : "false")"
+                            aria-label="@label"
+                            title="@label"
+                            class="@ThemeButtonClass(selected)"
+                            @onclick="() => SetThemeAsync(mode)">
+                        <LucideIcon Name="@icon" Size="15" />
+                    </button>
+                }
+            </div>
         </div>
     </Footer>
 </WaxSidebar>
 
 @code {
-    private bool _darkMode;
+    private bool _open;
+    private string _query = string.Empty;
+    private ThemeMode _theme = ThemeMode.System;
 
-    private List<WaxSidebarGroup> _groups =
+    private static readonly (ThemeMode Mode, string Icon, string Label)[] ThemeOptions =
+    [
+        (ThemeMode.Light, "sun", "Light"),
+        (ThemeMode.Dark, "moon", "Dark"),
+        (ThemeMode.System, "monitor", "System"),
+    ];
+
+    private static readonly List<WaxSidebarGroup> Groups =
     [
         new("Getting Started",
         [
             new WaxSidebarItem("getting-started", "Installation", "book-open"),
             new WaxSidebarItem("khamsin/install", "Install Khamsin", "wind"),
+        ]),
+        new("Guides",
+        [
+            new WaxSidebarItem("services", "Services & Outlets", "server"),
+            new WaxSidebarItem("theming", "Theming", "palette"),
         ]),
         new("Foundations",
         [
@@ -81,34 +156,78 @@
         ]),
     ];
 
-    protected override async Task OnAfterRenderAsync(bool firstRender)
+    private List<WaxSidebarGroup> FilteredGroups
     {
-        if (firstRender)
+        get
         {
-            Theme.ThemeChanged += OnThemeChanged;
+            var query = _query.Trim();
+            if (query.Length == 0) return Groups;
 
-            await Theme.InitializeAsync();
-
-            _darkMode = Theme.CurrentTheme == ThemeMode.Dark;
-
-            StateHasChanged();
+            return Groups
+                .Select(g => g with { Items = g.Items.Where(i => i.Label.Contains(query, StringComparison.OrdinalIgnoreCase)).ToList() })
+                .Where(g => g.Items.Count > 0)
+                .ToList();
         }
     }
 
-    private async Task OnDarkModeChanged(bool value)
+    // docs-drawer-closed (wwwroot/docs.css) slides the sidebar off-canvas below lg.
+    private string SidebarClass => "transition-transform duration-200 ease-emphasized "
+                                   + (_open ? "shadow-xl bg-card" : "docs-drawer-closed");
+
+    private static string ThemeButtonClass(bool selected) => selected
+        ? "w-7 h-7 rounded-lg flex items-center justify-center bg-card text-primary shadow-sm cursor-pointer"
+        : "w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground cursor-pointer";
+
+    protected override void OnInitialized()
     {
-        _darkMode = value;
-        await Theme.SetThemeAsync(value ? ThemeMode.Dark : ThemeMode.Light);
+        Navigation.LocationChanged += OnLocationChanged;
     }
 
-    private void OnThemeChanged()
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        Console.WriteLine("Theme changed");
-        InvokeAsync(StateHasChanged);
+        if (!firstRender) return;
+
+        Theme.ThemeChanged += OnThemeChanged;
+        await Theme.InitializeAsync();
+        _theme = Theme.CurrentTheme;
+        StateHasChanged();
     }
+
+    private async Task SetThemeAsync(ThemeMode mode)
+    {
+        _theme = mode;
+        await Theme.SetThemeAsync(mode);
+    }
+
+    private void OnSearchKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape") _query = string.Empty;
+        if (e.Key != "Enter") return;
+
+        // Enter opens the first match.
+        if (FilteredGroups.FirstOrDefault()?.Items.FirstOrDefault() is { } first)
+        {
+            _query = string.Empty;
+            Navigation.NavigateTo(first.Href);
+        }
+    }
+
+    private void OnThemeChanged() => InvokeAsync(() =>
+    {
+        _theme = Theme.CurrentTheme;
+        StateHasChanged();
+    });
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e) => InvokeAsync(() =>
+    {
+        if (!_open) return;
+        _open = false;
+        StateHasChanged();
+    });
 
     public void Dispose()
     {
         Theme.ThemeChanged -= OnThemeChanged;
+        Navigation.LocationChanged -= OnLocationChanged;
     }
 }

@@ -15,6 +15,7 @@ public sealed record WaxAlertOptions
     /// <summary>Primary message; may be empty when only <see cref="ChildContent"/> is given.</summary>
     public string Message { get; init; } = string.Empty;
 
+    /// <summary>Color and default icon: destructive, success, info or warning.</summary>
     public WaxAlertSeverity Severity { get; init; } = WaxAlertSeverity.Info;
 
     /// <summary>Overrides the default severity icon with a custom Lucide icon name.</summary>

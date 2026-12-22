@@ -1,5 +1,4 @@
 ﻿@page "/"
-@rendermode InteractiveServer
 @using LucideBlazor
 @using WaxUI.Badge
 @using WaxUI.Card
@@ -58,6 +57,6 @@
         <p class="text-sm text-muted-foreground mb-3">
             <code class="bg-muted px-2 py-0.5 rounded-[0.25rem] text-xs">dotnet add package WaxUI</code>
         </p>
-        <WaxBadge Color="WaxColor.Muted">v1.0.0</WaxBadge>
+        <WaxBadge Color="WaxColor.Muted">v@(DocsInfo.Version)</WaxBadge>
     </WaxCard>
 </div>

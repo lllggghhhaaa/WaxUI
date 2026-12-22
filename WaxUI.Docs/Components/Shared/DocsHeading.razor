@@ -1,0 +1,9 @@
+@* Section heading listed in "On this page". *@
+
+<h2 class="text-xl font-display font-semibold text-foreground mt-10 mb-0 scroll-mt-20" id="@(Id ?? Slug.From(Text))" data-toc>@Text</h2>
+
+@code {
+    [Parameter, EditorRequired] public string Text { get; set; } = string.Empty;
+
+    [Parameter] public string? Id { get; set; }
+}

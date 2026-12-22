@@ -1,191 +1,45 @@
 @page "/component/color-picker"
-@rendermode InteractiveServer
-@using WaxUI.Avatar
-@using WaxUI.Badge
-@using WaxUI.Button
 @using WaxUI.ColorPicker
 
-<PageTitle>Color Picker - WaxUI</PageTitle>
+<DocsPage Title="Color Picker">
+    <Lead>HSV color picking with hue and alpha sliders, HEX/RGB/HSL/OKLCH readouts, presets, copy, and optional eyedropper support. CSS gradients (linear, radial, conic) with multiple draggable color stops live in the separate <code>WaxGradientColorPicker</code>. When the browser lacks the EyeDropper API, the picker control disables itself automatically.</Lead>
+    <ChildContent>
+        <DocsExample Title="Variants" Demo="typeof(Demos.ColorPicker.Variants)">
+            <Description>Inline, popover (a field that opens the picker) and swatch (a compact color button).</Description>
+        </DocsExample>
+        <DocsExample Title="Color Formats" Demo="typeof(Demos.ColorPicker.ColorFormats)" />
+        <DocsExample Title="Presets" Demo="typeof(Demos.ColorPicker.Presets)" />
+        <DocsExample Title="Gradients" Demo="typeof(Demos.ColorPicker.Gradients)">
+            <Description>Drag handles to move stops, click the track to add one, edit the selected stop below, switch linear / radial / conic, and remove a stop with the trash icon.</Description>
+        </DocsExample>
+        <DocsExample Title="Gradient Presets" Demo="typeof(Demos.ColorPicker.GradientPresets)">
+            <Description>Presets accept solid colors and gradient strings side by side.</Description>
+        </DocsExample>
+        <DocsExample Title="Styling Components" Demo="typeof(Demos.ColorPicker.StylingComponents)">
+            <Description>The value is any CSS background: bind it and apply it as an inline style.</Description>
+        </DocsExample>
+        <DocsExample Title="Without Alpha" Demo="typeof(Demos.ColorPicker.WithoutAlpha)">
+            <Description>Opaque output: the alpha slider and channel are hidden, and values stay 6-digit.</Description>
+        </DocsExample>
+        <DocsExample Title="Options" Demo="typeof(Demos.ColorPicker.Options)" />
+        <DocsExample Title="Disabled" Demo="typeof(Demos.ColorPicker.Disabled)" />
+        <DocsExample Title="Bound Value" Demo="typeof(Demos.ColorPicker.BoundValue)" />
 
-<div class="mb-8">
-    <h1 class="text-3xl font-display font-bold text-foreground mb-2">Color Picker</h1>
-    <p class="text-muted-foreground">HSV color picking with hue and alpha sliders, HEX/RGB/HSL/OKLCH readouts, presets, copy, and optional eyedropper support. CSS gradients (linear, radial, conic) with multiple draggable color stops live in the separate component: <code>WaxGradientColorPicker</code>. When the browser lacks the EyeDropper API, the picker control disables itself automatically.</p>
-</div>
+        <DocsHeading Text="Keyboard" />
+        <KeyboardTable Keys="Keys" />
 
-<div class="space-y-6">
-    <DocsSection Title="Variants" Code="@_variantsCode">
-        <Preview>
-            <div class="flex flex-wrap items-start gap-8">
-                <div class="space-y-2">
-                    <p class="text-xs uppercase tracking-wide text-muted-foreground">Inline</p>
-                    <WaxColorPicker Variant="WaxColorPickerVariant.Inline" />
-                </div>
-                <div class="space-y-2">
-                    <p class="text-xs uppercase tracking-wide text-muted-foreground">Popover</p>
-                    <WaxColorPicker Variant="WaxColorPickerVariant.Popover" DefaultValue="#6B9B64" />
-                </div>
-                <div class="space-y-2">
-                    <p class="text-xs uppercase tracking-wide text-muted-foreground">Swatch</p>
-                    <WaxColorPicker Variant="WaxColorPickerVariant.Swatch" DefaultValue="#E8A020" />
-                </div>
-            </div>
-        </Preview>
-    </DocsSection>
-
-    <DocsSection Title="Color Formats" Code="@_formatsCode">
-        <Preview>
-            <div class="flex flex-wrap items-start gap-8">
-                <WaxColorPicker DefaultFormat="WaxColorPickerFormat.Hex" />
-                <WaxColorPicker DefaultFormat="WaxColorPickerFormat.Rgb" DefaultValue="#C4522A" />
-                <WaxColorPicker DefaultFormat="WaxColorPickerFormat.Hsl" DefaultValue="#E8A020" />
-                <WaxColorPicker DefaultFormat="WaxColorPickerFormat.Oklch" DefaultValue="#3A8FA8" />
-            </div>
-        </Preview>
-    </DocsSection>
-
-    <DocsSection Title="Presets" Code="@_presetsCode">
-        <Preview>
-            <div class="flex flex-wrap items-start gap-8">
-                <WaxColorPicker Presets="PresetColors" />
-                <WaxColorPicker Variant="WaxColorPickerVariant.Popover" Presets="PresetColors" DefaultValue="#7B5EA7" />
-            </div>
-        </Preview>
-    </DocsSection>
-
-    <DocsSection Title="Gradients" Code="@_gradientCode">
-        <Preview>
-            <div class="space-y-4">
-                <WaxGradientColorPicker @bind-Value="_boundGradient" ShowCopy="true" />
-                <div class="h-24 rounded-2xl" style="background: @_boundGradient"></div>
-                <p class="font-mono text-sm break-all text-muted-foreground">@_boundGradient</p>
-            </div>
-        </Preview>
-    </DocsSection>
-
-    <DocsSection Title="Gradient Presets" Code="@_gradientPresetsCode">
-        <Preview>
-            <div class="flex flex-wrap items-start gap-8">
-                <WaxGradientColorPicker Presets="MixedPresets" DefaultValue="linear-gradient(135deg, #C4522A 0%, #E8A020 100%)" />
-                <WaxColorPicker Variant="WaxColorPickerVariant.Swatch" Presets="MixedPresets" DefaultValue="linear-gradient(90deg, #3B82F6 0%, #8B5CF6 100%)" />
-            </div>
-        </Preview>
-    </DocsSection>
-
-    <DocsSection Title="Styling Components" Code="@_styledCode">
-        <Preview>
-            <div class="space-y-4">
-                <WaxGradientColorPicker @bind-Value="_styledGradient" ShowCopy="true" />
-                <div class="flex flex-wrap items-center gap-6">
-                    <WaxButton Style="@($"background: {_styledGradient}")">Get started</WaxButton>
-                    <WaxBadge Style="@($"background: {_styledGradient}")">New</WaxBadge>
-                    <div class="rounded-full p-1" style="@($"background: {_styledGradient}")">
-                        <WaxAvatar Name="Ana Souza" />
-                    </div>
-                    <p class="font-display text-3xl font-bold"
-                       style="@($"background: {_styledGradient}; background-clip: text; -webkit-background-clip: text; color: transparent")">
-                        Gradient text
-                    </p>
-                </div>
-            </div>
-        </Preview>
-    </DocsSection>
-
-    <DocsSection Title="Without Alpha" Code="@_noAlphaCode">
-        <Preview>
-            <div class="flex flex-wrap items-start gap-8">
-                <div class="space-y-2">
-                    <p class="text-xs uppercase tracking-wide text-muted-foreground">Inline</p>
-                    <WaxColorPicker ShowAlpha="false" />
-                </div>
-                <div class="space-y-2">
-                    <p class="text-xs uppercase tracking-wide text-muted-foreground">Popover</p>
-                    <WaxColorPicker ShowAlpha="false" Variant="WaxColorPickerVariant.Popover" DefaultValue="#C4522A" />
-                </div>
-                <div class="space-y-2">
-                    <p class="text-xs uppercase tracking-wide text-muted-foreground">Swatch</p>
-                    <WaxColorPicker ShowAlpha="false" Variant="WaxColorPickerVariant.Swatch" DefaultValue="#3A8FA8" />
-                </div>
-            </div>
-        </Preview>
-    </DocsSection>
-
-    <DocsSection Title="Options" Code="@_optionsCode">
-        <Preview>
-            <div class="flex flex-wrap items-start gap-8">
-                <div class="space-y-2">
-                    <p class="text-xs uppercase tracking-wide text-muted-foreground">Copy, no eyedropper</p>
-                    <WaxColorPicker ShowCopy="true" ShowEyedropper="false" DefaultValue="#6B9B64" />
-                </div>
-                <div class="space-y-2">
-                    <p class="text-xs uppercase tracking-wide text-muted-foreground">Circle swatch</p>
-                    <WaxColorPicker Variant="WaxColorPickerVariant.Swatch" SwatchShape="WaxColorPickerSwatchShape.Circle" DefaultValue="#E8A020" />
-                </div>
-            </div>
-        </Preview>
-    </DocsSection>
-
-    <DocsSection Title="Disabled" Code="@_disabledCode">
-        <Preview>
-            <div class="flex flex-wrap items-start gap-8">
-                <WaxColorPicker Disabled="true" />
-                <WaxColorPicker Variant="WaxColorPickerVariant.Popover" Disabled="true" />
-            </div>
-        </Preview>
-    </DocsSection>
-
-    <DocsSection Title="Bound Value" Code="@_boundCode">
-        <Preview>
-            <div>
-                <WaxColorPicker @bind-Value="_boundColor" ShowCopy="true" />
-                <p class="mt-4 font-mono text-sm text-muted-foreground">@_boundColor</p>
-            </div>
-        </Preview>
-    </DocsSection>
-</div>
+        <DocsHeading Text="API" />
+        <ApiTable Component="typeof(WaxColorPicker)" />
+        <ApiTable Component="typeof(WaxGradientColorPicker)" />
+    </ChildContent>
+</DocsPage>
 
 @code {
-    private string _boundColor = "#3B82F6";
-    private string _boundGradient = "linear-gradient(90deg, #3B82F6 0%, #8B5CF6 100%)";
-    private string _styledGradient = "linear-gradient(90deg, #3B82F6 0%, #8B5CF6 100%)";
-
-    private static readonly string[] PresetColors =
+    private static readonly (string, string)[] Keys =
     [
-        "#C4522A",
-        "#E8A020",
-        "#6B9B64",
-        "#3A8FA8",
-        "#7B5EA7",
-        "#B93A3A",
-        "#2D1B0E",
+        ("Enter / Space", "Opens a popover or swatch picker from its trigger."),
+        ("Tab", "Moves through the sliders, format switch, channel inputs and presets."),
+        ("Arrow keys", "Adjust the focused hue or alpha slider."),
+        ("Escape", "Closes the picker panel without closing a surrounding dialog."),
     ];
-
-    private static readonly string[] MixedPresets =
-    [
-        "linear-gradient(90deg, #3B82F6 0%, #8B5CF6 100%)",
-        "linear-gradient(135deg, #C4522A 0%, #E8A020 100%)",
-        "radial-gradient(circle, #6B9B64 0%, #2D1B0E 100%)",
-        "conic-gradient(from 45deg, #3A8FA8 0%, #7B5EA7 50%, #3A8FA8 100%)",
-        "#C4522A",
-        "#3A8FA8",
-    ];
-
-    private const string _variantsCode = "@using WaxUI.ColorPicker\n\n<div class=\"flex flex-wrap items-start gap-8\">\n    <WaxColorPicker Variant=\"WaxColorPickerVariant.Inline\" />\n    <WaxColorPicker Variant=\"WaxColorPickerVariant.Popover\" DefaultValue=\"#6B9B64\" />\n    <WaxColorPicker Variant=\"WaxColorPickerVariant.Swatch\" DefaultValue=\"#E8A020\" />\n</div>";
-
-    private const string _formatsCode = "@using WaxUI.ColorPicker\n\n<div class=\"flex flex-wrap items-start gap-8\">\n    <WaxColorPicker DefaultFormat=\"WaxColorPickerFormat.Hex\" />\n    <WaxColorPicker DefaultFormat=\"WaxColorPickerFormat.Rgb\" DefaultValue=\"#C4522A\" />\n    <WaxColorPicker DefaultFormat=\"WaxColorPickerFormat.Hsl\" DefaultValue=\"#E8A020\" />\n    <WaxColorPicker DefaultFormat=\"WaxColorPickerFormat.Oklch\" DefaultValue=\"#3A8FA8\" />\n</div>";
-
-    private const string _presetsCode = "@using WaxUI.ColorPicker\n\n<WaxColorPicker Presets=\"PresetColors\" />\n\n@code {\n    private static readonly string[] PresetColors =\n    [\n        \"#C4522A\", \"#E8A020\", \"#6B9B64\",\n        \"#3A8FA8\", \"#7B5EA7\", \"#B93A3A\",\n    ];\n}";
-
-    private const string _noAlphaCode = "@using WaxUI.ColorPicker\n\n<!-- Opaque output: alpha slider and channel hidden, values stay 6-digit -->\n<div class=\"flex flex-wrap items-start gap-8\">\n    <WaxColorPicker ShowAlpha=\"false\" />\n    <WaxColorPicker ShowAlpha=\"false\" Variant=\"WaxColorPickerVariant.Popover\" DefaultValue=\"#C4522A\" />\n    <WaxColorPicker ShowAlpha=\"false\" Variant=\"WaxColorPickerVariant.Swatch\" DefaultValue=\"#3A8FA8\" />\n</div>";
-
-    private const string _gradientCode = "@using WaxUI.ColorPicker\n\n<!-- The gradient picker starts from the value gradient;\n     drag handles to reposition stops, click the track to add one, edit the\n     selected stop below, switch linear/radial/conic, and remove with the trash icon -->\n<div class=\"space-y-4\">\n    <WaxGradientColorPicker @bind-Value=\"_gradient\" ShowCopy=\"true\" />\n    <div class=\"h-24 rounded-2xl\" style=\"background: @_gradient\"></div>\n    <p class=\"font-mono text-sm break-all text-muted-foreground\">@_gradient</p>\n</div>\n\n@code {\n    private string _gradient = \"linear-gradient(90deg, #3B82F6 0%, #8B5CF6 100%)\";\n}";
-
-    private const string _gradientPresetsCode = "@using WaxUI.ColorPicker\n\n<!-- Presets accept solid colors and gradient strings side by side -->\n<div class=\"flex flex-wrap items-start gap-8\">\n    <WaxGradientColorPicker Presets=\"MixedPresets\" DefaultValue=\"linear-gradient(135deg, #C4522A 0%, #E8A020 100%)\" />\n    <WaxColorPicker Variant=\"WaxColorPickerVariant.Swatch\" Presets=\"MixedPresets\" DefaultValue=\"linear-gradient(90deg, #3B82F6 0%, #8B5CF6 100%)\" />\n</div>\n\n@code {\n    private static readonly string[] MixedPresets =\n    [\n        \"linear-gradient(90deg, #3B82F6 0%, #8B5CF6 100%)\",\n        \"linear-gradient(135deg, #C4522A 0%, #E8A020 100%)\",\n        \"radial-gradient(circle, #6B9B64 0%, #2D1B0E 100%)\",\n        \"conic-gradient(from 45deg, #3A8FA8 0%, #7B5EA7 50%, #3A8FA8 100%)\",\n        \"#C4522A\",\n        \"#3A8FA8\",\n    ];\n}";
-
-    private const string _styledCode = "@using WaxUI.Avatar\n@using WaxUI.Badge\n@using WaxUI.Button\n@using WaxUI.ColorPicker\n\n<!-- The value is any CSS background; bind it and apply it as inline style -->\n<div class=\"space-y-4\">\n    <WaxGradientColorPicker @bind-Value=\"_theme\" ShowCopy=\"true\" />\n\n    <div class=\"flex flex-wrap items-center gap-6\">\n        <WaxButton Style=\"@($\"background: {_theme}\")\">Get started</WaxButton>\n        <WaxBadge Style=\"@($\"background: {_theme}\")\">New</WaxBadge>\n        <div class=\"rounded-full p-1\" style=\"@($\"background: {_theme}\")\">\n            <WaxAvatar Name=\"Ana Souza\" />\n        </div>\n        <p class=\"font-display text-3xl font-bold\"\n           style=\"@($\"background: {_theme}; background-clip: text; -webkit-background-clip: text; color: transparent\")\">\n            Gradient text\n        </p>\n    </div>\n</div>\n\n@code {\n    private string _theme = \"linear-gradient(90deg, #3B82F6 0%, #8B5CF6 100%)\";\n}";
-
-    private const string _optionsCode = "@using WaxUI.ColorPicker\n\n<div class=\"flex flex-wrap items-start gap-8\">\n    <!-- Copy value, no eyedropper -->\n    <WaxColorPicker ShowCopy=\"true\" ShowEyedropper=\"false\" DefaultValue=\"#6B9B64\" />\n\n    <!-- Circle swatch trigger -->\n    <WaxColorPicker Variant=\"WaxColorPickerVariant.Swatch\" SwatchShape=\"WaxColorPickerSwatchShape.Circle\" DefaultValue=\"#E8A020\" />\n</div>";
-
-    private const string _disabledCode = "@using WaxUI.ColorPicker\n\n<div class=\"flex flex-wrap items-start gap-8\">\n    <WaxColorPicker Disabled=\"true\" />\n    <WaxColorPicker Variant=\"WaxColorPickerVariant.Popover\" Disabled=\"true\" />\n</div>";
-
-    private const string _boundCode = "@using WaxUI.ColorPicker\n\n<div>\n    <WaxColorPicker @bind-Value=\"_color\" ShowCopy=\"true\" />\n    <p class=\"mt-4 font-mono text-sm text-muted-foreground\">@_color</p>\n</div>\n\n@code {\n    private string _color = \"#3B82F6\";\n}";
 }

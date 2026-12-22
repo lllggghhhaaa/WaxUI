@@ -26,11 +26,13 @@
 </div>
 
 @code {
+    /// <summary>Progress from 0 to 100; values outside the range are clamped.</summary>
     [Parameter] public int Value { get; set; }
 
     /// <summary>Loops a sweeping bar instead of binding to <see cref="Value"/>; use for unknown durations.</summary>
     [Parameter] public bool Indeterminate { get; set; }
 
+    /// <summary>Fill color: a built-in token such as WaxColor.Primary, any token name, or a custom CSS color.</summary>
     [Parameter] public WaxColor Color { get; set; } = WaxColor.Primary;
 
     private string CssClass => 

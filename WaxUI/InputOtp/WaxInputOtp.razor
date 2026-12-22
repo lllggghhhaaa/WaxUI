@@ -35,6 +35,7 @@
     /// <summary>The current code. Combine with <see cref="ValueChanged"/> (or <c>@bind-Value</c>).</summary>
     [Parameter] public string Value { get; set; } = string.Empty;
 
+    /// <summary>Raised with the sanitized code whenever it changes.</summary>
     [Parameter] public EventCallback<string> ValueChanged { get; set; }
 
     /// <summary>Number of slots the code can hold; input beyond it is dropped.</summary>
@@ -46,12 +47,16 @@
     /// <summary>The virtual keyboard hint. Defaults to numeric as in the OTP use case.</summary>
     [Parameter] public string InputMode { get; set; } = "numeric";
 
+    /// <summary>autocomplete attribute of the input; one-time-code lets browsers offer codes from SMS.</summary>
     [Parameter] public string AutoComplete { get; set; } = "one-time-code";
 
+    /// <summary>Disables the input.</summary>
     [Parameter] public bool Disabled { get; set; }
 
+    /// <summary>Focuses the input on first render.</summary>
     [Parameter] public bool AutoFocus { get; set; }
 
+    /// <summary>The slot layout: WaxInputOtpGroup, WaxInputOtpSlot and WaxInputOtpSeparator elements.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private string ContainerClass =>

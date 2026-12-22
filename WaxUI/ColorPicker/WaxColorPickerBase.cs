@@ -115,8 +115,10 @@ public abstract class WaxColorPickerBase : WaxComponent, IAsyncDisposable
     /// </summary>
     [Parameter] public bool Open { get; set; }
 
+    /// <summary>Raised when the popover/swatch panel opens or closes; binding it makes Open controlled.</summary>
     [Parameter] public EventCallback<bool> OpenChanged { get; set; }
 
+    /// <summary>Disables the picker and its trigger.</summary>
     [Parameter] public bool Disabled { get; set; }
 
     /// <summary>

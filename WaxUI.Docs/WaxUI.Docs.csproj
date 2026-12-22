@@ -22,5 +22,10 @@
     <ItemGroup>
       <ProjectReference Include="..\WaxUI\WaxUI.csproj" />
     </ItemGroup>
+
+    <!-- Each demo's own source is its "Code" tab (Services/DemoSources.cs). -->
+    <ItemGroup>
+      <EmbeddedResource Include="Components\Demos\**\*.razor" LogicalName="demo:%(RecursiveDir)%(Filename)" WithCulture="false" />
+    </ItemGroup>
     
 </Project>

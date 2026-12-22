@@ -43,6 +43,7 @@ else
 }
 
 @code {
+    /// <summary>The hidden content.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     /// <summary>Inline (inline-block span) variant, for use inside text, badges, chips and headings.</summary>
@@ -51,6 +52,7 @@ else
     /// <summary>Controlled revealed state; leave unbound to let the spoiler manage itself.</summary>
     [Parameter] public bool Revealed { get; set; }
 
+    /// <summary>Raised when the content is revealed.</summary>
     [Parameter] public EventCallback<bool> RevealedChanged { get; set; }
 
     private bool IsRevealed { get; set; }

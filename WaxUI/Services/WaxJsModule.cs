@@ -27,6 +27,9 @@ internal sealed partial class WaxJsModule : IAsyncDisposable
     private readonly ILogger? _logger;
     private bool _unavailable;
 
+    /// <param name="jsRuntime">The component's JS runtime.</param>
+    /// <param name="modulePath">Module path relative to the app, usually a <see cref="WaxModulePaths"/> constant.</param>
+    /// <param name="logger">Receives interop failures; null disables logging.</param>
     /// <param name="assets">
     /// The component's <see cref="ComponentBase"/> Assets, to import the fingerprinted copy
     /// of the module (see <see cref="WaxModulePaths.Resolve"/>); null imports the plain path.

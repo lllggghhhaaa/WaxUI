@@ -33,6 +33,7 @@
 </div>
 
 @code {
+    /// <summary>Color and default icon: destructive, success, info or warning.</summary>
     [Parameter] public WaxAlertSeverity Severity { get; set; } = WaxAlertSeverity.Destructive;
 
     /// <summary>Primary message; may be empty when only ChildContent (actions, details) is given.</summary>

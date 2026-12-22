@@ -118,13 +118,16 @@
 </div>
 
 @code {
+    /// <summary>The selected value. Use with ValueChanged or @bind-Value.</summary>
     [Parameter] public TValue? Value { get; set; }
 
+    /// <summary>Raised with the newly selected value.</summary>
     [Parameter] public EventCallback<TValue> ValueChanged { get; set; }
 
     /// <summary>Accessible name; callers may also pass aria-label via attributes.</summary>
     [Parameter] public string? Label { get; set; }
 
+    /// <summary>Disables the select.</summary>
     [Parameter] public bool Disabled { get; set; }
 
     /// <summary>Filled = raised input background; Outlined = bordered surface.</summary>
@@ -133,6 +136,7 @@
     /// <summary>Optional leading Lucide icon name.</summary>
     [Parameter] public string? Icon { get; set; }
 
+    /// <summary>WaxSelectOption elements; option values are converted to TValue.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     /// <summary>Caption shown while nothing is selected.</summary>

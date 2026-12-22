@@ -1,0 +1,32 @@
+@using WaxUI.Tabs
+@inject DemoSources Sources
+
+<WaxTab Variant="WaxTabVariant.Primary" Tabs="_tabs" TabListClass="mb-4" />
+
+@code {
+    /// <summary>Full type name of the demo (a string, so it can cross the render-mode boundary).</summary>
+    [Parameter, EditorRequired] public string Demo { get; set; } = string.Empty;
+
+    private List<WaxTabItem> _tabs = [];
+    private string? _rendered;
+
+    protected override void OnParametersSet()
+    {
+        if (_rendered == Demo) return;
+        _rendered = Demo;
+
+        var type = Sources.Resolve(Demo);
+        var source = Sources.GetSource(type);
+        var highlighted = Sources.GetHighlightedSource(type);
+
+        _tabs =
+        [
+            new("Preview", Content: builder =>
+            {
+                builder.OpenComponent(0, type);
+                builder.CloseComponent();
+            }, Icon: "monitor-dot"),
+            new("Code", Content: @<CodeBlock Code="@source" Html="@highlighted" />, Icon: "code"),
+        ];
+    }
+}

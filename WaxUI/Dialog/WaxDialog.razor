@@ -33,8 +33,10 @@
         @if (ChildContent is not null)
         {
             @* The card owns the scroll area so the rounded border stays put while
-               the body scrolls; header and footer remain pinned. *@
-            <div class="min-h-0 flex-1 overflow-y-auto">
+               the body scrolls; header and footer remain pinned. The scroll box clips,
+               so it is padded (and pulled back by the same margin) to leave room for
+               hover scaling, focus outlines and shadows of the controls inside. *@
+            <div class="-m-2 min-h-0 flex-1 overflow-y-auto p-2">
                 @ChildContent
             </div>
         }
@@ -71,6 +73,7 @@
 </dialog>
 
 @code {
+    /// <summary>Whether the dialog is shown. Set it to false (for example in OnClosed) to close.</summary>
     [Parameter] public bool Open { get; set; }
 
     /// <summary>
@@ -81,26 +84,34 @@
     /// </summary>
     [Parameter] public bool Modal { get; set; } = true;
 
+    /// <summary>Dialog heading; also its accessible name.</summary>
     [Parameter] public string Title { get; set; } = string.Empty;
 
+    /// <summary>Supporting text under the title; also the accessible description.</summary>
     [Parameter] public string? Description { get; set; }
 
     /// <summary>Replaces the plain description paragraph with rich content (inline code, links…).</summary>
     [Parameter] public RenderFragment? DescriptionContent { get; set; }
 
+    /// <summary>Error message shown above the actions.</summary>
     [Parameter] public string? Error { get; set; }
 
+    /// <summary>Label of the cancel button.</summary>
     [Parameter] public string CancelText { get; set; } = "Cancel";
 
     /// <summary>Text of the confirm button; omit for footerless dialogs (backdrop/cancel only).</summary>
     [Parameter] public string? ConfirmText { get; set; }
 
+    /// <summary>Style of the confirm button; Danger for destructive actions.</summary>
     [Parameter] public WaxButtonVariant ConfirmVariant { get; set; } = WaxButtonVariant.Filled;
 
+    /// <summary>Disables the confirm button.</summary>
     [Parameter] public bool ConfirmDisabled { get; set; }
 
+    /// <summary>Raised when the dialog is dismissed (cancel, backdrop, Escape) and after it closes.</summary>
     [Parameter] public EventCallback OnClosed { get; set; }
 
+    /// <summary>Raised when the confirm button is clicked; the dialog stays open until Open is set to false.</summary>
     [Parameter] public EventCallback OnConfirm { get; set; }
 
     /// <summary>

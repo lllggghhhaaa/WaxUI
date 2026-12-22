@@ -6,6 +6,7 @@ namespace WaxUI.Menu;
 /// </summary>
 public sealed record WaxMenuOptions
 {
+    /// <summary>The menu rows.</summary>
     public IReadOnlyList<WaxMenuItem> Items { get; init; } = [];
 
     /// <summary>Target display name for the header; omit (null) for a headerless menu.</summary>
@@ -17,10 +18,13 @@ public sealed record WaxMenuOptions
     /// <summary>Optional inline slider row; null hides it.</summary>
     public int? SliderValue { get; init; }
 
+    /// <summary>Minimum of the optional slider row.</summary>
     public int SliderMin { get; init; }
 
+    /// <summary>Maximum of the optional slider row.</summary>
     public int SliderMax { get; init; } = 200;
 
+    /// <summary>Accessible label of the slider row.</summary>
     public string SliderLabel { get; init; } = "Adjust";
 
     /// <summary>Fires while dragging (live application, no persistence).</summary>
