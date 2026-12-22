@@ -1,0 +1,12 @@
+@using WaxUI.Accordion
+
+<WaxAccordion Items="_items" />
+
+@code {
+    private readonly List<WaxAccordionItemData> _items =
+    [
+        new() { Title = "Installation", Body = (MarkupString)"Run <code>dotnet add package WaxUI</code> to install the library." },
+        new() { Title = "Configuration", Body = (MarkupString)"Add <code>builder.Services.AddWaxUI()</code> in Program.cs." },
+        new() { Title = "Usage", Body = (MarkupString)"Import the component namespace and start using it in your pages." },
+    ];
+}

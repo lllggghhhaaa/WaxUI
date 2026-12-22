@@ -1,0 +1,25 @@
+@using WaxUI.Alert
+@using WaxUI.Button
+@using WaxUI.Dialog
+@inject IWaxAlertService Alerts
+
+<div class="flex flex-wrap items-center gap-4">
+    <WaxButton Variant="WaxButtonVariant.Filled" OnClick="() => _open = true">Open dialog</WaxButton>
+    <WaxButton Variant="WaxButtonVariant.Tonal" OnClick="ShowToast">Show toast</WaxButton>
+</div>
+
+<WaxDialog Open="_open"
+           Title="Motion demo"
+           ConfirmText="Close"
+           CancelText="Cancel"
+           OnClosed="() => _open = false"
+           OnConfirm="() => _open = false">
+    <p class="m-0 text-sm text-muted-foreground">The card scales and fades in while the backdrop fades with it. Press confirm, cancel or Escape — the exit animation plays before the dialog is closed.</p>
+</WaxDialog>
+
+@code {
+    private bool _open;
+
+    private void ShowToast() =>
+        Alerts.Success("Dismiss me — the toast slides back toward the edge it stacked against.");
+}

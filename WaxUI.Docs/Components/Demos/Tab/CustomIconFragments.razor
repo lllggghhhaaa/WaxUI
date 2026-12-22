@@ -1,0 +1,13 @@
+@using LucideBlazor
+@using WaxUI.Tabs
+
+<WaxTab Variant="WaxTabVariant.Primary" Tabs="_tabs" />
+
+@code {
+    private readonly List<WaxTabItem> _tabs =
+    [
+        new("Inbox", Content: @<div class="text-muted-foreground">Your recent messages.</div>) { IconContent = @<LucideIcon Size="16" Name="mail" /> },
+        new("Starred", Content: @<div class="text-muted-foreground">Messages you starred.</div>) { IconContent = @<LucideIcon Size="16" Name="star" /> },
+        new("Archive", Content: @<div class="text-muted-foreground">Archived conversations.</div>) { IconContent = @<LucideIcon Size="16" Name="archive" /> },
+    ];
+}

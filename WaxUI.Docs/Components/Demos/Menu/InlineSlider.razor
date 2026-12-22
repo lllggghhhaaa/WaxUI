@@ -1,0 +1,55 @@
+@using WaxUI.Menu
+
+<div class="space-y-3">
+    <button type="button"
+            class="rounded-2xl border border-border bg-muted/40 px-4 py-2.5 text-sm text-muted-foreground cursor-pointer"
+            @onclick="Open">
+        Open volume menu
+    </button>
+    <p class="m-0 text-sm text-muted-foreground">
+        Volume: <span class="font-medium text-foreground">@_volume%</span>
+        <span class="ml-2 text-xs">(saved at @_savedVolume%)</span>
+    </p>
+
+    @if (_open)
+    {
+        @* SliderChanged fires while dragging; SliderCommitted once on release. *@
+        <WaxMenu X="_x"
+                 Y="_y"
+                 Items="_items"
+                 SliderValue="_volume"
+                 SliderMin="0"
+                 SliderMax="100"
+                 SliderLabel="Volume"
+                 SliderChanged="value => _volume = value"
+                 SliderCommitted="value => _volume = _savedVolume = value"
+                 ItemClicked="OnItemClicked"
+                 Closed="() => _open = false" />
+    }
+</div>
+
+@code {
+    private bool _open;
+    private double _x;
+    private double _y;
+    private int _volume = 60;
+    private int _savedVolume = 60;
+
+    private readonly WaxMenuItem[] _items =
+    [
+        new("Mute", "volume-x"),
+        new("Sound settings", "settings"),
+    ];
+
+    private void Open(MouseEventArgs e)
+    {
+        (_x, _y) = (e.ClientX, e.ClientY);
+        _open = true;
+    }
+
+    private void OnItemClicked(int index)
+    {
+        if (index == 0) _volume = _savedVolume = 0;
+        _open = false;
+    }
+}

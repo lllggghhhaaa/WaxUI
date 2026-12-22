@@ -1,0 +1,23 @@
+@using WaxUI.Chip
+
+<div class="flex flex-wrap items-center gap-2">
+    @foreach (var chip in _chips)
+    {
+        <WaxChip Variant="WaxChipVariant.Input" Value="true" OnRemove="_ => _chips.Remove(chip)">
+            @chip
+        </WaxChip>
+    }
+    @if (_chips.Count < Defaults.Length)
+    {
+        <button type="button"
+                class="text-xs text-primary underline underline-offset-2 cursor-pointer bg-transparent border-none"
+                @onclick="() => _chips = [..Defaults]">
+            Reset
+        </button>
+    }
+</div>
+
+@code {
+    private static readonly string[] Defaults = ["C#", ".NET", "Khamsin", "Blazor"];
+    private List<string> _chips = [..Defaults];
+}

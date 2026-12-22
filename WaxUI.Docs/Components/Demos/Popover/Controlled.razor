@@ -1,0 +1,32 @@
+@using WaxUI.Button
+@using WaxUI.Popover
+
+<div class="min-h-28 rounded-2xl border border-dashed border-border bg-muted/30 p-6">
+    <div class="flex flex-wrap items-center gap-3">
+        <WaxPopover @bind-Open="_open"
+                    Trigger="WaxPopoverTrigger.Manual"
+                    ShowArrow
+                    Opened="() => _lastEvent = Stamp(nameof(WaxPopover.Opened))"
+                    Closed="() => _lastEvent = Stamp(nameof(WaxPopover.Closed))">
+            <TriggerContent>
+                <WaxButton Variant="WaxButtonVariant.Tonal" OnClick="() => _open = !_open">Toggle popover</WaxButton>
+            </TriggerContent>
+            <ChildContent>
+                <div class="w-64 p-3 text-sm text-muted-foreground">
+                    Controlled through <span class="font-mono text-xs">@@bind-Open</span> with the
+                    Manual trigger — and the arrow follows the applied placement.
+                </div>
+            </ChildContent>
+        </WaxPopover>
+        <span class="text-sm text-muted-foreground">
+            Last event: <span class="font-medium text-foreground">@(_lastEvent ?? "none")</span>
+        </span>
+    </div>
+</div>
+
+@code {
+    private bool _open;
+    private string? _lastEvent;
+
+    private static string Stamp(string name) => $"{name} at {DateTime.Now:HH:mm:ss}";
+}

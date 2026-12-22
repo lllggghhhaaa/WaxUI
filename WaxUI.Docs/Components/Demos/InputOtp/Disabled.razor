@@ -1,0 +1,10 @@
+@using WaxUI.InputOtp
+
+<WaxInputOtp Value="123456" MaxLength="6" Disabled="true" aria-label="Disabled one-time code">
+    <WaxInputOtpGroup>
+        @for (var i = 0; i < 6; i++)
+        {
+            <WaxInputOtpSlot Index="i" />
+        }
+    </WaxInputOtpGroup>
+</WaxInputOtp>

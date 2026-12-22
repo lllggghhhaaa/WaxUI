@@ -1,0 +1,11 @@
+@using WaxUI.Tabs
+
+<WaxTab Variant="WaxTabVariant.Primary" Tabs="_tabs" />
+
+@code {
+    private readonly List<WaxTabItem> _tabs =
+    [
+        new("Details", Content: @<div class="text-muted-foreground">View detailed information about this item.</div>),
+        new("Settings", Content: @<div class="text-muted-foreground">Configure your preferences and options.</div>),
+    ];
+}

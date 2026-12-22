@@ -1,0 +1,24 @@
+@using WaxUI.Navigation
+
+@* WaxSidebar is position: fixed. The transform turns this box into its containing block,
+   so the demo stays inside the page; in an app, render it directly in the layout. *@
+<div class="relative h-[380px] w-64 overflow-hidden rounded-3xl border border-border" style="transform: translateZ(0);">
+    <WaxSidebar Groups="_groups" />
+</div>
+
+@code {
+    private readonly List<WaxSidebarGroup> _groups =
+    [
+        new("Workspace",
+        [
+            new WaxSidebarItem("#", "Overview", "house"),
+            new WaxSidebarItem("#", "Activity", "bell"),
+        ]),
+        new("Projects",
+        [
+            new WaxSidebarItem("#", "Design system", "palette"),
+            new WaxSidebarItem("#", "Documentation", "book-open"),
+            new WaxSidebarItem("#", "Settings", "settings"),
+        ]),
+    ];
+}

@@ -1,0 +1,16 @@
+@using WaxUI.ColorPicker
+
+<div class="flex flex-wrap items-start gap-8">
+    <div class="space-y-2">
+        <p class="text-xs uppercase tracking-wide text-muted-foreground">Inline</p>
+        <WaxColorPicker ShowAlpha="false" />
+    </div>
+    <div class="space-y-2">
+        <p class="text-xs uppercase tracking-wide text-muted-foreground">Popover</p>
+        <WaxColorPicker ShowAlpha="false" Variant="WaxColorPickerVariant.Popover" DefaultValue="#C4522A" />
+    </div>
+    <div class="space-y-2">
+        <p class="text-xs uppercase tracking-wide text-muted-foreground">Swatch</p>
+        <WaxColorPicker ShowAlpha="false" Variant="WaxColorPickerVariant.Swatch" DefaultValue="#3A8FA8" />
+    </div>
+</div>

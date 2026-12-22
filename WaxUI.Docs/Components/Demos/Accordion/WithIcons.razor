@@ -1,0 +1,13 @@
+@using LucideBlazor
+@using WaxUI.Accordion
+
+<WaxAccordion Items="_items" />
+
+@code {
+    private readonly List<WaxAccordionItemData> _items =
+    [
+        new() { Title = "Notifications", Body = (MarkupString)"Manage your notification preferences.", Icon = @<LucideIcon Size="16" Name="bell" /> },
+        new() { Title = "Security", Body = (MarkupString)"Update your security settings and password.", Icon = @<LucideIcon Size="16" Name="shield" /> },
+        new() { Title = "Privacy", Body = (MarkupString)"Control your data and privacy settings.", Icon = @<LucideIcon Size="16" Name="lock" /> },
+    ];
+}

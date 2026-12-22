@@ -1,0 +1,31 @@
+@using WaxUI.Button
+@using WaxUI.ColorPicker
+@using WaxUI.DatePicker
+@using WaxUI.Dialog
+@using WaxUI.Select
+
+<WaxButton Variant="WaxButtonVariant.Tonal" OnClick="() => _open = true">Schedule release</WaxButton>
+
+<WaxDialog Open="_open"
+           Title="Schedule release"
+           Description="Pick where and when this release goes out."
+           ConfirmText="Schedule"
+           CloseOnEscape="true"
+           OnClosed="() => _open = false"
+           OnConfirm="() => _open = false">
+    <div class="space-y-4">
+        <WaxSelect TValue="string" @bind-Value="_environment" Label="Environment">
+            <WaxSelectOption Value="development" />
+            <WaxSelectOption Value="staging" />
+            <WaxSelectOption Value="production" />
+        </WaxSelect>
+        <WaxDatePicker Label="Release date" @bind-Value="_date" />
+        <WaxColorPicker Variant="WaxColorPickerVariant.Popover" Label="Label color" DefaultValue="#C4522A" />
+    </div>
+</WaxDialog>
+
+@code {
+    private bool _open;
+    private string _environment = "staging";
+    private DateTime? _date;
+}

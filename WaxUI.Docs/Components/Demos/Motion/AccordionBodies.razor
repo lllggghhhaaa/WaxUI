@@ -1,0 +1,21 @@
+@using WaxUI.Accordion
+
+@* Bodies animate at their real content height (grid-template-rows 0fr → 1fr);
+   no fixed max-height, so nothing gets clipped. *@
+<WaxAccordion Items="_items" DefaultOpenIndex="-1" />
+
+@code {
+    private readonly List<WaxAccordionItemData> _items =
+    [
+        new()
+        {
+            Title = "Tall body",
+            Body = (MarkupString)"The body animates at its real content height via the grid-template-rows 0fr → 1fr transition — a fixed max-height would clip this paragraph mid-animation. The chevron rotates on the same 300ms curve, and the text fades with the reveal.",
+        },
+        new()
+        {
+            Title = "Second row",
+            Body = (MarkupString)"Rows highlight on open with a fast color transition; only one row can be open at a time.",
+        },
+    ];
+}

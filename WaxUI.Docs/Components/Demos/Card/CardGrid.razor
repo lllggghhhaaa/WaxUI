@@ -1,0 +1,72 @@
+@using LucideBlazor
+@using WaxUI.Button
+@using WaxUI.Card
+
+<div>
+    <h4 class="text-sm font-medium text-foreground mb-2">3 columns</h4>
+    <WaxCardGrid Columns="3" Class="mb-6">
+        <WaxCard Variant="WaxCardVariant.Elevated">
+            <div class="flex flex-col h-full">
+                <div class="w-10 h-10 rounded-2xl bg-primary/15 flex items-center justify-center mb-4">
+                    <LucideIcon Name="coffee" Size="20" ClassName="text-primary" />
+                </div>
+                <h3 class="font-semibold text-foreground mb-1">Design</h3>
+                <p class="text-sm text-muted-foreground flex-1">Clean and modern component design.</p>
+                <div class="mt-auto pt-4">
+                    <WaxButton Variant="WaxButtonVariant.Text" Size="WaxButtonSize.Small">
+                        <ChildContent>Explore</ChildContent>
+                    </WaxButton>
+                </div>
+            </div>
+        </WaxCard>
+        <WaxCard Variant="WaxCardVariant.Elevated">
+            <div class="flex flex-col h-full">
+                <div class="w-10 h-10 rounded-2xl bg-primary/15 flex items-center justify-center mb-4">
+                    <LucideIcon Name="leaf" Size="20" ClassName="text-primary" />
+                </div>
+                <h3 class="font-semibold text-foreground mb-1">Development</h3>
+                <p class="text-sm text-muted-foreground flex-1">Built with Blazor and Khamsin.</p>
+                <div class="mt-auto pt-4">
+                    <WaxButton Variant="WaxButtonVariant.Text" Size="WaxButtonSize.Small">
+                        <ChildContent>Explore</ChildContent>
+                    </WaxButton>
+                </div>
+            </div>
+        </WaxCard>
+        <WaxCard Variant="WaxCardVariant.Elevated">
+            <div class="flex flex-col h-full">
+                <div class="w-10 h-10 rounded-2xl bg-primary/15 flex items-center justify-center mb-4">
+                    <LucideIcon Name="bell" Size="20" ClassName="text-primary" />
+                </div>
+                <h3 class="font-semibold text-foreground mb-1">Accessibility</h3>
+                <p class="text-sm text-muted-foreground flex-1">Accessible by default.</p>
+                <div class="mt-auto pt-4">
+                    <WaxButton Variant="WaxButtonVariant.Text" Size="WaxButtonSize.Small">
+                        <ChildContent>Explore</ChildContent>
+                    </WaxButton>
+                </div>
+            </div>
+        </WaxCard>
+    </WaxCardGrid>
+    <h4 class="text-sm font-medium text-foreground mb-2">2 columns (horizontal cards)</h4>
+    <WaxCardGrid Columns="2">
+        <WaxCard Variant="WaxCardVariant.Elevated" Class="flex gap-4 items-center">
+            <div class="w-16 h-16 rounded-2xl bg-secondary/20 flex items-center justify-center shrink-0">
+                <LucideIcon Name="leaf" Size="24" ClassName="text-secondary" />
+            </div>
+            <div>
+                <h3 class="font-semibold text-foreground">Horizontal Card</h3>
+                <p class="text-sm text-muted-foreground">Content on the right side.</p>
+            </div>
+        </WaxCard>
+        <WaxCard Variant="WaxCardVariant.Elevated" Class="flex gap-4 items-center">
+            <div class="w-16 h-16 rounded-2xl bg-accent/20 flex items-center justify-center shrink-0">
+                <LucideIcon Name="bell" Size="24" ClassName="text-accent" />
+            </div>
+            <div>
+                <h3 class="font-semibold text-foreground">Notifications</h3>
+                <p class="text-sm text-muted-foreground">Stay updated with alerts.</p>
+            </div>
+        </WaxCard>
+    </WaxCardGrid>
+</div>

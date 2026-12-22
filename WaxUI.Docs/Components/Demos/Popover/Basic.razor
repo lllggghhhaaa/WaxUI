@@ -1,0 +1,19 @@
+@using WaxUI.Popover
+@using WaxUI.Button
+
+<div class="flex min-h-28 items-center justify-center rounded-2xl border border-dashed border-border bg-muted/30 p-6">
+    <WaxPopover>
+        <TriggerContent>
+            <WaxButton>Open popover</WaxButton>
+        </TriggerContent>
+        <ChildContent>
+            <div class="w-72 p-4">
+                <h4 class="text-sm font-semibold text-foreground">Dimensions</h4>
+                <p class="mt-1 text-sm text-muted-foreground">
+                    Any content works here: hints, details, forms, filters. The panel carries
+                    no default padding — size it with <span class="font-mono text-xs">Class</span>.
+                </p>
+            </div>
+        </ChildContent>
+    </WaxPopover>
+</div>

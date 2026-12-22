@@ -1,0 +1,53 @@
+@using WaxUI.Menu
+
+<div class="space-y-3">
+    <button type="button"
+            class="w-full max-w-sm cursor-default rounded-2xl border border-dashed border-border bg-muted/40 px-4 py-6 text-sm text-muted-foreground"
+            @onclick="Open"
+            @oncontextmenu="Open"
+            @oncontextmenu:preventDefault>
+        Click or right-click to open the menu
+    </button>
+    <p class="m-0 text-sm text-muted-foreground">
+        Last action: <span class="font-medium text-foreground">@(_lastAction ?? "None")</span>
+    </p>
+
+    @if (_open)
+    {
+        @* X/Y are viewport coordinates; the menu keeps itself inside the viewport. *@
+        <WaxMenu X="_x"
+                 Y="_y"
+                 HeaderLabel="design-team"
+                 HeaderKind="channel"
+                 Items="_items"
+                 ItemClicked="OnItemClicked"
+                 Closed="() => _open = false" />
+    }
+</div>
+
+@code {
+    private bool _open;
+    private double _x;
+    private double _y;
+    private string? _lastAction;
+
+    private readonly WaxMenuItem[] _items =
+    [
+        new("Copy link", "link", shortcut: "Ctrl+C"),
+        new("Duplicate", "copy", shortcut: "Ctrl+D"),
+        new("Archive", "archive", disabled: true),
+        new("Delete", "trash-2", danger: true),
+    ];
+
+    private void Open(MouseEventArgs e)
+    {
+        (_x, _y) = (e.ClientX, e.ClientY);
+        _open = true;
+    }
+
+    private void OnItemClicked(int index)
+    {
+        _lastAction = _items[index].Label;
+        _open = false;
+    }
+}

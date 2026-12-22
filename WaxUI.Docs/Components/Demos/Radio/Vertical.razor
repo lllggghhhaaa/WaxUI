@@ -1,0 +1,17 @@
+@using WaxUI.Badge
+@using WaxUI.Radio
+@using WaxUI.Theme
+
+<WaxRadio @bind-Value="_shipping" Orientation="WaxRadioOrientation.Vertical" Options="_options" />
+<p class="mt-5 mb-0 text-sm text-muted-foreground">Current selection: <WaxBadge Color="WaxColor.Primary">@_shipping</WaxBadge></p>
+
+@code {
+    private string _shipping = "standard";
+
+    private readonly List<WaxRadio.RadioOption> _options =
+    [
+        new("Express", "express", "1-2 business days"),
+        new("Standard", "standard", "3-5 business days"),
+        new("Eco", "eco", "7-10 days, carbon offset"),
+    ];
+}

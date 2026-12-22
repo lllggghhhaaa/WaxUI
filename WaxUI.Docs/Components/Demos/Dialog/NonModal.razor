@@ -1,0 +1,23 @@
+@using WaxUI.Button
+@using WaxUI.Dialog
+
+<div class="flex items-center gap-2">
+    <WaxButton Variant="WaxButtonVariant.Tonal" OnClick="() => _open = true">Open non-modal dialog</WaxButton>
+    <WaxButton Variant="WaxButtonVariant.Text" OnClick="() => _clicks++">Clicks behind: @_clicks</WaxButton>
+</div>
+
+<WaxDialog Open="_open"
+           Modal="false"
+           Title="Quick note"
+           CloseOnEscape="true"
+           OnClosed="() => _open = false">
+    <p class="mb-3 mt-0 text-[13px] text-muted-foreground">The page behind stays interactive — try the counter button or scroll around.</p>
+    <div class="flex justify-end">
+        <WaxButton Variant="WaxButtonVariant.Filled" OnClick="() => _open = false">Close</WaxButton>
+    </div>
+</WaxDialog>
+
+@code {
+    private bool _open;
+    private int _clicks;
+}

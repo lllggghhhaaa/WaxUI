@@ -1,0 +1,24 @@
+@using WaxUI.Progress
+@using WaxUI.Theme
+
+<div class="space-y-4">
+    <div>
+        <div class="flex justify-between text-sm mb-1">
+            <span class="text-foreground">Theme token (chart-4)</span>
+            <span class="text-muted-foreground">80%</span>
+        </div>
+        <WaxProgressBar Color="_chart" Value="80" />
+    </div>
+    <div>
+        <div class="flex justify-between text-sm mb-1">
+            <span class="text-foreground">Explicit hex</span>
+            <span class="text-muted-foreground">45%</span>
+        </div>
+        <WaxProgressBar Color="_teal" Value="45" />
+    </div>
+</div>
+
+@code {
+    private static readonly WaxColor _chart = new("chart-4");
+    private static readonly WaxColor _teal = WaxColor.Custom("#3A8FA8");
+}

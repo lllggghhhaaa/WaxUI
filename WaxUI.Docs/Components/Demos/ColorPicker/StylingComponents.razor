@@ -1,0 +1,23 @@
+@using WaxUI.Avatar
+@using WaxUI.Badge
+@using WaxUI.Button
+@using WaxUI.ColorPicker
+
+<div class="space-y-4">
+    <WaxGradientColorPicker @bind-Value="_gradient" ShowCopy="true" />
+    <div class="flex flex-wrap items-center gap-6">
+        <WaxButton Style="@($"background: {_gradient}")">Get started</WaxButton>
+        <WaxBadge Style="@($"background: {_gradient}")">New</WaxBadge>
+        <div class="rounded-full p-1" style="@($"background: {_gradient}")">
+            <WaxAvatar Name="Ana Souza" />
+        </div>
+        <p class="font-display text-3xl font-bold"
+           style="@($"background: {_gradient}; background-clip: text; -webkit-background-clip: text; color: transparent")">
+            Gradient text
+        </p>
+    </div>
+</div>
+
+@code {
+    private string _gradient = "linear-gradient(90deg, #3B82F6 0%, #8B5CF6 100%)";
+}

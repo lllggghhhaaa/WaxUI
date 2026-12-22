@@ -1,0 +1,33 @@
+@using WaxUI.Progress
+@using WaxUI.Theme
+
+<div class="space-y-4">
+    <div>
+        <div class="flex justify-between text-sm mb-1">
+            <span class="text-foreground">Primary</span>
+            <span class="text-muted-foreground">25%</span>
+        </div>
+        <WaxProgressBar Color="WaxColor.Primary" Value="25" />
+    </div>
+    <div>
+        <div class="flex justify-between text-sm mb-1">
+            <span class="text-foreground">Secondary</span>
+            <span class="text-muted-foreground">50%</span>
+        </div>
+        <WaxProgressBar Color="WaxColor.Secondary" Value="50" />
+    </div>
+    <div>
+        <div class="flex justify-between text-sm mb-1">
+            <span class="text-foreground">Accent</span>
+            <span class="text-muted-foreground">75%</span>
+        </div>
+        <WaxProgressBar Color="WaxColor.Accent" Value="75" />
+    </div>
+    <div>
+        <div class="flex justify-between text-sm mb-1">
+            <span class="text-foreground">Muted</span>
+            <span class="text-muted-foreground">100%</span>
+        </div>
+        <WaxProgressBar Color="WaxColor.Muted" Value="100" />
+    </div>
+</div>

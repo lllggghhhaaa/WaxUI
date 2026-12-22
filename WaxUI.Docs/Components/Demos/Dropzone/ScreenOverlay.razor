@@ -1,0 +1,34 @@
+@using Microsoft.AspNetCore.Components.Forms
+@using WaxUI.Button
+@using WaxUI.Dropzone
+
+<div class="space-y-3">
+    <WaxButton Variant="WaxButtonVariant.Outlined" OnClick="() => _visible = !_visible">@(_visible ? "Hide overlay" : "Show overlay")</WaxButton>
+    @if (_files.Count > 0)
+    {
+        <ul class="m-0 list-none space-y-1 p-0 text-xs text-muted-foreground">
+            @foreach (var name in _files)
+            {
+                <li class="font-mono">Dropped: @name</li>
+            }
+        </ul>
+    }
+    else
+    {
+        <p class="m-0 text-xs text-muted-foreground">Dropped file names will be listed here.</p>
+    }
+
+    @* AutoShow="false" keeps this demo from reacting to every drag on the page. *@
+    <WaxDropOverlay AutoShow="false" Visible="_visible" OnFilesSelected="OnFilesSelected" />
+</div>
+
+@code {
+    private bool _visible;
+    private IReadOnlyList<string> _files = [];
+
+    private void OnFilesSelected(IReadOnlyList<IBrowserFile> files)
+    {
+        _files = files.Select(file => file.Name).ToList();
+        _visible = false;
+    }
+}

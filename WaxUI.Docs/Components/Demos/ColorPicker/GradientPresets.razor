@@ -1,0 +1,19 @@
+@using WaxUI.ColorPicker
+
+<div class="flex flex-wrap items-start gap-8">
+    <WaxGradientColorPicker Presets="MixedPresets" DefaultValue="linear-gradient(135deg, #C4522A 0%, #E8A020 100%)" />
+    <WaxColorPicker Variant="WaxColorPickerVariant.Swatch" Presets="MixedPresets" DefaultValue="linear-gradient(90deg, #3B82F6 0%, #8B5CF6 100%)" />
+</div>
+
+@code {
+    // Presets accept solid colors and gradient strings side by side.
+    private static readonly string[] MixedPresets =
+    [
+        "linear-gradient(90deg, #3B82F6 0%, #8B5CF6 100%)",
+        "linear-gradient(135deg, #C4522A 0%, #E8A020 100%)",
+        "radial-gradient(circle, #6B9B64 0%, #2D1B0E 100%)",
+        "conic-gradient(from 45deg, #3A8FA8 0%, #7B5EA7 50%, #3A8FA8 100%)",
+        "#C4522A",
+        "#3A8FA8",
+    ];
+}

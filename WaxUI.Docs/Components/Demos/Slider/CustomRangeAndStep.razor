@@ -1,0 +1,14 @@
+@using WaxUI.Slider
+@using WaxUI.Theme
+
+<div class="space-y-6">
+    <WaxSlider @bind-Value="_price" Label="Price" Color="WaxColor.Primary" Min="0" Max="500" Step="10" Format="0" />
+    <WaxSlider @bind-Value="_rating" Label="Rating" Color="WaxColor.Accent" Min="0" Max="5" Step="0.5" Format="0.0" />
+    <WaxSlider @bind-Value="_year" Label="Year" Color="WaxColor.Secondary" Min="1900" Max="2030" Step="1" Format="0" />
+</div>
+
+@code {
+    private double _price = 250;
+    private double _rating = 3.5;
+    private double _year = 2024;
+}

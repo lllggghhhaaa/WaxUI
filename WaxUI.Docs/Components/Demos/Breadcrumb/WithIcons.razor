@@ -1,0 +1,12 @@
+@using WaxUI.Breadcrumb
+
+<WaxBreadcrumb Items="_items" />
+
+@code {
+    private readonly List<WaxBreadcrumbItem> _items =
+    [
+        new("Home", "", "house"),
+        new("Components", "component/breadcrumb", "box"),
+        new("Breadcrumb"),
+    ];
+}

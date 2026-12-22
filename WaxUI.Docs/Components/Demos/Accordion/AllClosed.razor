@@ -1,0 +1,11 @@
+@using WaxUI.Accordion
+
+<WaxAccordion Items="_items" DefaultOpenIndex="-1" />
+
+@code {
+    private readonly List<WaxAccordionItemData> _items =
+    [
+        new() { Title = "Getting Started", Body = (MarkupString)"Quick start guide for WaxUI." },
+        new() { Title = "Customization", Body = (MarkupString)"Override styles using the <code>Class</code> parameter." },
+    ];
+}

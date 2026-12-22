@@ -1,0 +1,18 @@
+@using Microsoft.AspNetCore.Components.Forms
+@using WaxUI.Dropzone
+
+<div class="max-w-md">
+    <WaxDropzone Label="Avatar"
+                 Accept="image/png"
+                 MaxSize="1048576"
+                 OnFileSelected="OnFileSelected" />
+    <p class="mt-3 mb-0 text-xs text-muted-foreground">@(_status ?? "Waiting for a PNG under 1 MB.")</p>
+</div>
+
+@code {
+    private string? _status;
+
+    // Only called for accepted files; a rejected one shows the error and keeps the current file.
+    private void OnFileSelected(IBrowserFile file) =>
+        _status = $"{file.Name} · {file.Size / 1024d:0.#} KB";
+}

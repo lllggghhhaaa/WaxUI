@@ -1,0 +1,21 @@
+@using WaxUI.Chip
+
+<div class="flex flex-wrap gap-2">
+    @foreach (var chip in _chips)
+    {
+        <WaxChip Value="_selected.Contains(chip)" ValueChanged="selected => Toggle(chip, selected)">
+            @chip
+        </WaxChip>
+    }
+</div>
+
+@code {
+    private readonly string[] _chips = ["Coffee", "Tea", "Juice", "Milk"];
+    private readonly HashSet<string> _selected = [];
+
+    private void Toggle(string chip, bool selected)
+    {
+        if (selected) _selected.Add(chip);
+        else _selected.Remove(chip);
+    }
+}

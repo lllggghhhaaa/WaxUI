@@ -1,0 +1,29 @@
+@using WaxUI.Alert
+@using WaxUI.Badge
+@using WaxUI.Card
+@using WaxUI.Chip
+@using WaxUI.EmptyState
+@using WaxUI.SettingRow
+@using WaxUI.Theme
+
+<div class="space-y-4">
+    <WaxAlert Severity="WaxAlertSeverity.Warning" Message="Your temporary password is wax-7f3k-99dx." Spoiler="true" />
+    <div class="flex items-center gap-3">
+        <span class="text-sm text-foreground">API key</span>
+        <WaxBadge Color="WaxColor.Muted" Spoiler="true">wax-2k9d-88fa</WaxBadge>
+    </div>
+    <div class="flex items-center gap-2">
+        <WaxChip Spoiler="true">secret-channel</WaxChip>
+        <WaxReactionChip Emoji="🔥" Count="128" Spoiler="true" />
+    </div>
+    <div class="rounded-3xl border border-border bg-background p-2">
+        <WaxSettingRow Title="Anonymous analytics"
+                       Description="Usage events are collected without user identifiers."
+                       Initial="true"
+                       Spoiler="true" />
+    </div>
+    <WaxCard Title="Project Apollo" Icon="lock" Spoiler="true">
+        <p class="mb-0 text-sm text-muted-foreground">Card body stays visible; only the title is hidden.</p>
+    </WaxCard>
+    <WaxEmptyState Headline="Nothing to see here" Detail="The rest of this message is classified." Spoiler="true" />
+</div>

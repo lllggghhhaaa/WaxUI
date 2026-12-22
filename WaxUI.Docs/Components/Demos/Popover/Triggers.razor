@@ -1,0 +1,35 @@
+@using WaxUI.Popover
+
+<div class="flex min-h-28 flex-wrap items-center justify-center gap-3 rounded-2xl border border-dashed border-border bg-muted/30 p-6">
+    <WaxPopover Trigger="WaxPopoverTrigger.Hover" Offset="10">
+        <TriggerContent>
+            <button type="button"
+                    class="cursor-pointer rounded-2xl border border-border bg-muted/40 px-4 py-2.5 text-sm text-foreground">
+                Hover me
+            </button>
+        </TriggerContent>
+        <ChildContent>
+            <div class="flex w-60 items-center gap-3 p-3">
+                <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/15 text-sm font-semibold text-primary">MP</span>
+                <span class="min-w-0">
+                    <span class="block truncate text-sm font-medium text-foreground">Maria Paula</span>
+                    <span class="block truncate text-xs text-muted-foreground">design-systems</span>
+                </span>
+            </div>
+        </ChildContent>
+    </WaxPopover>
+
+    <WaxPopover Trigger="WaxPopoverTrigger.Focus" Placement="WaxPopoverPlacement.BottomEnd">
+        <TriggerContent>
+            <button type="button"
+                    class="cursor-pointer rounded-2xl border border-border bg-muted/40 px-4 py-2.5 text-sm text-foreground">
+                Focus me (or Tab to it)
+            </button>
+        </TriggerContent>
+        <ChildContent>
+            <div class="w-60 p-3 text-sm text-muted-foreground">
+                Opens while the trigger holds focus and closes when focus moves away — keyboard friendly.
+            </div>
+        </ChildContent>
+    </WaxPopover>
+</div>

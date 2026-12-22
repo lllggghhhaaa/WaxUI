@@ -1,0 +1,11 @@
+@using WaxUI.Slider
+@using WaxUI.Theme
+
+<div class="space-y-6">
+    <WaxSlider @bind-Value="_value" Label="Linked Value" Color="WaxColor.Primary" Min="0" Max="100" Format="0" />
+    <WaxSlider @bind-Value="_value" Color="WaxColor.Accent" Min="0" Max="100" />
+</div>
+
+@code {
+    private double _value = 50;
+}

@@ -1,0 +1,13 @@
+@using LucideBlazor
+@using WaxUI.Card
+@using WaxUI.EmptyState
+
+<div class="max-w-md">
+    <WaxCard Variant="WaxCardVariant.Outlined" Hoverable="false" Class="flex flex-col items-center py-10 text-center">
+        <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/15">
+            <LucideIcon Name="inbox" Size="24" ClassName="text-primary" />
+        </div>
+        <WaxEmptyState Headline="Your inbox is empty"
+                       Detail="New notifications will appear here." />
+    </WaxCard>
+</div>

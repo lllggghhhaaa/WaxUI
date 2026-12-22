@@ -1,0 +1,15 @@
+@using WaxUI.Slider
+@using WaxUI.Theme
+
+<div class="space-y-6">
+    <WaxSlider @bind-Value="_priceLow" @bind-ValueEnd="_priceHigh" Label="Price range" Min="0" Max="500" Step="10" Format="0" />
+    <WaxSlider @bind-Value="_timeLow" @bind-ValueEnd="_timeHigh" Label="Time window" Color="WaxColor.Accent" Min="0" Max="24" Format="0" />
+    <WaxSlider Value="20" ValueEnd="60" Label="Disabled range" Color="WaxColor.Muted" Min="0" Max="100" Format="0" Disabled="true" />
+</div>
+
+@code {
+    private double _priceLow = 120;
+    private double _priceHigh = 380;
+    private double _timeLow = 9;
+    private double _timeHigh = 17;
+}

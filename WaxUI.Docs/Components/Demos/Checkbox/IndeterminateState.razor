@@ -1,0 +1,21 @@
+@using WaxUI.Checkbox
+
+<div class="space-y-2">
+    <WaxCheckbox Value="AllChecked" Indeterminate="IsPartial" Label="Select all" ValueChanged="SelectAll" />
+    <div class="ml-6 space-y-2">
+        <WaxCheckbox @bind-Value="_option1" Label="Option 1" />
+        <WaxCheckbox @bind-Value="_option2" Label="Option 2" />
+        <WaxCheckbox @bind-Value="_option3" Label="Option 3" />
+    </div>
+</div>
+
+@code {
+    private bool _option1 = true;
+    private bool _option2;
+    private bool _option3 = true;
+
+    private bool AllChecked => _option1 && _option2 && _option3;
+    private bool IsPartial => (_option1 || _option2 || _option3) && !AllChecked;
+
+    private void SelectAll(bool check) => _option1 = _option2 = _option3 = check;
+}

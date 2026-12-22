@@ -1,0 +1,10 @@
+@using WaxUI.ColorPicker
+
+<div>
+    <WaxColorPicker @bind-Value="_color" ShowCopy="true" />
+    <p class="mt-4 font-mono text-sm text-muted-foreground">@_color</p>
+</div>
+
+@code {
+    private string _color = "#3B82F6";
+}

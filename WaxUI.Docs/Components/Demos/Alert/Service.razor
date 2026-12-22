@@ -1,0 +1,26 @@
+@using WaxUI.Alert
+@using WaxUI.Button
+@inject IWaxAlertService Alerts
+
+<div class="space-y-3">
+    <div class="flex flex-wrap gap-2">
+        <WaxButton Variant="WaxButtonVariant.Outlined" OnClick="ShowSuccess">Success</WaxButton>
+        <WaxButton Variant="WaxButtonVariant.Outlined" OnClick="ShowError">Error</WaxButton>
+        <WaxButton Variant="WaxButtonVariant.Tonal" OnClick="ShowPersistent">Persistent warning</WaxButton>
+        <WaxButton Variant="WaxButtonVariant.Text" OnClick="Alerts.Clear">Clear all</WaxButton>
+    </div>
+    <p class="mb-0 text-sm text-muted-foreground">Alerts stack in the outlet — try opening several at once.</p>
+</div>
+
+@code {
+    private void ShowSuccess() => Alerts.Success("Your changes have been saved.");
+
+    private void ShowError() => Alerts.Error("The upload failed. Please try again.");
+
+    private void ShowPersistent() => Alerts.Show(new WaxAlertOptions
+    {
+        Severity = WaxAlertSeverity.Warning,
+        Message = "Your session expires in 5 minutes.",
+        Duration = null, // stays until dismissed
+    });
+}

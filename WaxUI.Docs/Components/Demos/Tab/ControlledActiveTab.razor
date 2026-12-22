@@ -1,0 +1,24 @@
+@using WaxUI.Button
+@using WaxUI.Tabs
+
+<div class="space-y-4">
+    <WaxTab Variant="WaxTabVariant.Primary" Tabs="_tabs" @bind-ActiveIndex="_active" />
+    <div class="flex gap-2">
+        @for (var i = 0; i < _tabs.Count; i++)
+        {
+            var index = i;
+            <WaxButton Size="WaxButtonSize.Small" Variant="WaxButtonVariant.Outlined" OnClick="() => _active = index">@_tabs[index].Label</WaxButton>
+        }
+    </div>
+</div>
+
+@code {
+    private int _active = 1;
+
+    private readonly List<WaxTabItem> _tabs =
+    [
+        new("Profile", Content: @<div class="text-muted-foreground">Your profile information and public settings.</div>),
+        new("Security", Content: @<div class="text-muted-foreground">Passwords, two-factor authentication and sessions.</div>),
+        new("Billing", Content: @<div class="text-muted-foreground">View and manage your billing information.</div>),
+    ];
+}

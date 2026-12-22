@@ -1,0 +1,17 @@
+@using WaxUI.Chip
+
+<div class="flex flex-wrap gap-2">
+    @foreach (var chip in _suggestions)
+    {
+        <WaxChip Variant="WaxChipVariant.Suggestion"
+                 Value="_suggestion == chip"
+                 ValueChanged="selected => _suggestion = selected ? chip : null">
+            @chip
+        </WaxChip>
+    }
+</div>
+
+@code {
+    private readonly string[] _suggestions = ["Design", "Blazor", "AI", "Khamsin"];
+    private string? _suggestion;
+}

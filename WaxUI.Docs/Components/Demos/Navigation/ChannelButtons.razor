@@ -1,0 +1,27 @@
+@using WaxUI.Navigation
+
+<div class="w-full max-w-xs rounded-3xl border border-border bg-card p-2">
+    @for (var i = 0; i < Channels.Length; i++)
+    {
+        var index = i;
+        var (name, icon, count) = Channels[index];
+        <WaxChannelButton Label="@name"
+                          Icon="@icon"
+                          Count="count"
+                          ShowDot="index == 3"
+                          Active="_active == index"
+                          OnClick="() => _active = index" />
+    }
+</div>
+
+@code {
+    private static readonly (string Name, string Icon, int Count)[] Channels =
+    [
+        ("general", "hash", 0),
+        ("design", "palette", 0),
+        ("engineering", "code", 12),
+        ("random", "sparkles", 0),
+    ];
+
+    private int _active;
+}

@@ -1,0 +1,19 @@
+@using WaxUI.QrCode
+
+<div class="flex flex-wrap items-start gap-8">
+    <div class="space-y-2">
+        <p class="text-xs uppercase tracking-wide text-muted-foreground">Plain</p>
+        <WaxQrCode Value="https://waxui.dev" Size="160" LogoSrc="wax-logo.svg"
+                   ErrorCorrection="WaxQrCodeErrorCorrection.Quartile" />
+    </div>
+    <div class="space-y-2">
+        <p class="text-xs uppercase tracking-wide text-muted-foreground">Rounded + plate</p>
+        <WaxQrCode Value="https://waxui.dev" Size="160" LogoSrc="wax-logo.svg"
+                   LogoBackground="#FEF0DC" ErrorCorrection="WaxQrCodeErrorCorrection.Quartile" />
+    </div>
+    <div class="space-y-2">
+        <p class="text-xs uppercase tracking-wide text-muted-foreground">28%, square, high EC</p>
+        <WaxQrCode Value="https://waxui.dev" Size="160" LogoSrc="wax-logo.svg"
+                   LogoSizePercent="28" LogoRounded="false" ErrorCorrection="WaxQrCodeErrorCorrection.High" />
+    </div>
+</div>

@@ -1,0 +1,20 @@
+@using WaxUI.QrCode
+
+<div class="flex flex-wrap items-start gap-8">
+    <div class="space-y-2">
+        <p class="text-xs uppercase tracking-wide text-muted-foreground">Low ~7%</p>
+        <WaxQrCode Value="https://waxui.dev" ErrorCorrection="WaxQrCodeErrorCorrection.Low" Size="140" />
+    </div>
+    <div class="space-y-2">
+        <p class="text-xs uppercase tracking-wide text-muted-foreground">Medium ~15%</p>
+        <WaxQrCode Value="https://waxui.dev" ErrorCorrection="WaxQrCodeErrorCorrection.Medium" Size="140" />
+    </div>
+    <div class="space-y-2">
+        <p class="text-xs uppercase tracking-wide text-muted-foreground">Quartile ~25%</p>
+        <WaxQrCode Value="https://waxui.dev" ErrorCorrection="WaxQrCodeErrorCorrection.Quartile" Size="140" />
+    </div>
+    <div class="space-y-2">
+        <p class="text-xs uppercase tracking-wide text-muted-foreground">High ~30%</p>
+        <WaxQrCode Value="https://waxui.dev" ErrorCorrection="WaxQrCodeErrorCorrection.High" Size="140" />
+    </div>
+</div>

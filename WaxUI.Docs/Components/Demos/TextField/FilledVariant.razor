@@ -1,0 +1,14 @@
+@using LucideBlazor
+@using WaxUI.TextField
+
+<div class="space-y-4 max-w-sm">
+    <WaxTextField Label="Email" Placeholder="you@example.com" @bind-Value="_email" Variant="WaxFieldVariant.Filled">
+        <Icon><LucideIcon Size="16" Name="mail" /></Icon>
+    </WaxTextField>
+    <WaxTextField Label="Password" Placeholder="Enter password" @bind-Value="_password" Variant="WaxFieldVariant.Filled" />
+</div>
+
+@code {
+    private string _email = "";
+    private string _password = "";
+}

@@ -1,0 +1,17 @@
+@using WaxUI.InputOtp
+
+<div class="flex flex-col gap-3 max-w-sm">
+    <label id="otp-alphanumeric-label" class="text-sm font-medium text-foreground">Backup code</label>
+    <WaxInputOtp @bind-Value="_backup" MaxLength="4" Pattern="[A-Za-z0-9]" InputMode="text" aria-labelledby="otp-alphanumeric-label">
+        <WaxInputOtpGroup>
+            @for (var i = 0; i < 4; i++)
+            {
+                <WaxInputOtpSlot Index="i" />
+            }
+        </WaxInputOtpGroup>
+    </WaxInputOtp>
+</div>
+
+@code {
+    private string _backup = string.Empty;
+}

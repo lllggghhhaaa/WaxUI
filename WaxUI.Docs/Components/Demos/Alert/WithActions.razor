@@ -1,0 +1,15 @@
+@using WaxUI.Alert
+@using WaxUI.Button
+
+<div class="space-y-3">
+    <WaxAlert Severity="WaxAlertSeverity.Warning" Message="Your session expires in 5 minutes.">
+        <div class="mt-2 flex items-center gap-2">
+            <WaxButton Variant="WaxButtonVariant.Text" Size="WaxButtonSize.Small">Renew session</WaxButton>
+        </div>
+    </WaxAlert>
+    <WaxAlert Severity="WaxAlertSeverity.Destructive" Message="The upload failed.">
+        <div class="mt-2 flex items-center gap-2">
+            <WaxButton Variant="WaxButtonVariant.Text" Size="WaxButtonSize.Small">Retry</WaxButton>
+        </div>
+    </WaxAlert>
+</div>

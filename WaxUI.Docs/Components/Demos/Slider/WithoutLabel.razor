@@ -1,0 +1,8 @@
+@using WaxUI.Slider
+@using WaxUI.Theme
+
+<WaxSlider @bind-Value="_value" Color="WaxColor.Primary" Min="0" Max="100" ShowValue="false" />
+
+@code {
+    private double _value = 75;
+}

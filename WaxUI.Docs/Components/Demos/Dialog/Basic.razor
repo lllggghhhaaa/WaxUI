@@ -1,0 +1,15 @@
+@using WaxUI.Button
+@using WaxUI.Dialog
+
+<WaxButton OnClick="() => _open = true">Open dialog</WaxButton>
+
+<WaxDialog Open="_open"
+           Title="Delete project"
+           Description="This action cannot be undone. The project and all of its data will be permanently removed."
+           ConfirmText="Delete"
+           OnClosed="() => _open = false"
+           OnConfirm="() => _open = false" />
+
+@code {
+    private bool _open;
+}

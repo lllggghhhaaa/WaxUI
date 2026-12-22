@@ -1,0 +1,27 @@
+@using WaxUI.Button
+
+@* Same duration, same element: only the easing differs. *@
+<div class="space-y-4">
+    <WaxButton Variant="WaxButtonVariant.Filled" OnClick="() => _run = !_run">Run</WaxButton>
+    @foreach (var (name, ease) in Curves)
+    {
+        <div class="flex items-center gap-4">
+            <span class="w-64 shrink-0 font-mono text-xs text-muted-foreground">@name</span>
+            <div class="relative h-8 flex-1 rounded-full bg-muted overflow-hidden">
+                <div class="h-full rounded-full bg-primary transition-all duration-700 @ease"
+                     style="width: @(_run ? "100%" : "12%")"></div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private bool _run;
+
+    private static readonly (string Name, string Ease)[] Curves =
+    [
+        ("ease-out (built-in default)", "ease-out"),
+        ("ease-emphasized (entrances)", "ease-emphasized"),
+        ("ease-emphasized-accelerate (exits)", "ease-emphasized-accelerate"),
+    ];
+}

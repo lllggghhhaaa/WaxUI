@@ -1,0 +1,28 @@
+@using WaxUI.Breadcrumb
+
+<div class="space-y-4">
+    @* Items with an Href render as links. *@
+    <WaxBreadcrumb Items="_links" />
+
+    @* Items without one render as buttons that raise OnItemClick. *@
+    <WaxBreadcrumb Items="_buttons" OnItemClick="item => _lastClicked = item.Label" />
+    <p class="m-0 text-xs text-muted-foreground">Last click: @(_lastClicked ?? "none")</p>
+</div>
+
+@code {
+    private string? _lastClicked;
+
+    private readonly List<WaxBreadcrumbItem> _links =
+    [
+        new("Docs", "", "house"),
+        new("Components", "component/button"),
+        new("Breadcrumb"),
+    ];
+
+    private readonly List<WaxBreadcrumbItem> _buttons =
+    [
+        new("Settings"),
+        new("Workspace"),
+        new("Members"),
+    ];
+}

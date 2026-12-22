@@ -1,0 +1,21 @@
+@using LucideBlazor
+@using WaxUI.Button
+
+<div class="flex items-center gap-3 flex-wrap">
+    <WaxButton Variant="WaxButtonVariant.Filled" Size="WaxButtonSize.Medium">
+        <Icon><LucideIcon Size="16" Name="leaf" /></Icon>
+        <ChildContent>Leaf</ChildContent>
+    </WaxButton>
+    <WaxButton Variant="WaxButtonVariant.Tonal" Size="WaxButtonSize.Medium">
+        <Icon><LucideIcon Size="16" Name="bell" /></Icon>
+        <ChildContent>Notify</ChildContent>
+    </WaxButton>
+    <WaxButton Variant="WaxButtonVariant.Outlined" Size="WaxButtonSize.Medium">
+        <Icon><LucideIcon Size="16" Name="settings" /></Icon>
+        <ChildContent>Settings</ChildContent>
+    </WaxButton>
+    <WaxButton Variant="WaxButtonVariant.Text" Size="WaxButtonSize.Medium">
+        <Icon><LucideIcon Size="16" Name="arrow-right" /></Icon>
+        <ChildContent>Learn more</ChildContent>
+    </WaxButton>
+</div>

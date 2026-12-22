@@ -1,0 +1,16 @@
+@using WaxUI.QrCode
+
+<div class="flex flex-wrap items-start gap-8">
+    <div class="space-y-2">
+        <p class="text-xs uppercase tracking-wide text-muted-foreground">Theme default</p>
+        <WaxQrCode Value="https://waxui.dev" Size="140" />
+    </div>
+    <div class="space-y-2">
+        <p class="text-xs uppercase tracking-wide text-muted-foreground">Custom ink</p>
+        <WaxQrCode Value="https://waxui.dev" Size="140" Foreground="#C4522A" />
+    </div>
+    <div class="space-y-2">
+        <p class="text-xs uppercase tracking-wide text-muted-foreground">On a plate</p>
+        <WaxQrCode Value="https://waxui.dev" Size="140" Foreground="#2D1B0E" Background="#F5E8D8" />
+    </div>
+</div>

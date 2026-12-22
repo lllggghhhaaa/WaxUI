@@ -1,0 +1,21 @@
+@using WaxUI.Popover
+@using WaxUI.Button
+
+<div class="flex min-h-28 flex-wrap items-center justify-center gap-3 rounded-2xl border border-dashed border-border bg-muted/30 p-6">
+    <WaxPopover Placement="WaxPopoverPlacement.BottomStart">
+        <TriggerContent><WaxButton Variant="WaxButtonVariant.Outlined">Bottom start</WaxButton></TriggerContent>
+        <ChildContent><div class="w-44 p-3 text-sm text-muted-foreground">Left edges aligned, below the trigger.</div></ChildContent>
+    </WaxPopover>
+    <WaxPopover Placement="WaxPopoverPlacement.Top">
+        <TriggerContent><WaxButton Variant="WaxButtonVariant.Outlined">Top</WaxButton></TriggerContent>
+        <ChildContent><div class="w-44 p-3 text-sm text-muted-foreground">Centered above the trigger.</div></ChildContent>
+    </WaxPopover>
+    <WaxPopover Placement="WaxPopoverPlacement.LeftEnd">
+        <TriggerContent><WaxButton Variant="WaxButtonVariant.Outlined">Left end</WaxButton></TriggerContent>
+        <ChildContent><div class="w-44 p-3 text-sm text-muted-foreground">Beside the trigger; bottom edges aligned.</div></ChildContent>
+    </WaxPopover>
+    <WaxPopover Placement="WaxPopoverPlacement.Right">
+        <TriggerContent><WaxButton Variant="WaxButtonVariant.Outlined">Right</WaxButton></TriggerContent>
+        <ChildContent><div class="w-44 p-3 text-sm text-muted-foreground">Centered beside the trigger.</div></ChildContent>
+    </WaxPopover>
+</div>

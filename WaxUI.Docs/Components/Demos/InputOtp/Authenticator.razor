@@ -1,0 +1,25 @@
+@using WaxUI.InputOtp
+
+<div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+        <label id="otp-demo-label" class="font-mono text-xs text-muted-foreground">AUTHENTICATOR CODE</label>
+        <p class="mt-1 mb-0 text-xs text-muted-foreground">Enter the 6-digit code from your authenticator app.</p>
+        <WaxInputOtp @bind-Value="_code" MaxLength="6" Pattern="[0-9]" Class="mt-3" aria-labelledby="otp-demo-label">
+            <WaxInputOtpGroup>
+                @for (var i = 0; i < 6; i++)
+                {
+                    <WaxInputOtpSlot Index="i" />
+                }
+            </WaxInputOtpGroup>
+        </WaxInputOtp>
+    </div>
+    <button type="button"
+            disabled="@(_code.Length < 6)"
+            class="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity disabled:cursor-not-allowed disabled:opacity-40">
+        Verify code
+    </button>
+</div>
+
+@code {
+    private string _code = string.Empty;
+}

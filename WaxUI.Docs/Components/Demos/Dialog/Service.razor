@@ -1,0 +1,44 @@
+@using WaxUI.Button
+@using WaxUI.Dialog
+@inject IWaxDialogService Dialogs
+
+<div class="flex items-center gap-2">
+    <WaxButton Variant="WaxButtonVariant.Outlined" OnClick="ConfirmDeleteAsync">Confirm</WaxButton>
+    <WaxButton Variant="WaxButtonVariant.Tonal" OnClick="PromptRenameAsync">Prompt</WaxButton>
+</div>
+@if (_result is not null)
+{
+    <p class="mb-0 mt-3 text-[13px] text-muted-foreground">@_result</p>
+}
+
+@code {
+    private string? _result;
+
+    private async Task ConfirmDeleteAsync()
+    {
+        var confirmed = await Dialogs.ConfirmAsync(new WaxConfirmRequest
+        {
+            Title = "Delete channel",
+            Description = "The channel and its message history will be removed for everyone.",
+            ConfirmText = "Delete",
+            Danger = true,
+        });
+
+        _result = confirmed ? "ConfirmAsync → true" : "ConfirmAsync → false (dismissed)";
+    }
+
+    private async Task PromptRenameAsync()
+    {
+        var name = await Dialogs.PromptAsync(new WaxPromptRequest
+        {
+            Title = "Rename channel",
+            Label = "Channel name",
+            Placeholder = "general",
+            Initial = "general",
+            MaxLength = 32,
+            Validator = value => string.IsNullOrWhiteSpace(value) ? "Name cannot be empty." : null,
+        });
+
+        _result = name is null ? "PromptAsync → null (dismissed)" : $"PromptAsync → \"{name}\"";
+    }
+}

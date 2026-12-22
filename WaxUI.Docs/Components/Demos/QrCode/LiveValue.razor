@@ -1,0 +1,18 @@
+@using WaxUI.QrCode
+@using WaxUI.Slider
+@using WaxUI.TextField
+
+<div class="flex flex-wrap items-start gap-10">
+    <WaxQrCode Value="@_text" Size="180" LogoSrc="wax-logo.svg" LogoSizePercent="_logoPercent"
+               LogoBackground="#FEF0DC" ErrorCorrection="WaxQrCodeErrorCorrection.Quartile" />
+    <div class="w-72 space-y-5">
+        <WaxTextField Label="Content" @bind-Value="_text" Variant="WaxFieldVariant.Outlined" />
+        <WaxSlider Label="Logo size" Min="10" Max="30" Step="1" ShowValue="true"
+                   Value="_logoPercent" ValueChanged="v => _logoPercent = (int)v" />
+    </div>
+</div>
+
+@code {
+    private string _text = "https://waxui.dev";
+    private int _logoPercent = 20;
+}

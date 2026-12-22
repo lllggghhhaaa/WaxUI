@@ -1,0 +1,28 @@
+@using WaxUI.Popover
+@inject IWaxPopoverService Popovers
+
+<div class="flex min-h-28 items-center justify-center rounded-2xl border border-dashed border-border bg-muted/30 p-6">
+    <button type="button"
+            @ref="_anchor"
+            class="cursor-pointer rounded-2xl border-2 border-primary bg-transparent px-6 py-2.5 text-base font-medium text-primary transition-all duration-200 hover:bg-primary/10"
+            @onclick="ShowAsync">
+        Open from service
+    </button>
+</div>
+
+@code {
+    private ElementReference _anchor;
+
+    private async Task ShowAsync()
+    {
+        RenderFragment content = @<div class="w-64 p-3 text-sm text-muted-foreground">
+            Opened imperatively and anchored to the button. Click outside or press Escape to close.
+        </div>;
+
+        await Popovers.ShowAsync(_anchor, content, new WaxPopoverOptions
+        {
+            Placement = WaxPopoverPlacement.BottomStart,
+            ShowArrow = true,
+        });
+    }
+}

@@ -1,0 +1,28 @@
+@using WaxUI.Select
+
+<div class="grid max-w-sm gap-4">
+    <WaxSelect TValue="string" @bind-Value="_plan" Label="Plan">
+        <WaxSelectOption Value="free" Label="Free" Icon="sparkles" Description="Basics for solo builders" />
+        <WaxSelectOption Value="pro" Label="Pro" Icon="zap" Badge="Popular" Description="Automations and integrations" />
+        <WaxSelectOption Value="team" Label="Team" Icon="users" Description="Shared workspaces and roles" />
+    </WaxSelect>
+
+    <WaxSelect TValue="string" @bind-Value="_environment" Variant="WaxSelectVariant.Outlined" Label="Environment">
+        <WaxSelectOption Value="dev" Label="Development" Icon="code" Description="Local sandbox" />
+        <WaxSelectOption Value="staging" Label="Staging" Icon="flask-conical" Description="Pre-release checks" />
+        <WaxSelectOption Value="prod" Label="Production" Icon="shield-check" Badge="Locked" Description="Freezes during launch" Disabled="true" />
+    </WaxSelect>
+
+    @* ShowSelectedDescription repeats the chosen option's description in the field. *@
+    <WaxSelect TValue="string" @bind-Value="_codec" Label="Codec" ShowSelectedDescription="true">
+        <WaxSelectOption Value="auto" Label="Auto — best available" Icon="sparkles" Description="H.264 High on NVIDIA RTX 4070" Badge="Recommended" />
+        <WaxSelectOption Value="h264" Label="H.264 High (4.2)" Icon="gpu" Description="NVIDIA RTX 4070 · avc1.64002A" Badge="GPU" />
+        <WaxSelectOption Value="vp9" Label="VP9 Profile 0" Icon="cpu" Description="System processor · vp09.00.10.08" Badge="CPU" />
+    </WaxSelect>
+</div>
+
+@code {
+    private string _plan = "pro";
+    private string _environment = "dev";
+    private string _codec = "auto";
+}

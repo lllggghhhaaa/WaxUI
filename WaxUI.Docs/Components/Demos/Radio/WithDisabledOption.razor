@@ -1,0 +1,14 @@
+@using WaxUI.Radio
+
+<WaxRadio @bind-Value="_plan" Options="_options" />
+
+@code {
+    private string _plan = "free";
+
+    private readonly List<WaxRadio.RadioOption> _options =
+    [
+        new("Free", "free", "Basic features"),
+        new("Pro", "pro", "Advanced features"),
+        new("Enterprise", "enterprise", "Custom solutions", Disabled: true),
+    ];
+}

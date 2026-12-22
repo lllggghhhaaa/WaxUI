@@ -1,0 +1,10 @@
+@using WaxUI.DatePicker
+
+<div class="max-w-sm">
+    <WaxDatePicker Label="Due date" @bind-Value="_date" />
+    <p class="mt-3 mb-0 text-xs text-muted-foreground">@(_date is { } date ? date.ToString("ddd, MMM d, yyyy") : "No date selected yet.")</p>
+</div>
+
+@code {
+    private DateTime? _date;
+}

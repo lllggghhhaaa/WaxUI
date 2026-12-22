@@ -1,0 +1,12 @@
+@using WaxUI.Spoiler
+
+<div class="space-y-3">
+    <WaxSpoiler @bind-Revealed="_revealed">
+        <p class="mb-0 font-mono text-sm text-foreground">sk-live-wax-9f2b41c7a08e4d3f9b6c2e1a8d7f0c5b</p>
+    </WaxSpoiler>
+    <p class="mb-0 text-xs text-muted-foreground">Revealed: @_revealed</p>
+</div>
+
+@code {
+    private bool _revealed;
+}

@@ -1,0 +1,21 @@
+@using WaxUI.Chip
+
+<div class="flex flex-wrap items-center gap-2">
+    <WaxReactionChip Emoji="👍" Count="_count" Value="_reacted" ValueChanged="Toggle" />
+    <WaxReactionChip Emoji="🎉" Count="4" />
+    <WaxReactionChip Emoji="🔥" Count="8" />
+    <span class="ml-2 text-sm text-muted-foreground">
+        @(_reacted ? "You reacted with 👍" : "Click a reaction to toggle it")
+    </span>
+</div>
+
+@code {
+    private bool _reacted;
+    private int _count = 12;
+
+    private void Toggle(bool reacted)
+    {
+        _reacted = reacted;
+        _count += reacted ? 1 : -1;
+    }
+}

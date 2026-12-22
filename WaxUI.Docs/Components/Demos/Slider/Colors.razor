@@ -1,0 +1,15 @@
+@using WaxUI.Slider
+@using WaxUI.Theme
+
+<div class="space-y-6">
+    <WaxSlider @bind-Value="_volume" Label="Volume" Color="WaxColor.Primary" Min="0" Max="100" />
+    <WaxSlider @bind-Value="_brightness" Label="Brightness" Color="WaxColor.Secondary" Min="0" Max="100" />
+    <WaxSlider @bind-Value="_saturation" Label="Saturation" Color="WaxColor.Accent" Min="0" Max="100" />
+    <WaxSlider Value="60" Label="Contrast" Color="WaxColor.Muted" Min="0" Max="100" />
+</div>
+
+@code {
+    private double _volume = 40;
+    private double _brightness = 60;
+    private double _saturation = 25;
+}

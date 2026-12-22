@@ -1,0 +1,18 @@
+@using WaxUI.Badge
+@using WaxUI.Theme
+
+<div class="space-y-4">
+    <div class="flex items-center gap-2 flex-wrap">
+        <WaxBadge Color="_chart">Chart token</WaxBadge>
+        <WaxBadge Color="_teal">Custom hex</WaxBadge>
+    </div>
+    <div class="flex items-center gap-2 flex-wrap">
+        <WaxBadge Variant="WaxBadgeVariant.Soft" Color="_chart">Soft token</WaxBadge>
+        <WaxBadge Variant="WaxBadgeVariant.Outlined" Color="_teal">Outlined hex</WaxBadge>
+    </div>
+</div>
+
+@code {
+    private static readonly WaxColor _chart = new("chart-4");
+    private static readonly WaxColor _teal = WaxColor.Custom("#3A8FA8");
+}

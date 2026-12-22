@@ -1,0 +1,12 @@
+@using WaxUI.Tabs
+
+<WaxTab Variant="WaxTabVariant.Primary" Tabs="_tabs" />
+
+@code {
+    private readonly List<WaxTabItem> _tabs =
+    [
+        new("Overview", Content: @<div class="text-muted-foreground">Project overview and key metrics.</div>),
+        new("Analytics", Content: @<div class="text-muted-foreground">Usage and performance analytics.</div>),
+        new("Billing", Content: @<div class="text-muted-foreground">Available on the Pro plan.</div>) { Disabled = true },
+    ];
+}

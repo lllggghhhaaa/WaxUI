@@ -1,0 +1,15 @@
+@using WaxUI.Slider
+@using WaxUI.Theme
+
+<div class="space-y-6">
+    <WaxSlider @bind-Value="_token" Label="Theme token (chart-4)" Color="_chart" Min="0" Max="100" />
+    <WaxSlider @bind-Value="_hex" Label="Explicit hex" Color="_teal" Min="0" Max="100" />
+</div>
+
+@code {
+    private static readonly WaxColor _chart = new("chart-4");
+    private static readonly WaxColor _teal = WaxColor.Custom("#3A8FA8");
+    
+    private double _token = 70;
+    private double _hex = 35;
+}

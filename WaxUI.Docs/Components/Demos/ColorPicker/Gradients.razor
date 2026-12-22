@@ -1,0 +1,11 @@
+@using WaxUI.ColorPicker
+
+<div class="space-y-4">
+    <WaxGradientColorPicker @bind-Value="_gradient" ShowCopy="true" />
+    <div class="h-24 rounded-2xl" style="background: @_gradient"></div>
+    <p class="font-mono text-sm break-all text-muted-foreground">@_gradient</p>
+</div>
+
+@code {
+    private string _gradient = "linear-gradient(90deg, #3B82F6 0%, #8B5CF6 100%)";
+}

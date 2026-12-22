@@ -1,0 +1,10 @@
+@using WaxUI.TextField
+
+<div class="max-w-sm">
+    <WaxTextField Label="Username" Placeholder="Choose a username" @bind-Value="_username"
+                  Variant="WaxFieldVariant.Outlined" Helper="Must be at least 3 characters." />
+</div>
+
+@code {
+    private string _username = "";
+}

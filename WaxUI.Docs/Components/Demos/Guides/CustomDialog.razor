@@ -1,0 +1,27 @@
+@using WaxUI.Button
+@using WaxUI.Dialog
+@inject IWaxDialogService Dialogs
+
+<div class="flex flex-wrap items-center gap-3">
+    <WaxButton Variant="WaxButtonVariant.Tonal" OnClick="PickAsync">Choose a plan</WaxButton>
+    <span class="text-sm text-muted-foreground">@_result</span>
+</div>
+
+@code {
+    private string _result = "Nothing chosen yet.";
+
+    private async Task PickAsync()
+    {
+        // Any fragment can be the body; it resolves the dialog through its typed context.
+        var result = await Dialogs.ShowAsync<string>(context =>
+            @<div class="grid gap-2">
+                @foreach (var plan in new[] { "Free", "Pro", "Team" })
+                {
+                    <WaxButton Variant="WaxButtonVariant.Outlined" OnClick="() => context.Close(plan)">@plan</WaxButton>
+                }
+            </div>,
+            new WaxDialogOptions { Title = "Choose a plan", Description = "You can change it later." });
+
+        _result = result.Cancelled ? "Dismissed." : $"Picked {result.Value}.";
+    }
+}

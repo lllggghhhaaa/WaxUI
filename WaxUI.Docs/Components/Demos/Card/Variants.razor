@@ -1,0 +1,26 @@
+@using LucideBlazor
+@using WaxUI.Card
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <WaxCard Variant="WaxCardVariant.Elevated">
+        <div class="w-10 h-10 rounded-2xl bg-primary/15 flex items-center justify-center mb-4">
+            <LucideIcon Name="coffee" Size="20" ClassName="text-primary" />
+        </div>
+        <h3 class="font-semibold text-foreground mb-1">Elevated</h3>
+        <p class="text-sm text-muted-foreground">Card with shadow and hover lift effect.</p>
+    </WaxCard>
+    <WaxCard Variant="WaxCardVariant.Filled">
+        <div class="w-10 h-10 rounded-2xl bg-primary/15 flex items-center justify-center mb-4">
+            <LucideIcon Name="leaf" Size="20" ClassName="text-primary" />
+        </div>
+        <h3 class="font-semibold text-foreground mb-1">Filled</h3>
+        <p class="text-sm text-muted-foreground">Card with muted background fill.</p>
+    </WaxCard>
+    <WaxCard Variant="WaxCardVariant.Outlined">
+        <div class="w-10 h-10 rounded-2xl bg-primary/15 flex items-center justify-center mb-4">
+            <LucideIcon Name="bell" Size="20" ClassName="text-primary" />
+        </div>
+        <h3 class="font-semibold text-foreground mb-1">Outlined</h3>
+        <p class="text-sm text-muted-foreground">Card with border outline style.</p>
+    </WaxCard>
+</div>

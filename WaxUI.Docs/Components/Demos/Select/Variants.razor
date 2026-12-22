@@ -1,0 +1,20 @@
+@using WaxUI.Select
+
+<div class="grid max-w-sm gap-4">
+    <WaxSelect TValue="string" @bind-Value="_plan" Label="Plan (filled)">
+        <WaxSelectOption Value="free" />
+        <WaxSelectOption Value="pro" />
+        <WaxSelectOption Value="team" />
+        <WaxSelectOption Value="enterprise" />
+    </WaxSelect>
+    <WaxSelect TValue="string" @bind-Value="_plan" Variant="WaxSelectVariant.Outlined" Label="Plan (outlined)">
+        <WaxSelectOption Value="free" />
+        <WaxSelectOption Value="pro" />
+        <WaxSelectOption Value="team" />
+        <WaxSelectOption Value="enterprise" />
+    </WaxSelect>
+</div>
+
+@code {
+    private string _plan = "pro";
+}

@@ -1,0 +1,14 @@
+@using LucideBlazor
+@using WaxUI.TextField
+
+<div class="space-y-4 max-w-sm">
+    <WaxTextField Label="Full name" Placeholder="John Doe" @bind-Value="_name" Variant="WaxFieldVariant.Outlined">
+        <Icon><LucideIcon Size="16" Name="user" /></Icon>
+    </WaxTextField>
+    <WaxTextField Label="Phone" Placeholder="+1 (555) 000-0000" @bind-Value="_phone" Variant="WaxFieldVariant.Outlined" />
+</div>
+
+@code {
+    private string _name = "";
+    private string _phone = "";
+}

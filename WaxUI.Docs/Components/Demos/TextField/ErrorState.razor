@@ -1,0 +1,16 @@
+@using LucideBlazor
+@using WaxUI.TextField
+
+<div class="max-w-sm">
+    <WaxTextField Label="Email" Placeholder="you@example.com" @bind-Value="_email"
+                  Variant="WaxFieldVariant.Outlined" Error="@Error">
+        <Icon><LucideIcon Size="16" Name="mail" /></Icon>
+    </WaxTextField>
+</div>
+
+@code {
+    private string _email = "invalid-email";
+
+    // The error is announced with the field (aria-invalid / aria-describedby).
+    private string? Error => _email.Contains('@') ? null : "Invalid email address.";
+}

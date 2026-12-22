@@ -1,0 +1,16 @@
+@using WaxUI.QrCode
+
+<div class="flex flex-wrap items-start gap-8">
+    <div class="space-y-2">
+        <p class="text-xs uppercase tracking-wide text-muted-foreground">Rounded (default)</p>
+        <WaxQrCode Value="https://waxui.dev" />
+    </div>
+    <div class="space-y-2">
+        <p class="text-xs uppercase tracking-wide text-muted-foreground">Square</p>
+        <WaxQrCode Value="https://waxui.dev" ModuleShape="WaxQrCodeModuleShape.Square" EyeShape="WaxQrCodeEyeShape.Square" />
+    </div>
+    <div class="space-y-2">
+        <p class="text-xs uppercase tracking-wide text-muted-foreground">Dot</p>
+        <WaxQrCode Value="https://waxui.dev" ModuleShape="WaxQrCodeModuleShape.Dot" />
+    </div>
+</div>

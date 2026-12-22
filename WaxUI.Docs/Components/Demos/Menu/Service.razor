@@ -1,0 +1,39 @@
+@using WaxUI.Menu
+@inject IWaxMenuService Menus
+
+<div class="space-y-3">
+    <button type="button"
+            class="w-full max-w-sm cursor-default rounded-2xl border border-dashed border-border bg-muted/40 px-4 py-6 text-sm text-muted-foreground"
+            @onclick="OpenAsync"
+            @oncontextmenu="OpenAsync"
+            @oncontextmenu:preventDefault>
+        Click or right-click — opened by the service
+    </button>
+    <p class="m-0 text-sm text-muted-foreground">
+        Last action: <span class="font-medium text-foreground">@(_lastAction ?? "None")</span>
+    </p>
+</div>
+
+@code {
+    private string? _lastAction;
+
+    private readonly WaxMenuItem[] _items =
+    [
+        new("Copy link", "link", shortcut: "Ctrl+C"),
+        new("Duplicate", "copy", shortcut: "Ctrl+D"),
+        new("Delete", "trash-2", danger: true),
+    ];
+
+    private async Task OpenAsync(MouseEventArgs e)
+    {
+        // Completes with the selected index, or null when the menu is dismissed.
+        var selected = await Menus.ShowAsync(new WaxMenuOptions
+        {
+            HeaderLabel = "design-team",
+            HeaderKind = "channel",
+            Items = _items,
+        }, e);
+
+        _lastAction = selected is null ? "Menu dismissed" : _items[selected.Value].Label;
+    }
+}

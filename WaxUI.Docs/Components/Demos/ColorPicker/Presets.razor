@@ -1,0 +1,14 @@
+@using WaxUI.ColorPicker
+
+<div class="flex flex-wrap items-start gap-8">
+    <WaxColorPicker Presets="PresetColors" />
+    <WaxColorPicker Variant="WaxColorPickerVariant.Popover" Presets="PresetColors" DefaultValue="#7B5EA7" />
+</div>
+
+@code {
+    private static readonly string[] PresetColors =
+    [
+        "#C4522A", "#E8A020", "#6B9B64", "#3A8FA8",
+        "#7B5EA7", "#B93A3A", "#2D1B0E",
+    ];
+}

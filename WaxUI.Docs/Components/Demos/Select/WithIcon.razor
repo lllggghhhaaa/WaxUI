@@ -1,0 +1,21 @@
+@using WaxUI.Select
+
+<div class="grid max-w-sm gap-4">
+    <WaxSelect TValue="string" @bind-Value="_plan" Icon="credit-card" Label="Plan">
+        <WaxSelectOption Value="free" />
+        <WaxSelectOption Value="pro" />
+        <WaxSelectOption Value="team" />
+        <WaxSelectOption Value="enterprise" />
+    </WaxSelect>
+    <WaxSelect TValue="string" @bind-Value="_country" Icon="globe" Variant="WaxSelectVariant.Outlined" Label="Country">
+        <WaxSelectOption Value="us" Label="United States" />
+        <WaxSelectOption Value="ca" Label="Canada" />
+        <WaxSelectOption Value="uk" Label="United Kingdom" />
+        <WaxSelectOption Value="de" Label="Germany" />
+    </WaxSelect>
+</div>
+
+@code {
+    private string _plan = "team";
+    private string _country = "us";
+}

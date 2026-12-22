@@ -1,0 +1,14 @@
+@using Microsoft.AspNetCore.Components.Forms
+@using WaxUI.Dropzone
+
+<div class="max-w-md">
+    <WaxDropzone OnFileSelected="OnFileSelected" />
+    <p class="mt-3 mb-0 text-xs text-muted-foreground">@(_status ?? "No file selected yet.")</p>
+</div>
+
+@code {
+    private string? _status;
+
+    private void OnFileSelected(IBrowserFile file) =>
+        _status = $"{file.Name} · {file.Size / 1024d / 1024d:0.0} MB";
+}

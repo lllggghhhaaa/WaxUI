@@ -1,0 +1,25 @@
+@using WaxUI.Button
+
+<div class="overflow-x-auto">
+    <table class="w-full text-sm">
+        <thead>
+            <tr class="border-b border-border">
+                <th class="py-2 pr-4 text-left text-muted-foreground font-medium"></th>
+                <th class="py-2 pr-4 text-left text-muted-foreground font-medium">Small</th>
+                <th class="py-2 pr-4 text-left text-muted-foreground font-medium">Medium</th>
+                <th class="py-2 pr-4 text-left text-muted-foreground font-medium">Large</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var variant in Enum.GetValues<WaxButtonVariant>())
+            {
+                <tr class="border-b border-border/50">
+                    <td class="py-3 pr-4 text-foreground font-medium">@variant</td>
+                    <td class="py-3 pr-4"><WaxButton Variant="variant" Size="WaxButtonSize.Small">@variant</WaxButton></td>
+                    <td class="py-3 pr-4"><WaxButton Variant="variant" Size="WaxButtonSize.Medium">@variant</WaxButton></td>
+                    <td class="py-3"><WaxButton Variant="variant" Size="WaxButtonSize.Large">@variant</WaxButton></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,27 @@
+@using Microsoft.AspNetCore.Components.Forms
+@using WaxUI.Dropzone
+
+<div class="max-w-md">
+    <WaxDropOverlay Scope="WaxDropScope.Region" Class="rounded-3xl" OnFilesSelected="OnFilesSelected">
+        <div class="flex h-48 flex-col items-center justify-center gap-1 rounded-3xl border border-border bg-background p-6 text-center">
+            <p class="m-0 text-sm font-semibold">Product cover</p>
+            <p class="m-0 text-xs text-muted-foreground">Drag an image onto this card.</p>
+            @if (_files.Count > 0)
+            {
+                <ul class="m-0 mt-2 list-none space-y-1 p-0 text-xs text-muted-foreground">
+                    @foreach (var name in _files)
+                    {
+                        <li class="font-mono">Dropped: @name</li>
+                    }
+                </ul>
+            }
+        </div>
+    </WaxDropOverlay>
+</div>
+
+@code {
+    private IReadOnlyList<string> _files = [];
+
+    private void OnFilesSelected(IReadOnlyList<IBrowserFile> files) =>
+        _files = files.Select(file => file.Name).ToList();
+}

@@ -1,0 +1,15 @@
+@using WaxUI.Button
+@using WaxUI.Checkbox
+
+<div class="space-y-3">
+    <WaxCheckbox @ref="_checkbox" Label="Controlled checkbox" />
+    <div class="flex gap-2">
+        <WaxButton Size="WaxButtonSize.Small" Variant="WaxButtonVariant.Outlined" OnClick="() => _checkbox.CheckAsync()">Check</WaxButton>
+        <WaxButton Size="WaxButtonSize.Small" Variant="WaxButtonVariant.Outlined" OnClick="() => _checkbox.UncheckAsync()">Uncheck</WaxButton>
+        <WaxButton Size="WaxButtonSize.Small" Variant="WaxButtonVariant.Outlined" OnClick="() => _checkbox.ToggleAsync()">Toggle</WaxButton>
+    </div>
+</div>
+
+@code {
+    private WaxCheckbox _checkbox = default!;
+}

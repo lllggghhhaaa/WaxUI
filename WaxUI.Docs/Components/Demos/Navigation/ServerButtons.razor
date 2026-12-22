@@ -1,0 +1,32 @@
+@using LucideBlazor
+@using WaxUI.Navigation
+
+<div class="flex items-center gap-3">
+    @for (var i = 0; i < Servers.Length; i++)
+    {
+        var index = i;
+        var (name, icon) = Servers[index];
+        <WaxServerButton Title="@name" Active="_active == index" OnClick="() => _active = index">
+            @if (icon is null)
+            {
+                <span class="font-display text-sm font-semibold">W</span>
+            }
+            else
+            {
+                <LucideIcon Name="@icon" Size="20" />
+            }
+        </WaxServerButton>
+    }
+</div>
+
+@code {
+    private static readonly (string Name, string? Icon)[] Servers =
+    [
+        ("Home", "house"),
+        ("Coffee", "coffee"),
+        ("Arcade", "gamepad-2"),
+        ("Studio", null),
+    ];
+
+    private int _active;
+}

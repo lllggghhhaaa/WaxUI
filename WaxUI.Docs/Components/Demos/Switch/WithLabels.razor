@@ -1,0 +1,20 @@
+@using WaxUI.Badge
+@using WaxUI.Switch
+@using WaxUI.Theme
+
+<div class="space-y-4">
+    <WaxSwitch @bind-Value="_notifications" Label="Enable notifications" />
+    <WaxSwitch @bind-Value="_autoSave" Label="Auto-save" />
+    <WaxSwitch @bind-Value="_compact" Label="Compact layout" />
+    <div class="mt-4 p-3 rounded-xl bg-muted/50">
+        <p class="m-0 text-sm text-foreground">
+            Compact layout: <WaxBadge Color="WaxColor.Primary">@(_compact ? "On" : "Off")</WaxBadge>
+        </p>
+    </div>
+</div>
+
+@code {
+    private bool _notifications = true;
+    private bool _autoSave;
+    private bool _compact;
+}

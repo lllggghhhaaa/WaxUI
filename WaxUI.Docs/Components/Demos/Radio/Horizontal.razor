@@ -1,0 +1,15 @@
+@using WaxUI.Radio
+
+<WaxRadio @bind-Value="_size" Orientation="WaxRadioOrientation.Horizontal" Options="_options" />
+
+@code {
+    private string _size = "m";
+
+    private readonly List<WaxRadio.RadioOption> _options =
+    [
+        new("Small", "s"),
+        new("Medium", "m"),
+        new("Large", "l"),
+        new("Extra Large", "xl"),
+    ];
+}

@@ -1,0 +1,23 @@
+@using WaxUI.Select
+
+@* TValue can be any type Blazor can bind: numbers, enums, Guid, DateOnly... *@
+<div class="grid max-w-sm gap-4">
+    <WaxSelect TValue="int" @bind-Value="_quantity" Label="Quantity">
+        @for (var i = 1; i <= 5; i++)
+        {
+            <WaxSelectOption Value="@i.ToString()" />
+        }
+    </WaxSelect>
+    <WaxSelect TValue="DayOfWeek" @bind-Value="_day" Variant="WaxSelectVariant.Outlined" Label="Delivery day">
+        @foreach (var day in Enum.GetValues<DayOfWeek>())
+        {
+            <WaxSelectOption Value="@day.ToString()" />
+        }
+    </WaxSelect>
+    <p class="m-0 text-xs text-muted-foreground">@_quantity × delivered on @_day</p>
+</div>
+
+@code {
+    private int _quantity = 2;
+    private DayOfWeek _day = DayOfWeek.Friday;
+}

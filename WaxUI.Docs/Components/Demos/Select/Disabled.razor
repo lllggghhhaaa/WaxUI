@@ -1,0 +1,12 @@
+@using WaxUI.Select
+
+<div class="grid max-w-sm gap-4">
+    <WaxSelect TValue="string" Value="@("pro")" Disabled="true" Label="Plan">
+        <WaxSelectOption Value="free" />
+        <WaxSelectOption Value="pro" />
+    </WaxSelect>
+    <WaxSelect TValue="string" Value="@("us")" Disabled="true" Variant="WaxSelectVariant.Outlined" Label="Country">
+        <WaxSelectOption Value="us" Label="United States" />
+        <WaxSelectOption Value="ca" Label="Canada" />
+    </WaxSelect>
+</div>

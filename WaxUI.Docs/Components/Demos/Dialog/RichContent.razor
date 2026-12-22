@@ -1,0 +1,35 @@
+@using WaxUI.Button
+@using WaxUI.Dialog
+
+<WaxButton Variant="WaxButtonVariant.Tonal" OnClick="() => _open = true">Invite teammate</WaxButton>
+
+<WaxDialog Open="_open"
+           Title="Invite teammate"
+           Description="They will receive an email with a link to join this workspace."
+           OnClosed="() => _open = false">
+    <ChildContent>
+        <div class="space-y-3">
+            <div>
+                <label for="invite-email" class="mb-1 block text-xs font-medium text-muted-foreground">Email address</label>
+                <input id="invite-email"
+                       type="email"
+                       class="w-full rounded-2xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground outline-none focus:border-primary"
+                       placeholder="name@example.com" />
+            </div>
+            <label class="flex items-center gap-2 text-sm text-foreground">
+                <input type="checkbox" class="accent-primary" />
+                Give access to billing
+            </label>
+        </div>
+    </ChildContent>
+    <FooterContent>
+        <div class="mt-4 flex items-center justify-end gap-2">
+            <WaxButton Variant="WaxButtonVariant.Text" OnClick="() => _open = false">Later</WaxButton>
+            <WaxButton Variant="WaxButtonVariant.Filled" OnClick="() => _open = false">Send invite</WaxButton>
+        </div>
+    </FooterContent>
+</WaxDialog>
+
+@code {
+    private bool _open;
+}

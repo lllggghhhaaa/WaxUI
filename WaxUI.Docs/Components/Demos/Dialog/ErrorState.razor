@@ -1,0 +1,17 @@
+@using WaxUI.Button
+@using WaxUI.Dialog
+
+<WaxButton Variant="WaxButtonVariant.Outlined" OnClick="() => _open = true">Publish changes</WaxButton>
+
+<WaxDialog Open="_open"
+           Title="Publish changes"
+           Description="Choose where these changes should go live."
+           Error="You need at least one published channel before you can continue."
+           ConfirmText="Publish"
+           ConfirmDisabled="true"
+           OnClosed="() => _open = false"
+           OnConfirm="() => _open = false" />
+
+@code {
+    private bool _open;
+}

@@ -1,0 +1,32 @@
+@using WaxUI.Services.Theme
+@implements IDisposable
+@inject IThemeService Theme
+
+<div class="flex flex-wrap items-center gap-2">
+    @foreach (var mode in Enum.GetValues<ThemeMode>())
+    {
+        <button type="button"
+                class="@(mode == Theme.CurrentTheme ? "bg-primary text-primary-foreground" : "bg-muted text-foreground") rounded-xl px-3 py-1.5 text-sm cursor-pointer"
+                aria-pressed="@(mode == Theme.CurrentTheme ? "true" : "false")"
+                @onclick="() => Theme.SetThemeAsync(mode)">
+            @mode
+        </button>
+    }
+    <span class="ml-2 text-sm text-muted-foreground">Current: @Theme.CurrentTheme</span>
+</div>
+
+@code {
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+
+        // Reads the stored preference; ThemeChanged keeps this in sync with other switchers.
+        Theme.ThemeChanged += OnThemeChanged;
+        await Theme.InitializeAsync();
+        StateHasChanged();
+    }
+
+    private void OnThemeChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Theme.ThemeChanged -= OnThemeChanged;
+}

@@ -1,0 +1,12 @@
+@using WaxUI.Tabs
+
+<WaxTab Variant="WaxTabVariant.Secondary" Tabs="_tabs" />
+
+@code {
+    private readonly List<WaxTabItem> _tabs =
+    [
+        new("Profile", Content: @<div class="text-muted-foreground">Your profile information and public settings.</div>),
+        new("Account", Content: @<div class="text-muted-foreground">Manage your account settings and security.</div>),
+        new("Billing", Content: @<div class="text-muted-foreground">View and manage your billing information.</div>),
+    ];
+}
