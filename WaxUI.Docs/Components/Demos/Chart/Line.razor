@@ -1,0 +1,16 @@
+@using WaxUI.Chart
+
+<WaxChart Label="Traffic over the last 24 hours" Labels="_hours" Series="_series" Unit="WaxChartUnit.Bytes" />
+
+@code {
+    private const double Gb = 1024d * 1024 * 1024;
+
+    private readonly string[] _hours = Enumerable.Range(0, 24).Select(h => $"{h:00}:00").ToArray();
+
+    private readonly WaxChartSeries[] _series =
+    [
+        new("Downloads", Enumerable.Range(0, 24).Select(h => (double?)((6 + 4 * Math.Sin((h - 8) / 3.8)) * Gb)).ToArray()),
+        // null leaves a gap, here for two hours without data.
+        new("Uploads", Enumerable.Range(0, 24).Select(h => h is 4 or 5 ? null : (double?)((2 + 1.2 * Math.Cos(h / 4d)) * Gb)).ToArray()),
+    ];
+}

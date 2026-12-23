@@ -1,0 +1,42 @@
+@page "/component/chart"
+@using WaxUI.Chart
+
+<DocsPage Title="Chart">
+    <Lead>Line, area and bar charts, plus sparklines for a trend beside a number. Hover or tap for the values at a point; every chart also offers its data as a table.</Lead>
+    <ChildContent>
+        <DocsExample Title="Line" Demo="typeof(Demos.Chart.Line)">
+            <Description><code>Unit="WaxChartUnit.Bytes"</code> puts the axis on whole gigabytes. A <code>null</code> value leaves a gap.</Description>
+        </DocsExample>
+        <DocsExample Title="Area" Demo="typeof(Demos.Chart.Area)">
+            <Description>With a single series there is no legend, so name what is plotted in a heading.</Description>
+        </DocsExample>
+        <DocsExample Title="Bars" Demo="typeof(Demos.Chart.Bars)" />
+        <DocsExample Title="Stacked Bars" Demo="typeof(Demos.Chart.Stacked)" />
+        <DocsExample Title="Sparkline" Demo="typeof(Demos.Chart.Sparkline)" />
+
+        <DocsHeading Text="Colors" />
+        <section class="p-6 rounded-3xl bg-card border border-border text-sm text-muted-foreground">
+            <p class="m-0">
+                Series use <code>--series-1</code> to <code>--series-5</code> in order. Neighbouring colors stay distinct
+                with color-vision deficiencies in light and dark mode. Set <code>Color</code> on a series to override it, or
+                redefine the variables in your theme.
+            </p>
+        </section>
+
+        <DocsHeading Text="Keyboard" />
+        <KeyboardTable Keys="Keys" />
+
+        <DocsHeading Text="API" />
+        <ApiTable Component="typeof(WaxChart)" />
+        <ApiTable Component="typeof(WaxSparkline)" />
+        <ApiTable Component="typeof(WaxChartSeries)" />
+    </ChildContent>
+</DocsPage>
+
+@code {
+    private static readonly (string, string)[] Keys =
+    [
+        ("Arrow Left / Right", "Moves to the previous or next point and reads its values."),
+        ("Escape", "Hides the values."),
+    ];
+}

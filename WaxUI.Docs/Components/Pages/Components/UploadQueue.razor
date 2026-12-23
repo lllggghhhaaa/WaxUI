@@ -1,0 +1,27 @@
+@page "/component/upload-queue"
+@using WaxUI.Upload
+
+<DocsPage Title="Upload Queue">
+    <Lead>Uploads many files straight from the browser to a URL you provide, with progress, retries and cancelling. File contents never pass through the Blazor connection, so size isn't limited by it. To read a single file in .NET, use <a href="component/dropzone">Dropzone</a>.</Lead>
+    <ChildContent>
+        <DocsExample Title="Basic" Demo="typeof(Demos.UploadQueue.Basic)">
+            <Description><code>GetTarget</code> runs just before each attempt, so short-lived signed URLs stay valid.</Description>
+        </DocsExample>
+        <DocsExample Title="Multipart" Demo="typeof(Demos.UploadQueue.Multipart)">
+            <Description>
+                Parts upload in parallel and retry on their own. On another origin, expose the <code>ETag</code> header through
+                CORS if you need it to complete the upload.
+            </Description>
+        </DocsExample>
+        <DocsExample Title="Rejected and Failed Files" Demo="typeof(Demos.UploadQueue.Errors)">
+            <Description>
+                Accepts images up to 1 MB. These checks only help the user: the server receiving the file must enforce
+                its own limits.
+            </Description>
+        </DocsExample>
+
+        <DocsHeading Text="API" />
+        <ApiTable Component="typeof(WaxUploadQueue)" />
+        <ApiTable Component="typeof(WaxUploadTarget)" />
+    </ChildContent>
+</DocsPage>

@@ -1,0 +1,35 @@
+@using LucideBlazor
+@using WaxUI.DataTable
+@using WaxUI.IconButton
+
+<WaxDataTable TItem="Project"
+              Items="_projects"
+              Label="Projects"
+              RowKey="p => p.Name"
+              Selection="WaxTableSelection.Multiple"
+              @bind-SelectedItems="_selected"
+              OnRowClick="@(p => _status = $"Opened {p.Name}")">
+    <WaxDataColumn Title="Project" Value="p => p.Name" Sortable="true" />
+    <WaxDataColumn Title="Files" Value="p => p.Files" Format="N0" Sortable="true" Align="WaxColumnAlign.End" Width="7rem" />
+    <WaxDataColumn Title="Actions" StopRowClick="true" Align="WaxColumnAlign.Center" Width="6rem" Context="project">
+        <WaxIconButton Size="WaxIconButtonSize.Small" Title="@($"Settings of {project.Name}")" OnClick="@(() => _status = $"Settings of {project.Name}")">
+            <LucideIcon Name="settings" Size="15" />
+        </WaxIconButton>
+    </WaxDataColumn>
+</WaxDataTable>
+<p class="mt-3 mb-0 text-xs text-muted-foreground">@_selected.Count selected. @_status</p>
+
+@code {
+    private sealed record Project(string Name, int Files);
+
+    private readonly List<Project> _projects =
+    [
+        new("Website", 1840),
+        new("Mobile app", 12930),
+        new("Archive", 482),
+        new("Marketing", 3075),
+    ];
+
+    private IReadOnlyCollection<Project> _selected = [];
+    private string _status = "Click a row.";
+}

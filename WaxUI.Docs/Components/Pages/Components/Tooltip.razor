@@ -1,0 +1,26 @@
+@page "/component/tooltip"
+@using WaxUI.Tooltip
+
+<DocsPage Title="Tooltip">
+    <Lead>A short hint for an element, shown on hover and keyboard focus. It opens entirely in the browser, so it stays instant on slow connections. Use a <a href="component/popover">popover</a> for anything clickable.</Lead>
+    <ChildContent>
+        <DocsExample Title="Basic" Demo="typeof(Demos.Tooltip.Basic)">
+            <Description>The text is linked to the element as its description. Icon buttons still need their own <code>aria-label</code>.</Description>
+        </DocsExample>
+        <DocsExample Title="Custom Content" Demo="typeof(Demos.Tooltip.CustomContent)" />
+
+        <DocsHeading Text="Keyboard" />
+        <KeyboardTable Keys="Keys" />
+
+        <DocsHeading Text="API" />
+        <ApiTable Component="typeof(WaxTooltip)" />
+    </ChildContent>
+</DocsPage>
+
+@code {
+    private static readonly (string, string)[] Keys =
+    [
+        ("Tab", "Focusing the element shows the tooltip at once."),
+        ("Escape", "Hides the tooltip without moving focus."),
+    ];
+}

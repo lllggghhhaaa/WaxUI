@@ -7,7 +7,7 @@ A UI component library for Blazor, styled with Khamsin utility CSS and light/dar
 - License: Apache-2.0
 - Target: .NET 11.0
 
-Components: Accordion, Alert, Avatar, Badge, Breadcrumb, Button, Card, Checkbox, Chip, Channel Button, Color Picker, Date Picker, Dialog, Drop Overlay, Dropzone, Empty State, Fab, Icon Button, Navigation (Sidebar, Server Button), Popover, Progress, QR Code, Radio, Reaction Chip, Section Heading, Select, Setting Row, Slider, Spoiler, Switch, Tabs, Text Field.
+Components: Accordion, Alert, Avatar, Badge, Breadcrumb, Button, Card, Chart, Checkbox, Chip, Channel Button, Color Picker, Data Table, Date Picker, Dialog, Drop Overlay, Dropzone, Empty State, Fab, Icon Button, Navigation (Sidebar, Server Button), Popover, Progress, QR Code, Radio, Reaction Chip, Section Heading, Select, Setting Row, Slider, Spoiler, Switch, Tabs, Text Area, Text Field, Tooltip, Upload Queue.
 
 ## Install
 
@@ -145,7 +145,7 @@ private async Task OpenMenuAsync(MouseEventArgs e)
     {
         HeaderLabel = "design-team",
         HeaderKind = "channel",
-        Items = [new("Copy link", "link"), new("Delete", "trash-2", danger: true)],
+        Items = [new("Copy link", "link"), new("Delete", "trash", danger: true)],
     }, e);
 
     // index: selected row, or null when dismissed

@@ -1,0 +1,470 @@
+@using System.Globalization
+@using LucideBlazor
+@using Microsoft.AspNetCore.Components.Web.Virtualization
+@using Microsoft.Extensions.Logging
+@using WaxUI.Button
+@using WaxUI.Checkbox
+@using WaxUI.Utils
+
+@typeparam TItem
+@attribute [CascadingTypeParameter(nameof(TItem))]
+@inherits WaxComponent
+@inject ILogger<WaxDataTable<TItem>> Logger
+
+<CascadingValue Value="this" IsFixed="true">
+    @{ _columns.Clear(); }
+    @ChildContent
+    @Deferred(RenderTable)
+</CascadingValue>
+
+@code {
+    private readonly record struct Row(int Index, TItem Item);
+
+    private const int Overscan = 6;
+
+    private readonly List<WaxDataColumn<TItem>> _columns = [];
+    private List<Row> _rows = [];
+    private Virtualize<Row>? _virtualize;
+
+    private IReadOnlyList<TItem>? _builtItems;
+    private int _builtCount;
+    private string? _sortKey;
+    private bool _descending;
+    private bool _initialSortApplied;
+
+    private readonly Dictionary<object, TItem> _selected = [];
+    private IReadOnlyCollection<TItem>? _lastSelectedItems;
+
+    private readonly IEqualityComparer<Row> _rowComparer;
+    private int _providerCount;
+    private bool _loadFailed;
+
+    public WaxDataTable() =>
+        _rowComparer = EqualityComparer<Row>.Create(
+            (a, b) => Equals(KeyOf(a.Item), KeyOf(b.Item)),
+            row => KeyOf(row.Item).GetHashCode());
+
+    /// <summary>The WaxDataColumn elements.</summary>
+    [Parameter, EditorRequired] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>Rows held in memory; the table sorts them itself. Pass a new list, or call RefreshAsync, after changing rows in place.</summary>
+    [Parameter] public IReadOnlyList<TItem>? Items { get; set; }
+
+    /// <summary>Loads rows on demand while scrolling, for sources too large to hold in memory. Use instead of Items. Browsers cap how tall an element can be, so keep to about 300,000 rows of the default height and filter beyond that.</summary>
+    [Parameter] public WaxTableItemsProvider<TItem>? ItemsProvider { get; set; }
+
+    /// <summary>Accessible name of the table.</summary>
+    [Parameter, EditorRequired] public string Label { get; set; } = string.Empty;
+
+    /// <summary>Stable identity of a row, e.g. its id. Keeps the selection across reloads; defaults to the item itself.</summary>
+    [Parameter] public Func<TItem, object>? RowKey { get; set; }
+
+    /// <summary>Row height in px. Every row must have it, because only the visible ones are rendered.</summary>
+    [Parameter] public float RowHeight { get; set; } = 48;
+
+    /// <summary>CSS height the table grows to before it scrolls.</summary>
+    [Parameter] public string MaxHeight { get; set; } = "28rem";
+
+    /// <summary>CSS width below which the table scrolls sideways instead of squeezing its columns.</summary>
+    [Parameter] public string? MinWidth { get; set; }
+
+    /// <summary>Adds a checkbox column for selecting rows.</summary>
+    [Parameter] public WaxTableSelection Selection { get; set; } = WaxTableSelection.None;
+
+    /// <summary>The selected rows. Use with SelectedItemsChanged or @bind-SelectedItems.</summary>
+    [Parameter] public IReadOnlyCollection<TItem>? SelectedItems { get; set; }
+
+    /// <summary>Raised with the new selection.</summary>
+    [Parameter] public EventCallback<IReadOnlyCollection<TItem>> SelectedItemsChanged { get; set; }
+
+    /// <summary>Raised when a row is clicked, or Enter is pressed on it.</summary>
+    [Parameter] public EventCallback<TItem> OnRowClick { get; set; }
+
+    /// <summary>Shows placeholder rows while Items is still empty.</summary>
+    [Parameter] public bool Loading { get; set; }
+
+    /// <summary>Shown when there are no rows.</summary>
+    [Parameter] public RenderFragment? EmptyContent { get; set; }
+
+    /// <summary>Raised when ItemsProvider throws; the table shows a retry button either way.</summary>
+    [Parameter] public EventCallback<Exception> OnLoadFailed { get; set; }
+
+    private int RowCount => ItemsProvider is null ? _rows.Count : _providerCount;
+
+    private int ColumnCount => Math.Max(1, _columns.Count + (Selection == WaxTableSelection.None ? 0 : 1));
+
+    protected override void OnParametersSet()
+    {
+        if (Items is not null && ItemsProvider is not null)
+            throw new InvalidOperationException("WaxDataTable takes either Items or ItemsProvider, not both.");
+
+        // Re-sorting on every parent render would be wasteful for long lists.
+        if (!ReferenceEquals(Items, _builtItems) || (Items?.Count ?? 0) != _builtCount)
+            _rowsStale = true;
+
+        if (!ReferenceEquals(SelectedItems, _lastSelectedItems))
+        {
+            _lastSelectedItems = SelectedItems;
+            _selected.Clear();
+            foreach (var item in SelectedItems ?? [])
+                _selected[KeyOf(item)] = item;
+        }
+    }
+
+    private bool _rowsStale = true;
+
+    internal void AddColumn(WaxDataColumn<TItem> column) => _columns.Add(column);
+
+    /// <summary>Reloads the rows: re-reads Items, or asks ItemsProvider again.</summary>
+    public async Task RefreshAsync()
+    {
+        _rowsStale = true;
+        if (_loadFailed)
+            _loadFailed = false; // Virtualize comes back with the next render and loads by itself.
+        else if (_virtualize is not null && ItemsProvider is not null)
+            await _virtualize.RefreshDataAsync();
+#pragma warning disable BL0012 // Callers outside the component's own events need the render.
+        StateHasChanged();
+#pragma warning restore BL0012
+    }
+
+    // Runs inside WaxTableDefer, where the columns (and so the sort selectors) are known.
+    private void ApplyInitialSort()
+    {
+        if (!_initialSortApplied && _columns.Count > 0)
+        {
+            _initialSortApplied = true;
+            if (_columns.Find(c => c.InitialSort is not null) is { } column)
+            {
+                _sortKey = column.Key;
+                _descending = column.InitialSort == WaxSortDirection.Descending;
+            }
+        }
+
+        if (_rowsStale) BuildRows();
+    }
+
+    private void BuildRows()
+    {
+        _rowsStale = false;
+        _builtItems = Items;
+        _builtCount = Items?.Count ?? 0;
+
+        IEnumerable<TItem> items = Items ?? [];
+        if (_sortKey is not null && _columns.Find(c => c.Key == _sortKey)?.SortSelector is { } selector)
+            items = _descending ? items.OrderByDescending(selector) : items.OrderBy(selector);
+
+        _rows = items.Select((item, index) => new Row(index, item)).ToList();
+    }
+
+    private async ValueTask<ItemsProviderResult<Row>> LoadAsync(ItemsProviderRequest request)
+    {
+        if (ItemsProvider is null) return default;
+
+        try
+        {
+            var result = await ItemsProvider(new WaxTableRequest(
+                request.StartIndex, request.Count, _sortKey, _descending, request.CancellationToken));
+
+            var changed = _providerCount != result.TotalCount || _loadFailed;
+            _providerCount = result.TotalCount;
+            _loadFailed = false;
+            if (changed) StateHasChanged();
+
+            return new ItemsProviderResult<Row>(
+                result.Items.Select((item, i) => new Row(request.StartIndex + i, item)).ToList(),
+                result.TotalCount);
+        }
+        catch (OperationCanceledException) when (request.CancellationToken.IsCancellationRequested)
+        {
+            throw; // Virtualize expects this for a superseded request.
+        }
+        catch (Exception ex)
+        {
+            // Rethrowing would tear down the whole circuit; show a retry row instead.
+            Logger.LogError(ex, "Loading rows for the table '{Label}' failed.", Label);
+            _providerCount = 0;
+            _loadFailed = true;
+            StateHasChanged();
+            await OnLoadFailed.InvokeAsync(ex);
+            return new ItemsProviderResult<Row>([], 0);
+        }
+    }
+
+    private async Task SortAsync(WaxDataColumn<TItem> column)
+    {
+        _descending = _sortKey == column.Key && !_descending;
+        _sortKey = column.Key;
+        await RefreshAsync();
+    }
+
+    /* ---- Selection ---- */
+
+    private object KeyOf(TItem item) => RowKey?.Invoke(item) ?? item!;
+
+    private bool AllSelected => _rows.Count > 0 && _selected.Count >= _rows.Count && _rows.TrueForAll(r => _selected.ContainsKey(KeyOf(r.Item)));
+
+    private bool SomeSelected => _selected.Count > 0 && !AllSelected;
+
+    private Task ToggleRowAsync(TItem item, bool selected)
+    {
+        if (Selection == WaxTableSelection.Single) _selected.Clear();
+
+        if (selected) _selected[KeyOf(item)] = item;
+        else _selected.Remove(KeyOf(item));
+
+        return NotifySelectionAsync();
+    }
+
+    private Task ToggleAllAsync(bool _)
+    {
+        var selectAll = !AllSelected;
+        _selected.Clear();
+        if (selectAll)
+        {
+            foreach (var row in _rows) _selected[KeyOf(row.Item)] = row.Item;
+        }
+
+        return NotifySelectionAsync();
+    }
+
+    private Task NotifySelectionAsync()
+    {
+        // Remembered so the parent handing the same list back isn't taken for a change.
+        _lastSelectedItems = _selected.Values.ToList();
+        return SelectedItemsChanged.InvokeAsync(_lastSelectedItems);
+    }
+
+    /* ---- Markup ---- */
+
+    // Rendering the table as a child component delays it until every column has registered.
+    private static RenderFragment Deferred(RenderFragment content) => builder =>
+    {
+        builder.OpenComponent<WaxTableDefer>(0);
+        builder.AddComponentParameter(1, nameof(WaxTableDefer.ChildContent), content);
+        builder.CloseComponent();
+    };
+
+    private RenderFragment RenderTable => @<text>
+    @{ ApplyInitialSort(); }
+    <div class="wax-table-scroll @CssClass"
+         style="@RootStyle"
+         role="region"
+         aria-label="@Label"
+         aria-busy="@WaxAria.Bool(Loading)"
+         tabindex="0"
+         @attributes="AdditionalAttributes">
+        <table class="@TableClass" style="@TableStyle" aria-label="@Label" aria-rowcount="@(RowCount + 1)">
+            <colgroup>
+                @if (Selection != WaxTableSelection.None)
+                {
+                    <col style="width: 3.25rem" />
+                }
+                @foreach (var column in _columns)
+                {
+                    <col style="@(column.Width is null ? null : $"width: {column.Width}")" />
+                }
+            </colgroup>
+            <thead>
+                <tr aria-rowindex="1">
+                    @if (Selection != WaxTableSelection.None)
+                    {
+                        <th scope="col" class="@HeaderCell">
+                            @if (Selection == WaxTableSelection.Multiple && Items is { Count: > 0 })
+                            {
+                                <WaxCheckbox AriaLabel="Select all rows"
+                                             Value="AllSelected"
+                                             Indeterminate="SomeSelected"
+                                             ValueChanged="ToggleAllAsync"
+                                             Class="align-middle" />
+                            }
+                        </th>
+                    }
+                    @foreach (var column in _columns)
+                    {
+                        <th scope="col" class="@HeaderClass(column)" aria-sort="@AriaSort(column)">
+                            @if (column.Sortable)
+                            {
+                                <button type="button" class="group @SortButtonClass(column)" @onclick="() => SortAsync(column)">
+                                    <span class="truncate">@column.Title</span>
+                                    <LucideIcon Name="@SortIcon(column)" Size="14" StrokeWidth="@(_sortKey == column.Key ? 3 : 2)" ClassName="@SortIconClass(column)" />
+                                </button>
+                            }
+                            else
+                            {
+                                @column.Title
+                            }
+                        </th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @if (_loadFailed)
+                {
+                    @* Replaces Virtualize, which renders nothing when it fails while scrolled down. Retrying mounts it afresh. *@
+                    @ErrorRow
+                }
+                else if (ItemsProvider is not null)
+                {
+                    <Virtualize @ref="_virtualize"
+                                TItem="Row"
+                                ItemsProvider="LoadAsync"
+                                ItemComparer="_rowComparer"
+                                ItemSize="RowHeight"
+                                OverscanCount="Overscan"
+                                SpacerElement="tr">
+                        <ItemContent Context="row">@RenderRow(row)</ItemContent>
+                        <Placeholder>@SkeletonRow</Placeholder>
+                        <EmptyContent>@EmptyRow</EmptyContent>
+                    </Virtualize>
+                }
+                else if (Loading && _rows.Count == 0)
+                {
+                    @for (var i = 0; i < 5; i++)
+                    {
+                        @SkeletonRow
+                    }
+                }
+                else if (_rows.Count == 0)
+                {
+                    @EmptyRow
+                }
+                else
+                {
+                    <Virtualize Items="_rows" ItemSize="RowHeight" OverscanCount="Overscan" SpacerElement="tr" Context="row">
+                        @RenderRow(row)
+                    </Virtualize>
+                }
+            </tbody>
+        </table>
+    </div>
+    </text>;
+
+
+    private Task OnRowKeyDown(KeyboardEventArgs e, TItem item) =>
+        e.Key == "Enter" ? OnRowClick.InvokeAsync(item) : Task.CompletedTask;
+
+    private RenderFragment RenderRow(Row row) => OnRowClick.HasDelegate
+        ? @<tr @key="KeyOf(row.Item)"
+               class="@RowClass(row.Item)"
+               style="@RowStyle"
+               aria-rowindex="@(row.Index + 2)"
+               tabindex="0"
+               @onclick="() => OnRowClick.InvokeAsync(row.Item)"
+               @onkeydown="e => OnRowKeyDown(e, row.Item)">@RenderCells(row)</tr>
+        : @<tr @key="KeyOf(row.Item)" class="@RowClass(row.Item)" style="@RowStyle" aria-rowindex="@(row.Index + 2)">@RenderCells(row)</tr>;
+
+    private RenderFragment RenderCells(Row row) => @<text>
+        @if (Selection != WaxTableSelection.None)
+        {
+            <td class="@CellClass(row)" @onclick:stopPropagation="true" @onkeydown:stopPropagation="true">
+                <WaxCheckbox AriaLabel="Select row"
+                             Value="_selected.ContainsKey(KeyOf(row.Item))"
+                             ValueChanged="selected => ToggleRowAsync(row.Item, selected)"
+                             Class="align-middle" />
+            </td>
+        }
+        @foreach (var column in _columns)
+        {
+            <td class="@CellClass(row, column)"
+                @onclick:stopPropagation="column.StopRowClick"
+                @onkeydown:stopPropagation="column.StopRowClick">
+                @if (column.ChildContent is not null)
+                {
+                    @column.ChildContent(row.Item)
+                }
+                else
+                {
+                    @column.Text(row.Item)
+                }
+            </td>
+        }
+    </text>;
+
+    private RenderFragment SkeletonRow => @<tr style="@RowStyle" aria-hidden="true">
+        @for (var i = 0; i < ColumnCount; i++)
+        {
+            <td class="@BodyCell"><div class="h-3 w-3/5 rounded-full bg-muted animate-pulse"></div></td>
+        }
+    </tr>;
+
+    private RenderFragment EmptyRow => @<tr>
+        <td colspan="@ColumnCount" class="px-4 py-10 text-center text-sm text-muted-foreground">
+            <LucideIcon Name="inbox" Size="24" ClassName="mx-auto mb-2 opacity-60" />
+            @if (EmptyContent is not null)
+            {
+                @EmptyContent
+            }
+            else
+            {
+                <text>Nothing to show.</text>
+            }
+        </td>
+    </tr>;
+
+    private RenderFragment ErrorRow => @<tr>
+        <td colspan="@ColumnCount" class="px-4 py-8 text-center text-sm">
+            <LucideIcon Name="cloud-off" Size="24" ClassName="mx-auto mb-2 text-destructive" />
+            <p role="alert" class="mb-3 text-destructive">The rows could not be loaded.</p>
+            <WaxButton Size="WaxButtonSize.Small" Variant="WaxButtonVariant.Outlined" OnClick="RefreshAsync"><LucideIcon Name="rotate-cw" Size="14" />Try again</WaxButton>
+        </td>
+    </tr>;
+
+    /* ---- Styles ---- */
+
+    private const string HeaderCell =
+        "sticky top-0 z-10 h-11 border-b border-border bg-card px-4 text-left text-xs font-semibold text-muted-foreground";
+
+    private const string BodyCell = "truncate border-b border-border px-4 text-sm text-foreground";
+
+    private const string TableClass = "w-full table-fixed border-separate border-spacing-0";
+
+    private string CssClass => Cn.Of(
+        "w-full overflow-auto rounded-2xl border border-border bg-card outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        Class).Value;
+
+    private string RootStyle => $"max-height: {MaxHeight}; {Style}";
+
+    private string? TableStyle => MinWidth is null ? null : $"min-width: {MinWidth}";
+
+    private string RowStyle => string.Create(CultureInfo.InvariantCulture, $"height: {RowHeight}px");
+
+    private string RowClass(TItem item) => Cn.Of(
+        "transition-colors",
+        _selected.ContainsKey(KeyOf(item)) ? "bg-primary/10" : null,
+        OnRowClick.HasDelegate
+            ? "cursor-pointer outline-none hover:bg-muted focus-visible:bg-muted"
+            : null).Value;
+
+    private static KhamsinClass AlignClass(WaxColumnAlign align) => Kx.Variant(align,
+        (WaxColumnAlign.Start, "text-left"),
+        (WaxColumnAlign.Center, "text-center"),
+        (WaxColumnAlign.End, "text-right"));
+
+    // The table's own border already closes off the last row.
+    private string CellClass(Row row, WaxDataColumn<TItem>? column = null) => Cn.Of(
+        BodyCell,
+        AlignClass(column?.Align ?? WaxColumnAlign.Start),
+        // DM Sans has no tabular figures, so numeric cells use the mono face.
+        column?.IsNumeric == true ? "font-mono text-[13px]" : null,
+        row.Index == RowCount - 1 ? "border-b-0" : null).Value;
+
+    private static string HeaderClass(WaxDataColumn<TItem> column) => Cn.Of(HeaderCell, AlignClass(column.Align)).Value;
+
+    // The negative margin cancels the padding, so the title still lines up with the cells below.
+    private string SortButtonClass(WaxDataColumn<TItem> column) => Cn.Of(
+        "-mx-2 inline-flex h-7 max-w-[calc(100%+1rem)] cursor-pointer items-center gap-1 rounded-lg px-2 align-middle text-xs font-semibold transition-colors hover:bg-muted hover:text-foreground",
+        column.Align == WaxColumnAlign.End ? "flex-row-reverse" : null,
+        _sortKey == column.Key ? "text-foreground" : null).Value;
+
+    private string SortIcon(WaxDataColumn<TItem> column) =>
+        _sortKey != column.Key ? "chevrons-up-down" : _descending ? "arrow-down" : "arrow-up";
+
+    private string SortIconClass(WaxDataColumn<TItem> column) => Cn.Of(
+        "shrink-0 transition-opacity",
+        _sortKey == column.Key ? "text-primary" : "opacity-60 group-hover:opacity-100").Value;
+
+    private string? AriaSort(WaxDataColumn<TItem> column) => !column.Sortable
+        ? null
+        : _sortKey != column.Key ? "none" : _descending ? "descending" : "ascending";
+}

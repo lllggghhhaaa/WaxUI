@@ -7,17 +7,44 @@
         min-height: 100vh;
     }
 
+    /* Every scroll area gets a slim pill without arrow buttons. Don't set scrollbar-width or
+       scrollbar-color for Chromium: either one switches it back to native bars with arrows. */
     ::-webkit-scrollbar {
-        width: 6px;
+        width: 10px;
+        height: 10px;
     }
 
-    ::-webkit-scrollbar-track {
+    ::-webkit-scrollbar-button {
+        display: none;
+    }
+
+    ::-webkit-scrollbar-track,
+    ::-webkit-scrollbar-corner {
         background: transparent;
     }
 
     ::-webkit-scrollbar-thumb {
-        background: var(--muted);
+        min-width: 40px;
+        min-height: 40px;
+        border: 2px solid transparent;
         border-radius: 9999px;
+        background: color-mix(in oklab, var(--muted-foreground) 35%, transparent) padding-box;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background-color: color-mix(in oklab, var(--muted-foreground) 70%, transparent);
+    }
+
+    ::-webkit-scrollbar-thumb:active {
+        background-color: var(--primary);
+    }
+
+    /* Firefox has no ::-webkit-scrollbar and draws thin bars without buttons. */
+    @supports not selector(::-webkit-scrollbar) {
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: color-mix(in oklab, var(--muted-foreground) 35%, transparent) transparent;
+        }
     }
 
     * {
@@ -100,31 +127,8 @@
     }
 }
 
-/* Utility classes for scrollbars. */
+/* Utility class that hides the scrollbar. */
 @layer utilities {
-    .scrollbar-thin {
-        scrollbar-width: thin;
-        scrollbar-color: var(--border) transparent;
-    }
-
-    .scrollbar-thin::-webkit-scrollbar {
-        width: 6px;
-        height: 6px;
-    }
-
-    .scrollbar-thin::-webkit-scrollbar-track {
-        background: transparent;
-    }
-
-    .scrollbar-thin::-webkit-scrollbar-thumb {
-        background-color: var(--border);
-        border-radius: 999px;
-    }
-
-    .scrollbar-thin::-webkit-scrollbar-thumb:hover {
-        background-color: var(--muted-foreground);
-    }
-
     .scrollbar-none {
         scrollbar-width: none;
         -ms-overflow-style: none;
@@ -137,6 +141,42 @@
 
 /* Component-internal helpers. */
 @layer components {
+    /* Keeps the scrollbar out of the rounded corners of the element it belongs to. */
+    .wax-scroll-inset::-webkit-scrollbar-track:vertical {
+        margin-block: 16px;
+    }
+
+    .wax-scroll-inset::-webkit-scrollbar-track:horizontal {
+        margin-inline: 16px;
+    }
+
+    /* WaxChart "View data": the chevron replaces the browser's marker and turns when open. */
+    .wax-chart-data > summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .wax-chart-data[open] > summary > svg {
+        transform: rotate(90deg);
+    }
+
+    /* WaxDataTable scroll area: the vertical scrollbar starts below the sticky header (h-11).
+       The background draws the header's bottom line across the scrollbar gutter, which cells
+       can't reach. */
+    .wax-table-scroll {
+        background-image: linear-gradient(var(--border), var(--border));
+        background-position: 0 calc(2.75rem - 1px);
+        background-size: 100% 1px;
+        background-repeat: no-repeat;
+    }
+
+    .wax-table-scroll::-webkit-scrollbar-track:vertical {
+        margin-block: calc(2.75rem + 2px) 10px;
+    }
+
+    .wax-table-scroll::-webkit-scrollbar-track:horizontal {
+        margin-inline: 10px;
+    }
+
     /* WaxSlider native inputs: transparent, with an invisible 20px thumb matching the
        visual thumb, so the native thumb and the drawn one share the same travel path. */
     .wax-slider-input {

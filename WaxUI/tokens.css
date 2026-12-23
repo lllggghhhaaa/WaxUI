@@ -54,6 +54,12 @@
     --chart-3: #E8A020;
     --chart-4: #7B5EA7;
     --chart-5: #3A8FA8;
+    /* Chart series order used by WaxLineChart/WaxBarChart: neighbours stay distinct with color-vision deficiencies. */
+    --series-1: #C4522A;
+    --series-2: #2E8FB5;
+    --series-3: #D48A0C;
+    --series-4: #7B52B5;
+    --series-5: #4E9A3F;
     --radius: 1.25rem;
     --sidebar: oklch(0.985 0 0);
     --sidebar-foreground: oklch(0.145 0 0);
@@ -101,6 +107,11 @@
     --chart-3: #F0B030;
     --chart-4: #9B7EC8;
     --chart-5: #4AAFCA;
+    --series-1: #E06B40;
+    --series-2: #2F9BC4;
+    --series-3: #CF8F1E;
+    --series-4: #9B72D8;
+    --series-5: #5BA24C;
     --sidebar: #2A1A0E;
     --sidebar-foreground: #F5E8D8;
     --sidebar-primary: #E06B40;

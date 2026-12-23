@@ -43,9 +43,13 @@ internal static class WaxFileDrop
     /// <param name="file">The selected or dropped file.</param>
     /// <param name="accept">The input's accept list (extensions and MIME types); empty accepts anything.</param>
     /// <param name="maxSize">Maximum size in bytes; zero or negative means unlimited.</param>
-    public static string? Validate(IBrowserFile file, string accept, long maxSize)
+    public static string? Validate(IBrowserFile file, string accept, long maxSize) =>
+        Validate(file.Name, file.ContentType, file.Size, accept, maxSize);
+
+    /// <inheritdoc cref="Validate(IBrowserFile, string, long)"/>
+    public static string? Validate(string name, string? contentType, long size, string accept, long maxSize)
     {
-        if (!IsAccepted(file, accept))
+        if (!IsAccepted(name, contentType ?? string.Empty, accept))
         {
             var description = DescribeAccept(accept);
             return description.Length > 0
@@ -53,7 +57,7 @@ internal static class WaxFileDrop
                 : "Unsupported file type.";
         }
 
-        if (maxSize > 0 && file.Size > maxSize)
+        if (maxSize > 0 && size > maxSize)
             return $"That file is larger than {FormatSize(maxSize)}.";
 
         return null;
@@ -79,11 +83,12 @@ internal static class WaxFileDrop
     /// <summary>Formats a byte count as "820 KB" / "1.5 MB" (invariant culture).</summary>
     public static string FormatSize(long bytes)
     {
-        const double kb = 1024, mb = kb * 1024, gb = mb * 1024;
+        const double kb = 1024, mb = kb * 1024, gb = mb * 1024, tb = gb * 1024;
         var culture = CultureInfo.InvariantCulture;
 
         return bytes switch
         {
+            >= (long)tb => string.Create(culture, $"{bytes / tb:0.#} TB"),
             >= (long)gb => string.Create(culture, $"{bytes / gb:0.#} GB"),
             >= (long)mb => string.Create(culture, $"{bytes / mb:0.#} MB"),
             >= (long)kb => string.Create(culture, $"{bytes / kb:0.#} KB"),
@@ -91,13 +96,12 @@ internal static class WaxFileDrop
         };
     }
 
-    private static bool IsAccepted(IBrowserFile file, string accept)
+    private static bool IsAccepted(string name, string contentType, string accept)
     {
         if (string.IsNullOrWhiteSpace(accept))
             return true;
 
-        var extension = Path.GetExtension(file.Name);
-        var contentType = file.ContentType ?? string.Empty;
+        var extension = Path.GetExtension(name);
 
         foreach (var entry in Split(accept))
         {

@@ -1,0 +1,15 @@
+@using WaxUI.DataTable
+
+<WaxDataTable TItem="string" Items="_items" Loading="_loading" Label="Backups">
+    <ChildContent>
+        <WaxDataColumn Title="Backup" Value="b => b" />
+        <WaxDataColumn Title="Status" Value="@(_ => "Complete")" Width="8rem" />
+    </ChildContent>
+    <EmptyContent>No backups yet. The first one runs tonight.</EmptyContent>
+</WaxDataTable>
+<label class="mt-3 flex items-center gap-2 text-sm"><input type="checkbox" @bind="_loading" /> Loading</label>
+
+@code {
+    private readonly List<string> _items = [];
+    private bool _loading;
+}

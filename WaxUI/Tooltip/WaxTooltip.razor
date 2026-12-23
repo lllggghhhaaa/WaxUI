@@ -1,0 +1,78 @@
+@using Microsoft.JSInterop
+@using WaxUI.Popover
+@using WaxUI.Services
+@using WaxUI.Utils
+
+@inherits WaxComponent
+@implements IAsyncDisposable
+@inject IJSRuntime Js
+
+@* `hidden` is constant here and toggled by Scripts/tooltip.ts, so hovering never reaches .NET. *@
+<span class="inline-flex max-w-full" style="@Style" @attributes="AdditionalAttributes">
+    <span class="inline-flex min-w-0" @ref="_triggerRef">@ChildContent</span>
+    <span @ref="_panelRef" id="@_panelId" role="tooltip" class="@PanelClass" hidden>
+        @if (TooltipContent is not null)
+        {
+            @TooltipContent
+        }
+        else
+        {
+            @Text
+        }
+    </span>
+</span>
+
+@code {
+    private readonly string _panelId = $"wax-tooltip-{Guid.NewGuid():N}";
+    private ElementReference _triggerRef;
+    private ElementReference _panelRef;
+    private WaxJsModule? _js;
+
+    /// <summary>The element the tooltip describes. Keyboard users only reach it when it is focusable.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>Tooltip text.</summary>
+    [Parameter] public string? Text { get; set; }
+
+    /// <summary>Custom tooltip markup; replaces Text. Keep it non-interactive and use WaxPopover for anything clickable.</summary>
+    [Parameter] public RenderFragment? TooltipContent { get; set; }
+
+    /// <summary>Preferred side; flips when the viewport is tight.</summary>
+    [Parameter] public WaxPopoverPlacement Placement { get; set; } = WaxPopoverPlacement.Top;
+
+    /// <summary>Gap between the element and the tooltip, in px.</summary>
+    [Parameter] public int Offset { get; set; } = 6;
+
+    /// <summary>Hover time before the tooltip shows, in ms. Keyboard focus shows it at once.</summary>
+    [Parameter] public int Delay { get; set; } = 300;
+
+    /// <summary>Never shows the tooltip.</summary>
+    [Parameter] public bool Disabled { get; set; }
+
+    private string PanelClass => Cn.Of(
+        "fixed z-[97] w-max max-w-64 rounded-xl bg-foreground px-3 py-1.5 text-xs font-medium text-background shadow-lg",
+        WaxMotion.PanelEnter,
+        Class).Value;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        _js ??= new WaxJsModule(Js, WaxModulePaths.Tooltip, InteropLogger, Assets);
+
+        // Synced after every render: the content may have replaced the focusable element.
+        await _js.InvokeVoidAsync("sync", _triggerRef, _panelRef, new
+        {
+            Placement = Placement.ToPlacementName(),
+            Offset,
+            Delay,
+            Disabled = Disabled || (TooltipContent is null && string.IsNullOrWhiteSpace(Text)),
+        });
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_js is null) return;
+
+        await _js.InvokeVoidAsync("detach", _panelRef);
+        await _js.DisposeAsync();
+    }
+}

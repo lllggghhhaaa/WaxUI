@@ -1,0 +1,10 @@
+@using WaxUI.Chart
+
+<WaxChart Type="WaxChartType.Area" Label="Response time" Labels="_minutes" Series="_series" ValueFormat="@(v => $"{v:0.#} ms")" Height="160" />
+
+@code {
+    private readonly string[] _minutes = Enumerable.Range(0, 30).Select(m => $"12:{m:00}").ToArray();
+
+    private readonly WaxChartSeries[] _series =
+        [new("p99", Enumerable.Range(0, 30).Select(m => (double?)(1.4 + Math.Abs(Math.Sin(m * 1.7)) * 0.8)).ToArray())];
+}

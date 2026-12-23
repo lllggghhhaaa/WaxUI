@@ -8,6 +8,7 @@
         type="button"
         role="checkbox"
         aria-checked="@AriaChecked"
+        aria-label="@AriaLabel"
         disabled="@Disabled"
         @onclick="HandleClick"
         class="@BoxClass group">
@@ -35,6 +36,8 @@
 
     /// <summary>Text next to the checkbox; clicking it toggles the checkbox.</summary>
     [Parameter] public string? Label { get; set; }
+    /// <summary>Accessible name for a checkbox without a visible Label.</summary>
+    [Parameter] public string? AriaLabel { get; set; }
     /// <summary>Disables the checkbox.</summary>
     [Parameter] public bool Disabled { get; set; }
 

@@ -1,0 +1,15 @@
+@page "/component/text-area"
+@using WaxUI.TextField
+
+<DocsPage Title="Text Area">
+    <Lead>Multi-line text input that matches <a href="component/text-field">Text Field</a>, with optional automatic height and a character counter.</Lead>
+    <ChildContent>
+        <DocsExample Title="Variants" Demo="typeof(Demos.TextArea.Basic)" />
+        <DocsExample Title="Auto Grow and Counter" Demo="typeof(Demos.TextArea.AutoGrow)">
+            <Description>Grows from <code>Rows</code> to <code>MaxRows</code> lines, then scrolls.</Description>
+        </DocsExample>
+
+        <DocsHeading Text="API" />
+        <ApiTable Component="typeof(WaxTextArea)" />
+    </ChildContent>
+</DocsPage>

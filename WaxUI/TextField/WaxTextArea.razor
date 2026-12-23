@@ -1,0 +1,135 @@
+@using System.Globalization
+@using WaxUI.Utils
+
+@inherits WaxComponent
+
+<div class="@CssClass" style="@Style">
+    @* The label sits above the scrolling textarea, not over it, so text never slides under it. *@
+    <div class="@BoxClass">
+        <label for="@_fieldId" class="@LabelClass">@Label</label>
+        <textarea id="@_fieldId"
+                  value="@Value"
+                  @oninput="OnInput"
+                  @onfocus="() => _focused = true"
+                  @onblur="() => _focused = false"
+                  rows="@Rows"
+                  maxlength="@MaxLength"
+                  placeholder="@(_focused ? Placeholder : string.Empty)"
+                  disabled="@Disabled"
+                  readonly="@ReadOnly"
+                  class="wax-scroll-inset @InputClass"
+                  style="@SizeStyle"
+                  aria-invalid="@WaxAria.Bool(HasError)"
+                  aria-describedby="@(HasMessage ? MessageId : null)"
+                  @attributes="AdditionalAttributes"></textarea>
+        @if (Variant == WaxFieldVariant.Filled)
+        {
+            <span class="@BottomLineClass"></span>
+        }
+    </div>
+
+    @if (HasMessage || ShowCount)
+    {
+        <div class="flex items-start justify-between gap-4 px-4 text-xs text-muted-foreground">
+            <p id="@MessageId" class="@Kx.When(HasError, "text-destructive")">@(HasError ? Error : Helper)</p>
+            @if (ShowCount)
+            {
+                <span class="shrink-0 tabular-nums">@CountText</span>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private readonly string _fieldId = $"wax-textarea-{Guid.NewGuid():N}";
+    private bool _focused;
+
+    /// <summary>Floating label; also the field's accessible name.</summary>
+    [Parameter, EditorRequired] public string Label { get; set; } = default!;
+    /// <summary>Placeholder shown while the field is empty and focused.</summary>
+    [Parameter] public string? Placeholder { get; set; }
+    /// <summary>The text. Use with ValueChanged or @bind-Value.</summary>
+    [Parameter] public string Value { get; set; } = string.Empty;
+    /// <summary>Raised with the new text as the user types.</summary>
+    [Parameter] public EventCallback<string> ValueChanged { get; set; }
+
+    /// <summary>Visible lines; the minimum height when AutoGrow is on.</summary>
+    [Parameter] public int Rows { get; set; } = 3;
+    /// <summary>Grows with the text up to MaxRows. Browsers without CSS field-sizing keep the Rows height and scroll.</summary>
+    [Parameter] public bool AutoGrow { get; set; }
+    /// <summary>Most lines shown before the field scrolls. Only used with AutoGrow.</summary>
+    [Parameter] public int MaxRows { get; set; } = 10;
+
+    /// <summary>Longest text the browser accepts.</summary>
+    [Parameter] public int? MaxLength { get; set; }
+    /// <summary>Shows a character counter, against MaxLength when it is set.</summary>
+    [Parameter] public bool ShowCount { get; set; }
+
+    /// <summary>Helper text under the field; linked to the field for screen readers.</summary>
+    [Parameter] public string? Helper { get; set; }
+    /// <summary>Error message; marks the field invalid and replaces the helper text.</summary>
+    [Parameter] public string? Error { get; set; }
+    /// <summary>Filled or outlined field.</summary>
+    [Parameter] public WaxFieldVariant Variant { get; set; } = WaxFieldVariant.Filled;
+    /// <summary>Disables the field.</summary>
+    [Parameter] public bool Disabled { get; set; }
+    /// <summary>Lets the text be selected and copied but not edited.</summary>
+    [Parameter] public bool ReadOnly { get; set; }
+
+    private bool HasError => !string.IsNullOrEmpty(Error);
+    private bool HasMessage => HasError || !string.IsNullOrEmpty(Helper);
+    private string MessageId => $"{_fieldId}-message";
+    private bool IsActive => _focused || !string.IsNullOrEmpty(Value);
+
+    private string CountText => MaxLength is { } max
+        ? string.Create(CultureInfo.InvariantCulture, $"{Value?.Length ?? 0} / {max}")
+        : (Value?.Length ?? 0).ToString(CultureInfo.InvariantCulture);
+
+    // 1lh is one line of the field's own text; 0.75rem is its bottom padding (pb-3).
+    private string? SizeStyle => AutoGrow
+        ? string.Create(CultureInfo.InvariantCulture,
+            $"min-height: calc({Rows}lh + 0.75rem); max-height: calc({Math.Max(Rows, MaxRows)}lh + 0.75rem);")
+        : null;
+
+    private async Task OnInput(ChangeEventArgs e)
+    {
+        Value = e.Value?.ToString() ?? string.Empty;
+        await ValueChanged.InvokeAsync(Value);
+    }
+
+    private string CssClass => Cn.Of("flex flex-col gap-1 w-full", Class).Value;
+
+    private string BoxClass => Cn.Of(
+        "relative overflow-hidden pt-6 transition-colors duration-200",
+        Disabled ? "opacity-60" : null,
+        Variant == WaxFieldVariant.Filled
+            ? "rounded-3xl bg-input-background"
+            : Cn.Of(
+                "rounded-2xl border-2 bg-background",
+                HasError
+                    ? "border-destructive"
+                    : _focused
+                        ? "border-primary"
+                        : "border-border hover:border-muted-foreground/40")).Value;
+
+    private string InputClass => Cn.Of(
+        "block w-full border-none bg-transparent px-4 pb-3 text-base font-normal text-foreground outline-none placeholder:text-muted-foreground",
+        AutoGrow ? "resize-none field-sizing-content" : "resize-y").Value;
+
+    private string BottomLineClass => Cn.Of(
+        "absolute bottom-0 left-0 right-0 mx-4 h-0.5 rounded-full transition-colors duration-200 mask-[linear-gradient(to_right,transparent_0,black_24px,black_calc(100%-24px),transparent_100%)]",
+        HasError
+            ? "bg-destructive"
+            : _focused
+                ? "bg-primary"
+                : "bg-muted-foreground/30").Value;
+
+    private string LabelClass => Cn.Of(
+        "absolute left-4 pointer-events-none font-medium transition-all duration-200",
+        IsActive ? "top-1.5 text-xs" : "top-4 text-base",
+        HasError
+            ? "text-destructive"
+            : _focused
+                ? "text-primary"
+                : "text-muted-foreground").Value;
+}

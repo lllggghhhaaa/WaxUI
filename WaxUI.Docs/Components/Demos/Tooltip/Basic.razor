@@ -1,0 +1,16 @@
+@using LucideBlazor
+@using WaxUI.IconButton
+@using WaxUI.Popover
+@using WaxUI.Tooltip
+
+<div class="flex flex-wrap gap-3">
+    <WaxTooltip Text="Copy the public link">
+        <WaxIconButton aria-label="Copy link"><LucideIcon Name="link" Size="16" /></WaxIconButton>
+    </WaxTooltip>
+    <WaxTooltip Text="Opens below" Placement="WaxPopoverPlacement.Bottom">
+        <WaxIconButton aria-label="Download"><LucideIcon Name="download" Size="16" /></WaxIconButton>
+    </WaxTooltip>
+    <WaxTooltip Text="Opens to the right" Placement="WaxPopoverPlacement.Right">
+        <WaxIconButton aria-label="Settings"><LucideIcon Name="settings" Size="16" /></WaxIconButton>
+    </WaxTooltip>
+</div>

@@ -1,0 +1,433 @@
+@using LucideBlazor
+@using Microsoft.Extensions.Logging
+@using Microsoft.JSInterop
+@using WaxUI.Button
+@using WaxUI.Dropzone
+@using WaxUI.IconButton
+@using WaxUI.Progress
+@using WaxUI.Services
+@using WaxUI.Theme
+@using WaxUI.Utils
+
+@inherits WaxComponent
+@implements IAsyncDisposable
+@inject IJSRuntime Js
+@inject ILogger<WaxUploadQueue> Logger
+
+<div @ref="_rootRef" class="@CssClass" style="@Style" @attributes="AdditionalAttributes">
+    <div @ref="_zoneRef" class="@ZoneClass" aria-disabled="@WaxAria.Bool(Disabled)">
+        <input type="file" multiple class="sr-only" accept="@Accept" disabled="@Disabled" tabindex="-1" aria-hidden="true" />
+        <div class="@IconBubbleClass">
+            <LucideIcon Name="cloud-upload" Size="22" />
+        </div>
+        <div class="min-w-0 flex-1">
+            <p class="m-0 text-sm font-semibold">@(_dragging ? "Drop them right here" : Label)</p>
+            <p class="m-0 mt-0.5 text-xs text-muted-foreground">@DescriptionText</p>
+        </div>
+        <WaxButton Size="WaxButtonSize.Small" Variant="WaxButtonVariant.Outlined" Disabled="Disabled" OnClick="OpenPickerAsync">
+            Browse files
+        </WaxButton>
+    </div>
+
+    @if (_files.Count > 0)
+    {
+        <div class="mt-4 flex items-center justify-between gap-3">
+            <p class="m-0 text-xs text-muted-foreground" role="status">@SummaryText</p>
+            <div class="flex gap-2">
+                @if (!AutoStart && _files.Exists(f => f.Status == WaxUploadStatus.Queued) && !_started)
+                {
+                    <WaxButton Size="WaxButtonSize.Small" Disabled="Disabled" OnClick="StartAsync">Upload</WaxButton>
+                }
+                @if (_files.Exists(IsFinished))
+                {
+                    <WaxButton Size="WaxButtonSize.Small" Variant="WaxButtonVariant.Text" OnClick="ClearFinishedAsync">Clear finished</WaxButton>
+                }
+            </div>
+        </div>
+
+        <ul class="m-0 mt-2 max-h-80 list-none space-y-2 overflow-y-auto p-0">
+            @foreach (var file in _files)
+            {
+                <li @key="file" class="flex items-center gap-3 rounded-2xl border border-border bg-card px-3 py-2.5">
+                    <LucideIcon Name="@IconOf(file)" Size="18" ClassName="@IconClass(file)" />
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-baseline justify-between gap-3">
+                            <span class="truncate text-sm font-medium text-foreground" title="@file.Name">@file.Name</span>
+                            <span class="shrink-0 text-xs tabular-nums text-muted-foreground">@DetailOf(file)</span>
+                        </div>
+                        @if (file.Status == WaxUploadStatus.Uploading)
+                        {
+                            <WaxProgressBar Value="file.Percent"
+                                            Indeterminate="file.BytesSent == 0 || file.BytesSent >= file.Size"
+                                            Class="mt-1.5 h-1.5"
+                                            aria-label="@($"Uploading {file.Name}")" />
+                        }
+                        else if (file.Error is not null)
+                        {
+                            <p class="m-0 mt-0.5 text-xs text-destructive">@file.Error</p>
+                        }
+                    </div>
+                    @if (file.Status is WaxUploadStatus.Failed or WaxUploadStatus.Cancelled)
+                    {
+                        <WaxIconButton Size="WaxIconButtonSize.Small" Title="@($"Retry {file.Name}")" Disabled="Disabled" OnClick="() => RetryAsync(file)">
+                            <LucideIcon Name="rotate-cw" Size="15" />
+                        </WaxIconButton>
+                    }
+                    @if (file.Status == WaxUploadStatus.Uploading)
+                    {
+                        <WaxIconButton Size="WaxIconButtonSize.Small" Title="@($"Cancel {file.Name}")" OnClick="() => CancelAsync(file)">
+                            <LucideIcon Name="x" Size="15" />
+                        </WaxIconButton>
+                    }
+                    else
+                    {
+                        <WaxIconButton Size="WaxIconButtonSize.Small" Title="@($"Remove {file.Name} from the list")" OnClick="() => RemoveAsync(file)">
+                            <LucideIcon Name="x" Size="15" />
+                        </WaxIconButton>
+                    }
+                </li>
+            }
+        </ul>
+    }
+</div>
+
+@code {
+    private readonly List<WaxUploadFile> _files = [];
+    private ElementReference _rootRef;
+    private ElementReference _zoneRef;
+    private WaxJsModule? _js;
+    private DotNetObjectReference<WaxUploadQueue>? _selfRef;
+    private bool _dropAttached;
+    private bool _dragging;
+    private bool _started;
+    private bool _wasBusy;
+    private bool _disposed;
+
+    /// <summary>Returns where to send a file, e.g. a signed URL. Called just before each attempt, so a retry gets a fresh one. Throw to refuse the file.</summary>
+    [Parameter, EditorRequired] public Func<WaxUploadFile, Task<WaxUploadTarget>> GetTarget { get; set; } = null!;
+
+    /// <summary>Headline of the drop area.</summary>
+    [Parameter] public string Label { get; set; } = "Drag and drop files";
+
+    /// <summary>Hint under the headline; defaults to the accepted formats and size limit.</summary>
+    [Parameter] public string? Description { get; set; }
+
+    /// <summary>Comma-separated MIME types or extensions; empty accepts anything.</summary>
+    [Parameter] public string Accept { get; set; } = string.Empty;
+
+    /// <summary>Largest accepted file in bytes; zero means no limit.</summary>
+    [Parameter] public long MaxSize { get; set; }
+
+    /// <summary>Files sent at the same time.</summary>
+    [Parameter] public int Concurrency { get; set; } = 3;
+
+    /// <summary>Parts of one file sent at the same time in a multipart upload.</summary>
+    [Parameter] public int PartConcurrency { get; set; } = 4;
+
+    /// <summary>How often a request is repeated after a connection error or a 408, 429 or 5xx response.</summary>
+    [Parameter] public int Retries { get; set; } = 3;
+
+    /// <summary>Starts uploading as soon as files are added; otherwise the user presses Upload.</summary>
+    [Parameter] public bool AutoStart { get; set; } = true;
+
+    /// <summary>Blocks adding files. Running uploads continue.</summary>
+    [Parameter] public bool Disabled { get; set; }
+
+    /// <summary>Raised when a file's bytes are sent and before it shows as complete; finish multipart uploads here. Throwing marks the file as failed.</summary>
+    [Parameter] public EventCallback<WaxUploadResult> OnUploaded { get; set; }
+
+    /// <summary>Raised when a file fails after all retries.</summary>
+    [Parameter] public EventCallback<WaxUploadFile> OnFailed { get; set; }
+
+    /// <summary>Raised when nothing is queued or uploading any more.</summary>
+    [Parameter] public EventCallback OnQueueCompleted { get; set; }
+
+    /// <summary>The files in the queue, in the order they were added.</summary>
+    public IReadOnlyList<WaxUploadFile> Files => _files;
+
+    /* ---- Queue ---- */
+
+    /// <summary>Starts the queued files. Only needed when AutoStart is off.</summary>
+    public Task StartAsync()
+    {
+        _started = true;
+        return PumpAsync();
+    }
+
+    private static bool IsFinished(WaxUploadFile file) => file.Status is not (WaxUploadStatus.Queued or WaxUploadStatus.Uploading);
+
+    private async Task PumpAsync()
+    {
+        if (_disposed) return;
+
+        if (AutoStart || _started)
+        {
+            var free = Math.Max(1, Concurrency) - _files.Count(f => f.Status == WaxUploadStatus.Uploading);
+            foreach (var file in _files.Where(f => f.Status == WaxUploadStatus.Queued).Take(Math.Max(0, free)).ToList())
+            {
+                file.Status = WaxUploadStatus.Uploading;
+                _wasBusy = true;
+                _ = SendAsync(file, ++file.Attempt);
+            }
+        }
+
+        StateHasChanged();
+
+        if (_wasBusy && !_files.Exists(f => f.Status == WaxUploadStatus.Uploading) && (_files.TrueForAll(IsFinished) || !(AutoStart || _started)))
+        {
+            _wasBusy = false;
+            _started = false;
+            await OnQueueCompleted.InvokeAsync();
+        }
+    }
+
+    private async Task SendAsync(WaxUploadFile file, int attempt)
+    {
+        try
+        {
+            var target = await GetTarget(file);
+            if (file.Attempt != attempt || _disposed) return;
+
+            var (started, _) = await _js!.TryInvokeAsync<object?>("start", _rootRef, file.Id, new
+            {
+                target.Url,
+                target.Method,
+                target.Headers,
+                target.WithCredentials,
+                PartSize = target.PartUrls is null ? 0 : target.PartSize,
+                target.PartUrls,
+                PartConcurrency,
+                Retries,
+            });
+            if (!started) await FailAsync(file, attempt, "The upload could not be started.");
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Preparing the upload of '{FileName}' failed.", file.Name);
+            await FailAsync(file, attempt, "The upload could not be started.");
+        }
+    }
+
+    private async Task FailAsync(WaxUploadFile file, int attempt, string error)
+    {
+        if (file.Attempt != attempt || _disposed) return;
+
+        file.Attempt++;
+        file.Status = WaxUploadStatus.Failed;
+        file.Error = error;
+        await OnFailed.InvokeAsync(file);
+        await PumpAsync();
+    }
+
+    private Task RetryAsync(WaxUploadFile file)
+    {
+        file.Status = WaxUploadStatus.Queued;
+        file.Error = null;
+        file.BytesSent = 0;
+        file.Parts.Clear();
+        if (AutoStart || _started) return PumpAsync();
+
+        // Retry only this file; the ones waiting for the Upload button keep waiting.
+        file.Status = WaxUploadStatus.Uploading;
+        _wasBusy = true;
+        return SendAsync(file, ++file.Attempt);
+    }
+
+    private async Task CancelAsync(WaxUploadFile file)
+    {
+        file.Attempt++;
+        file.Status = WaxUploadStatus.Cancelled;
+        await CallAsync("cancel", file);
+        await PumpAsync();
+    }
+
+    private async Task RemoveAsync(WaxUploadFile file)
+    {
+        file.Attempt++;
+        _files.Remove(file);
+        await CallAsync("discard", file);
+        await PumpAsync();
+    }
+
+    private async Task ClearFinishedAsync()
+    {
+        foreach (var file in _files.Where(IsFinished).ToList())
+        {
+            _files.Remove(file);
+            await CallAsync("discard", file);
+        }
+    }
+
+    private Task CallAsync(string function, WaxUploadFile file) =>
+        _js?.InvokeVoidAsync(function, _rootRef, file.Id) ?? Task.CompletedTask;
+
+    private Task OpenPickerAsync() => _js?.InvokeVoidAsync("openPicker", _rootRef) ?? Task.CompletedTask;
+
+    /* ---- Called from upload.ts ---- */
+
+    public sealed record AddedFile(int Id, string Name, string ContentType, long Size);
+
+    [JSInvokable]
+    public async Task OnFilesAdded(AddedFile[] files)
+    {
+        foreach (var added in files)
+        {
+            var file = new WaxUploadFile(added.Id, added.Name, added.ContentType, added.Size);
+            _files.Add(file);
+
+            file.Error = Disabled ? "Uploads are turned off." : WaxFileDrop.Validate(file.Name, file.ContentType, file.Size, Accept, MaxSize);
+            if (file.Error is null) continue;
+
+            file.Status = WaxUploadStatus.Rejected;
+            await CallAsync("discard", file);
+        }
+
+        await PumpAsync();
+    }
+
+    [JSInvokable]
+    public void OnUploadProgress(int id, long loaded)
+    {
+        if (Find(id) is not { } file) return;
+
+        file.BytesSent = loaded;
+        StateHasChanged();
+    }
+
+    [JSInvokable]
+    public void OnPartUploaded(int id, int number, string? etag) => Find(id)?.Parts.Add(new WaxUploadedPart(number, etag));
+
+    [JSInvokable]
+    public async Task OnUploadFinished(int id, string? error, string? body)
+    {
+        if (Find(id) is not { } file) return;
+
+        var attempt = file.Attempt;
+        if (error is not null)
+        {
+            await FailAsync(file, attempt, error);
+            return;
+        }
+
+        file.BytesSent = file.Size;
+        StateHasChanged();
+
+        try
+        {
+            await OnUploaded.InvokeAsync(new WaxUploadResult(file, file.Parts.OrderBy(p => p.Number).ToList(), body ?? string.Empty));
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Finishing the upload of '{FileName}' failed.", file.Name);
+            await FailAsync(file, attempt, "The upload could not be finished.");
+            return;
+        }
+
+        if (file.Attempt != attempt) return;
+        file.Status = WaxUploadStatus.Completed;
+        await PumpAsync();
+    }
+
+    [JSInvokable]
+    public void OnDragStateChanged(bool dragging)
+    {
+        _dragging = dragging;
+        StateHasChanged();
+    }
+
+    private WaxUploadFile? Find(int id) => _files.Find(f => f.Id == id && f.Status == WaxUploadStatus.Uploading);
+
+    /* ---- Lifecycle ---- */
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _js = new WaxJsModule(Js, WaxModulePaths.Upload, InteropLogger, Assets);
+            _selfRef = DotNetObjectReference.Create(this);
+            await _js.InvokeVoidAsync("attach", _rootRef, _selfRef);
+        }
+
+        if (_js is not null && _dropAttached == Disabled)
+        {
+            _dropAttached = !Disabled;
+            await _js.InvokeVoidAsync("setDropTarget", _rootRef, _zoneRef, _dropAttached);
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        _disposed = true;
+        if (_js is not null)
+        {
+            await _js.InvokeVoidAsync("detach", _rootRef);
+            await _js.DisposeAsync();
+        }
+
+        _selfRef?.Dispose();
+    }
+
+    /* ---- Display ---- */
+
+    private string DescriptionText
+    {
+        get
+        {
+            if (Description is not null) return Description;
+
+            var formats = WaxFileDrop.DescribeAccept(Accept);
+            formats = formats.Length == 0 ? "Any file" : char.ToUpperInvariant(formats[0]) + formats[1..];
+            return MaxSize > 0 ? $"{formats} up to {WaxFileDrop.FormatSize(MaxSize)}" : formats;
+        }
+    }
+
+    private string SummaryText
+    {
+        get
+        {
+            int Count(WaxUploadStatus status) => _files.Count(f => f.Status == status);
+
+            var rejected = Count(WaxUploadStatus.Rejected);
+            var failed = Count(WaxUploadStatus.Failed);
+            var text = $"{Count(WaxUploadStatus.Completed)} of {_files.Count - rejected} uploaded";
+            if (failed > 0) text += $", {failed} failed";
+            if (rejected > 0) text += $", {rejected} rejected";
+            return text;
+        }
+    }
+
+    private static string DetailOf(WaxUploadFile file) => file.Status switch
+    {
+        WaxUploadStatus.Queued => $"{WaxFileDrop.FormatSize(file.Size)} · Waiting",
+        WaxUploadStatus.Uploading when file.BytesSent >= file.Size && file.Size > 0 => "Finishing",
+        WaxUploadStatus.Uploading => $"{WaxFileDrop.FormatSize(file.BytesSent)} of {WaxFileDrop.FormatSize(file.Size)}",
+        WaxUploadStatus.Cancelled => "Cancelled",
+        _ => WaxFileDrop.FormatSize(file.Size),
+    };
+
+    private static string IconOf(WaxUploadFile file) => file.Status switch
+    {
+        WaxUploadStatus.Completed => "circle-check",
+        WaxUploadStatus.Failed or WaxUploadStatus.Rejected => "circle-exclamation-point",
+        _ => file.ContentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase) ? "image" : "file",
+    };
+
+    private static string IconClass(WaxUploadFile file) => Cn.Of(
+        "shrink-0",
+        file.Status == WaxUploadStatus.Completed
+            ? "text-secondary"
+            : file.Status is WaxUploadStatus.Failed or WaxUploadStatus.Rejected
+                ? "text-destructive"
+                : "text-muted-foreground").Value;
+
+    private string CssClass => Cn.Of("block w-full", Class).Value;
+
+    private string ZoneClass => Cn.Of(
+        "flex flex-wrap items-center gap-4 rounded-3xl border-2 border-dashed p-4 transition-colors",
+        _dragging ? "border-primary bg-primary/10" : "border-border bg-background",
+        Disabled ? "opacity-60" : null).Value;
+
+    private string IconBubbleClass => Cn.Of(
+        "flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl",
+        _dragging ? "bg-primary text-primary-foreground" : "bg-primary/10 text-primary").Value;
+}

@@ -247,7 +247,8 @@ function fitsOnSide(side: Side, rect: DOMRect, pw: number, ph: number, offset: n
     }
 }
 
-function position(
+/** Places a fixed panel next to its anchor (flip, then shift); returns the applied placement. */
+export function position(
     anchor: HTMLElement,
     panel: HTMLElement,
     arrow: HTMLElement | null,

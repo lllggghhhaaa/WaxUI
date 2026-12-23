@@ -1,0 +1,14 @@
+@using WaxUI.Chart
+
+<WaxChart Type="WaxChartType.StackedBar" Label="Storage by drive and content" Labels="@(["nvme0", "nvme1", "hdd0", "hdd1"])" Series="_series" Unit="WaxChartUnit.Bytes" />
+
+@code {
+    private const double Gb = 1024d * 1024 * 1024;
+
+    private readonly WaxChartSeries[] _series =
+    [
+        new("Images", [310 * Gb, 280 * Gb, 620 * Gb, 540 * Gb]),
+        new("Video", [120 * Gb, 90 * Gb, 710 * Gb, 830 * Gb]),
+        new("Other", [60 * Gb, 75 * Gb, 140 * Gb, 95 * Gb]),
+    ];
+}

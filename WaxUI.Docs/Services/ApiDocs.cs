@@ -26,7 +26,9 @@ public static partial class ApiDocs
 {
     private static readonly ConcurrentDictionary<Type, IReadOnlyList<ApiParameter>> Cache = new();
     private static readonly Lazy<IReadOnlyDictionary<string, string>> Summaries = new(LoadSummaries);
-    private static readonly NullabilityInfoContext Nullability = new();
+
+    // Not thread-safe, and pages render in parallel, so each use gets its own.
+    private static NullabilityInfoContext Nullability => new();
 
     public static IReadOnlyList<ApiParameter> For(Type component) => Cache.GetOrAdd(component, Build);
 

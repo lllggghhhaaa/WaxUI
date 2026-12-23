@@ -33,6 +33,15 @@ app.UseAntiforgery();
 
 app.MapStaticAssets();
 app.MapKhamsinCss();
+
+// Target of the Upload Queue demos: reads the file and throws it away.
+app.MapPut("/demo/upload", async (HttpRequest request, CancellationToken cancellationToken) =>
+    {
+        await request.Body.CopyToAsync(Stream.Null, cancellationToken);
+        return Results.NoContent();
+    })
+    .WithMetadata(new Microsoft.AspNetCore.Mvc.RequestSizeLimitAttribute(25 * 1024 * 1024));
+
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 

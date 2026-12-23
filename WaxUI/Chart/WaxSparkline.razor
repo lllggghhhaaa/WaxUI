@@ -1,0 +1,75 @@
+@using WaxUI.Theme
+@using WaxUI.Utils
+
+@inherits WaxComponent
+
+<svg class="@CssClass"
+     style="@Style"
+     viewBox="0 0 100 100"
+     preserveAspectRatio="none"
+     role="@(Label is null ? null : "img")"
+     aria-label="@Label"
+     aria-hidden="@(Label is null ? "true" : null)"
+     @attributes="AdditionalAttributes">
+    @if (Fill)
+    {
+        <defs>
+            <linearGradient id="@_gradientId" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" style="stop-color: @Color.CssValue; stop-opacity: 0.3" />
+                <stop offset="1" style="stop-color: @Color.CssValue; stop-opacity: 0.02" />
+            </linearGradient>
+        </defs>
+        <path d="@WaxChartPath.Area(Values, Values.Count, Scale, 100, Smooth)" fill="url(#@_gradientId)" />
+    }
+    <path d="@WaxChartPath.Line(Values, Values.Count, Scale, Smooth)"
+          fill="none"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          vector-effect="non-scaling-stroke"
+          style="@($"stroke: {Color.CssValue}")" />
+    @if (ShowLast)
+    {
+        <path d="@WaxChartPath.LastPoint(Values, Scale)"
+              fill="none"
+              stroke-width="7"
+              stroke-linecap="round"
+              vector-effect="non-scaling-stroke"
+              style="@($"stroke: {Color.CssValue}")" />
+    }
+</svg>
+
+@code {
+    private readonly string _gradientId = $"wax-sparkline-{Guid.NewGuid():N}";
+
+    /// <summary>The values, oldest first; null leaves a gap.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<double?> Values { get; set; } = [];
+
+    /// <summary>What the line shows, for screen readers. Leave it out when the text beside it already says so.</summary>
+    [Parameter] public string? Label { get; set; }
+
+    /// <summary>Line color.</summary>
+    [Parameter] public WaxColor Color { get; set; } = WaxColor.Primary;
+
+    /// <summary>Adds a light fill under the line.</summary>
+    [Parameter] public bool Fill { get; set; }
+
+    /// <summary>Curves the line between points without going past their values.</summary>
+    [Parameter] public bool Smooth { get; set; } = true;
+
+    /// <summary>Marks the latest value with a dot.</summary>
+    [Parameter] public bool ShowLast { get; set; } = true;
+
+    // Spans the values' own range: a sparkline shows shape, not size.
+    private WaxChartScale Scale
+    {
+        get
+        {
+            var values = Values.Where(v => v is { } x && double.IsFinite(x)).Select(v => v!.Value).DefaultIfEmpty().ToList();
+            var (min, max) = (values.Min(), values.Max());
+            return max > min ? new WaxChartScale(min, max, []) : new WaxChartScale(min - 1, max + 1, []);
+        }
+    }
+
+    private string CssClass => Cn.Of("block h-8 w-full overflow-visible", Class).Value;
+}

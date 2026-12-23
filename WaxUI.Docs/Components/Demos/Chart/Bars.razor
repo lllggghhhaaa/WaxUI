@@ -1,0 +1,11 @@
+@using WaxUI.Chart
+
+<WaxChart Type="WaxChartType.Bar" Label="Requests per project" Labels="@(["Website", "Mobile app", "Archive", "Marketing"])" Series="_series" />
+
+@code {
+    private readonly WaxChartSeries[] _series =
+    [
+        new("Last month", [18400, 42100, 3100, 9600]),
+        new("This month", [22900, 39800, 2700, 14200]),
+    ];
+}

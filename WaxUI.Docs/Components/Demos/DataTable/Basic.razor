@@ -1,0 +1,16 @@
+@using WaxUI.DataTable
+
+<WaxDataTable Items="_files" Label="Files" RowKey="f => f.Id" MinWidth="34rem">
+    <WaxDataColumn Title="Name" Value="f => f.Name" Sortable="true" />
+    <WaxDataColumn Title="Size" Value="@(f => $"{f.Kilobytes:N0} KB")" SortBy="f => f.Kilobytes" Sortable="true" Align="WaxColumnAlign.End" Width="8rem" />
+    <WaxDataColumn Title="Modified" Value="f => f.Modified" Format="yyyy-MM-dd" Numeric="true" Sortable="true" InitialSort="WaxSortDirection.Descending" Width="9rem" />
+</WaxDataTable>
+
+@code {
+    private sealed record StoredFile(int Id, string Name, int Kilobytes, DateTime Modified);
+
+    // 10,000 rows, but only the visible ones are in the page.
+    private readonly List<StoredFile> _files = Enumerable.Range(1, 10_000)
+        .Select(i => new StoredFile(i, $"photo-{i:00000}.jxl", i * 7919 % 9000 + 12, new DateTime(2026, 12, 1).AddHours(-i)))
+        .ToList();
+}

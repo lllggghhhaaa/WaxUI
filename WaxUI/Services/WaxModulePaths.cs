@@ -33,4 +33,6 @@ internal static class WaxModulePaths
     public const string Menu = "./_content/WaxUI/js/menu.g.js";
     public const string Popover = "./_content/WaxUI/js/popover.g.js";
     public const string Theme = "./_content/WaxUI/js/theme.g.js";
+    public const string Tooltip = "./_content/WaxUI/js/tooltip.g.js";
+    public const string Upload = "./_content/WaxUI/js/upload.g.js";
 }

@@ -1,0 +1,34 @@
+@using WaxUI.Button
+@using WaxUI.DataTable
+@using WaxUI.Switch
+
+<WaxDataTable @ref="_table" TItem="LogEntry" ItemsProvider="LoadAsync" Label="Request log" RowKey="e => e.Id" MaxHeight="20rem">
+    <WaxDataColumn Title="Id" Value="e => e.Id" Format="N0" SortKey="id" Sortable="true" InitialSort="WaxSortDirection.Descending" Align="WaxColumnAlign.End" Width="9rem" />
+    <WaxDataColumn Title="Path" Value="e => e.Path" />
+    <WaxDataColumn Title="Time" Value="@(e => $"{e.Milliseconds} ms")" Align="WaxColumnAlign.End" Width="7rem" />
+</WaxDataTable>
+<div class="mt-3 flex items-center gap-4">
+    <WaxSwitch Label="Fail requests" @bind-Value="_fail" />
+    <WaxButton Size="WaxButtonSize.Small" Variant="WaxButtonVariant.Outlined" OnClick="() => _table!.RefreshAsync()">Reload</WaxButton>
+</div>
+
+@code {
+    private sealed record LogEntry(int Id, string Path, int Milliseconds);
+
+    private const int Total = 100_000;
+    private WaxDataTable<LogEntry>? _table;
+    private bool _fail;
+
+    // Stands in for a database or API call.
+    private async ValueTask<WaxTableResult<LogEntry>> LoadAsync(WaxTableRequest request)
+    {
+        await Task.Delay(150, request.CancellationToken);
+        if (_fail) throw new InvalidOperationException("The log service is offline.");
+
+        var rows = Enumerable.Range(request.StartIndex, Math.Min(request.Count, Total - request.StartIndex))
+            .Select(i => request.Descending ? Total - i : i + 1)
+            .Select(id => new LogEntry(id, $"/files/{id % 977}.jxl", id % 41 + 2))
+            .ToList();
+        return new WaxTableResult<LogEntry>(rows, Total);
+    }
+}

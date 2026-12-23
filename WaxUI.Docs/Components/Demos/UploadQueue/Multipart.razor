@@ -1,0 +1,29 @@
+@using WaxUI.Upload
+
+<WaxUploadQueue GetTarget="GetTargetAsync"
+                Label="Drag and drop large files"
+                MaxSize="104857600"
+                AutoStart="false"
+                OnUploaded="CompleteAsync" />
+<p class="mt-3 mb-0 text-xs text-muted-foreground">@_status</p>
+
+@code {
+    private const long PartSize = 1024 * 1024;
+    private string _status = "Split into 1 MB parts.";
+
+    // One URL per part. Yours would come signed from the storage API.
+    private Task<WaxUploadTarget> GetTargetAsync(WaxUploadFile file) => Task.FromResult(new WaxUploadTarget
+    {
+        PartSize = PartSize,
+        PartUrls = Enumerable.Range(1, WaxUploadTarget.PartCount(file.Size, PartSize))
+            .Select(part => $"/demo/upload?part={part}")
+            .ToList(),
+    });
+
+    // Complete the multipart upload here; throwing marks the file as failed.
+    private Task CompleteAsync(WaxUploadResult result)
+    {
+        _status = $"{result.File.Name} arrived in {result.Parts.Count} parts.";
+        return Task.CompletedTask;
+    }
+}

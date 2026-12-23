@@ -1,0 +1,9 @@
+@using WaxUI.Upload
+
+<WaxUploadQueue GetTarget="GetTargetAsync" Accept="image/*" MaxSize="1048576" Retries="1" />
+
+@code {
+    // No such endpoint: every accepted file fails and can be retried.
+    private static Task<WaxUploadTarget> GetTargetAsync(WaxUploadFile file) =>
+        Task.FromResult(new WaxUploadTarget { Url = "/demo/missing" });
+}
