@@ -1,0 +1,3 @@
+# Embedded in the assembly: the same bytes on every machine.
+WaxUI/Icon/lucide-icons.txt text eol=lf linguist-generated
+WaxUI/Icon/LucideIcons.g.cs linguist-generated

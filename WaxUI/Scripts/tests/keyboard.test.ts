@@ -42,6 +42,13 @@ describe("attachKeyGuard()", () => {
         expect(press(button, "Escape").defaultPrevented).toBe(true);
     });
 
+    it("applies to the 'always' keys while the 'when' selector doesn't match", () => {
+        attachKeyGuard(root, ["ArrowDown", "Home"], "[aria-expanded='true']", ["ArrowDown"]);
+
+        expect(press(button, "ArrowDown").defaultPrevented).toBe(true);
+        expect(press(button, "Home").defaultPrevented).toBe(false);
+    });
+
     it("stops guarding after detach", () => {
         attachKeyGuard(root, ["ArrowDown"], null);
         detachKeyGuard(root);

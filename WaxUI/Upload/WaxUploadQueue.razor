@@ -1,4 +1,3 @@
-@using LucideBlazor
 @using Microsoft.Extensions.Logging
 @using Microsoft.JSInterop
 @using WaxUI.Button
@@ -361,7 +360,6 @@
         if (_js is not null)
         {
             await _js.InvokeVoidAsync("detach", _rootRef);
-            await _js.DisposeAsync();
         }
 
         _selfRef?.Dispose();
@@ -369,17 +367,7 @@
 
     /* ---- Display ---- */
 
-    private string DescriptionText
-    {
-        get
-        {
-            if (Description is not null) return Description;
-
-            var formats = WaxFileDrop.DescribeAccept(Accept);
-            formats = formats.Length == 0 ? "Any file" : char.ToUpperInvariant(formats[0]) + formats[1..];
-            return MaxSize > 0 ? $"{formats} up to {WaxFileDrop.FormatSize(MaxSize)}" : formats;
-        }
-    }
+    private string DescriptionText => Description ?? WaxFileDrop.DescribeLimits(Accept, MaxSize);
 
     private string SummaryText
     {

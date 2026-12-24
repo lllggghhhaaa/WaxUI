@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Logging;
 using Microsoft.JSInterop;
@@ -6,7 +7,8 @@ namespace WaxUI.Services;
 
 /// <summary>
 /// Lazy ES-module bridge shared by WaxUI's runtime features. The module is imported on
-/// first use and reused afterwards; every call degrades to <c>default</c> when JS is
+/// first use and shared by every component on the same JS runtime (one circuit, web view or
+/// WebAssembly app), so there is nothing to dispose; every call degrades to <c>default</c> when JS is
 /// unavailable (prerendering, a disconnected circuit or a failing module call) so
 /// components never have to wrap interop in their own guards.
 /// <para>
@@ -15,14 +17,15 @@ namespace WaxUI.Services;
 /// expected conditions (prerendering, disconnected circuits) are not.
 /// </para>
 /// </summary>
-internal sealed partial class WaxJsModule : IAsyncDisposable
+internal sealed partial class WaxJsModule
 {
     /// <summary>Logger category used for interop diagnostics.</summary>
     public const string LoggerCategory = "WaxUI.Interop";
 
+    // Weak keys: the modules go away with their JS runtime.
+    private static readonly ConditionalWeakTable<IJSRuntime, Dictionary<string, Task<IJSObjectReference>>> Modules = new();
+
     private readonly IJSRuntime _jsRuntime;
-    private readonly Lock _gate = new();
-    private Task<IJSObjectReference?>? _module;
     private readonly string _modulePath;
     private readonly ILogger? _logger;
     private bool _unavailable;
@@ -44,13 +47,25 @@ internal sealed partial class WaxJsModule : IAsyncDisposable
         _logger = logger;
     }
 
-    /// <summary>Starts (once) or joins the module import; a transient failure clears it for a retry.</summary>
-    private Task<IJSObjectReference?> GetModuleAsync()
+    /// <summary>Starts the import or joins the one another component started; a failed import is retried.</summary>
+    private static Task<IJSObjectReference> ImportAsync(IJSRuntime jsRuntime, string modulePath)
     {
-        lock (_gate)
+        var modules = Modules.GetOrCreateValue(jsRuntime);
+        lock (modules)
         {
-            return _module ??= LoadModuleAsync();
+            if (!modules.TryGetValue(modulePath, out var module) || module.IsFaulted || module.IsCanceled)
+            {
+                modules[modulePath] = module = StartAsync();
+            }
+
+            return module;
         }
+
+        // Async, so that an exception thrown right away (prerendering) ends up in the task too.
+        async Task<IJSObjectReference> StartAsync() =>
+#pragma warning disable BL0016 // LoadModuleAsync, the only caller, handles the failures.
+            await jsRuntime.InvokeAsync<IJSObjectReference>("import", modulePath);
+#pragma warning restore BL0016
     }
 
     /// <summary>Invokes a module export; returns <c>default</c> when the call cannot run.</summary>
@@ -73,7 +88,7 @@ internal sealed partial class WaxJsModule : IAsyncDisposable
 
         try
         {
-            var module = await GetModuleAsync();
+            var module = await LoadModuleAsync();
             return module is null
                 ? (false, default)
                 : (true, await module.InvokeAsync<T>(identifier, args));
@@ -111,57 +126,15 @@ internal sealed partial class WaxJsModule : IAsyncDisposable
     public Task InvokeVoidAsync(string identifier, params object?[] args) =>
         InvokeAsync<object?>(identifier, args);
 
-    public async ValueTask DisposeAsync()
-    {
-        Task<IJSObjectReference?>? loading;
-        lock (_gate)
-        {
-            loading = _module;
-            _module = null;
-        }
-
-        if (loading is null)
-        {
-            return;
-        }
-
-        try
-        {
-            var module = await loading;
-            if (module is not null)
-            {
-                await module.DisposeAsync();
-            }
-        }
-        catch (JSDisconnectedException)
-        {
-        }
-        catch (JSException)
-        {
-        }
-        catch (ObjectDisposedException)
-        {
-        }
-        catch (InvalidOperationException)
-        {
-        }
-        catch (OperationCanceledException)
-        {
-        }
-    }
-
     private async Task<IJSObjectReference?> LoadModuleAsync()
     {
-        var modulePath = _modulePath;
         try
         {
-#pragma warning disable BL0016 // Import failures are relayed through the guarded public boundaries that use this helper.
-            return await _jsRuntime.InvokeAsync<IJSObjectReference>("import", modulePath);
-#pragma warning restore BL0016
+            return await ImportAsync(_jsRuntime, _modulePath);
         }
         catch (JSException ex)
         {
-            if (_logger is not null) LogImportFailed(_logger, modulePath, ex);
+            if (_logger is not null) LogImportFailed(_logger, _modulePath, ex);
             _unavailable = true;
             return null;
         }
@@ -177,22 +150,12 @@ internal sealed partial class WaxJsModule : IAsyncDisposable
         }
         catch (InvalidOperationException)
         {
-            // Prerendering: allow a later call to import again.
-            ResetLoad();
+            // Prerendering: a later call imports again.
             return null;
         }
         catch (OperationCanceledException)
         {
-            ResetLoad();
             return null;
-        }
-    }
-
-    private void ResetLoad()
-    {
-        lock (_gate)
-        {
-            _module = null;
         }
     }
 

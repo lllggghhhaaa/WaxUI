@@ -1,8 +1,7 @@
-@using LucideBlazor
 @using Microsoft.JSInterop
 @using WaxUI.IconButton
 @using WaxUI.Services
-@implements IAsyncDisposable
+@implements IDisposable
 @inject IJSRuntime Js
 @inject Microsoft.Extensions.Logging.ILoggerFactory LoggerFactory
 
@@ -214,14 +213,9 @@
         await EyedropperPicked.InvokeAsync(result.Color);
     }
 
-    public async ValueTask DisposeAsync()
+    public void Dispose()
     {
         _copyCts?.Cancel();
         _copyCts?.Dispose();
-
-        if (_jsInterop is not null)
-        {
-            await _jsInterop.DisposeAsync();
-        }
     }
 }

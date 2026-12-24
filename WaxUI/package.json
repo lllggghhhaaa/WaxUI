@@ -1,11 +1,14 @@
 {
   "name": "waxui",
   "version": "0.10.0",
+  "type": "module",
   "description": "Blazor component library (Wax). Dependencies live in the repo-root npm workspace.",
   "scripts": {
     "typecheck:js": "tsc -p . --incremental --tsBuildInfoFile obj/tsc.tsbuildinfo",
     "build:js": "npm run typecheck:js && npm run lint:js && node Scripts/build.mjs debug",
     "build:js:min": "npm run typecheck:js && npm run lint:js && node Scripts/build.mjs release",
+    "icons:generate": "node Scripts/generate-icons.mjs",
+    "icons:check": "node Scripts/generate-icons.mjs --check",
     "watch:js": "node Scripts/build.mjs watch",
     "test:js": "vitest run",
     "lint:js": "oxlint --type-aware --deny-warnings Scripts vitest.config.mts",

@@ -13,9 +13,9 @@
          width="@Size"
          shape-rendering="@(ModuleShape == WaxQrCodeModuleShape.Square ? "crispEdges" : "geometricPrecision")"
          @attributes="AdditionalAttributes">
-        @if (Background is { Length: > 0 })
+        @if (EffectiveBackground is { Length: > 0 } background)
         {
-            <rect x="0" y="0" width="@_viewBox" height="@_viewBox" fill="@Background" />
+            <rect x="0" y="0" width="@_viewBox" height="@_viewBox" fill="@background" />
         }
 
         <g transform="@($"translate({_quiet}, {_quiet})")">
@@ -84,10 +84,10 @@
     /// <summary>Light border around the symbol, in modules (spec default 4; scanners need it).</summary>
     [Parameter] public int QuietZone { get; set; } = 4;
 
-    /// <summary>Module color as any CSS color; defaults to the theme foreground token.</summary>
+    /// <summary>Module color as any CSS color; dark in both themes by default (the --qr-foreground token). Keep it darker than the background: many scanners can't read light codes on dark.</summary>
     [Parameter] public string? Foreground { get; set; }
 
-    /// <summary>Background color; defaults to transparent so the surface shows through the quiet zone.</summary>
+    /// <summary>Background color. By default the surface shows through in the light theme and the dark theme gets a light plate (the --qr-background token); with a Foreground of your own it is transparent.</summary>
     [Parameter] public string? Background { get; set; }
 
     /// <summary>Logo image URL or data URI drawn in the center; empty renders no logo. Data modules under the logo are excavated, so pair it with Quartile or High error correction to keep the symbol reliably scannable.</summary>
@@ -111,7 +111,12 @@
 
     private bool HasLogo => !string.IsNullOrWhiteSpace(LogoSrc);
 
-    private string EffectiveForeground => string.IsNullOrWhiteSpace(Foreground) ? "var(--color-foreground)" : Foreground;
+    private string EffectiveForeground => string.IsNullOrWhiteSpace(Foreground) ? "var(--qr-foreground)" : Foreground;
+
+    // A custom foreground may be light, so it only gets the plate when the caller asks for one.
+    private string? EffectiveBackground => !string.IsNullOrWhiteSpace(Background)
+        ? Background
+        : string.IsNullOrWhiteSpace(Foreground) ? "var(--qr-background)" : null;
 
     private string SvgClass => Cn.Of(WaxQrCodeStyles.Svg, Class).Value;
 

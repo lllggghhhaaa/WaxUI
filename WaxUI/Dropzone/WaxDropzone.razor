@@ -1,4 +1,3 @@
-@using LucideBlazor
 @using Microsoft.AspNetCore.Components.Forms
 @using Microsoft.JSInterop
 @using WaxUI.Services
@@ -95,9 +94,7 @@
     private bool IsDragging => _dragging;
 
     private string DescriptionText => Description
-        ?? (string.IsNullOrWhiteSpace(WaxFileDrop.DescribeAccept(Accept))
-            ? $"Up to {WaxFileDrop.FormatSize(MaxSize)}"
-            : $"{WaxFileDrop.DescribeAccept(Accept)} up to {WaxFileDrop.FormatSize(MaxSize)}");
+        ?? WaxFileDrop.DescribeLimits(Accept, MaxSize);
 
     private string FileIcon => CurrentFile?.ContentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase) == true
         ? "image"
@@ -214,10 +211,5 @@
         }
 
         _selfRef?.Dispose();
-
-        if (_jsInterop is not null)
-        {
-            await _jsInterop.DisposeAsync();
-        }
     }
 }

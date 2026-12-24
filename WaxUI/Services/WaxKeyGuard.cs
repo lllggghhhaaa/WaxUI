@@ -23,10 +23,11 @@ internal sealed class WaxKeyGuard : IAsyncDisposable
     /// <param name="element">Root whose keydown defaults are guarded.</param>
     /// <param name="keys">KeyboardEvent.key values to prevent.</param>
     /// <param name="when">Optional selector that must match the root or a descendant.</param>
-    public async Task AttachAsync(ElementReference element, IEnumerable<string> keys, string? when = null)
+    /// <param name="always">Keys to prevent even while <paramref name="when"/> doesn't match.</param>
+    public async Task AttachAsync(ElementReference element, IEnumerable<string> keys, string? when = null, string[]? always = null)
     {
         _element = element;
-        await _js.InvokeVoidAsync("attachKeyGuard", element, keys.ToArray(), when);
+        await _js.InvokeVoidAsync("attachKeyGuard", element, keys.ToArray(), when, always ?? []);
     }
 
     public async ValueTask DisposeAsync()
@@ -35,7 +36,5 @@ internal sealed class WaxKeyGuard : IAsyncDisposable
         {
             await _js.InvokeVoidAsync("detachKeyGuard", element);
         }
-
-        await _js.DisposeAsync();
     }
 }

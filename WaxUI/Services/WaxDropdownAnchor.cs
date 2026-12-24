@@ -56,6 +56,10 @@ internal sealed class WaxDropdownAnchor : IAsyncDisposable
         }
     }
 
+    /// <summary>Scrolls the open panel so that the option is visible.</summary>
+    public Task RevealAsync(ElementReference panel, string optionId) =>
+        _js.InvokeVoidAsync("revealOption", panel, optionId);
+
     public async ValueTask DisposeAsync()
     {
         if (_anchored)
@@ -63,7 +67,5 @@ internal sealed class WaxDropdownAnchor : IAsyncDisposable
             _anchored = false;
             await _js.InvokeVoidAsync("releaseDropdown", _key);
         }
-
-        await _js.DisposeAsync();
     }
 }

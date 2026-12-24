@@ -1,4 +1,3 @@
-@using LucideBlazor
 @using Microsoft.AspNetCore.Components.Forms
 @using Microsoft.JSInterop
 @using WaxUI.Services
@@ -24,7 +23,7 @@
         <p class="mt-1 text-sm text-muted-foreground">@DescriptionText</p>
     </div>
 
-    <InputFile class="sr-only" OnChange="HandleFileChangeAsync" />
+    <InputFile class="sr-only" tabindex="-1" aria-hidden="true" OnChange="HandleFileChangeAsync" />
 </div>
 
 @code {
@@ -167,8 +166,5 @@
         _attachedScope = null;
 
         _selfRef?.Dispose();
-
-        if (_jsInterop is not null)
-            await _jsInterop.DisposeAsync();
     }
 }

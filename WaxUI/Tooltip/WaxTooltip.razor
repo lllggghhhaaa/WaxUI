@@ -27,6 +27,7 @@
     private ElementReference _triggerRef;
     private ElementReference _panelRef;
     private WaxJsModule? _js;
+    private SyncOptions? _synced;
 
     /// <summary>The element the tooltip describes. Keyboard users only reach it when it is focusable.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
@@ -58,21 +59,25 @@
     {
         _js ??= new WaxJsModule(Js, WaxModulePaths.Tooltip, InteropLogger, Assets);
 
-        // Synced after every render: the content may have replaced the focusable element.
-        await _js.InvokeVoidAsync("sync", _triggerRef, _panelRef, new
-        {
-            Placement = Placement.ToPlacementName(),
+        // Only when they changed: the script itself notices when the content does.
+        var options = new SyncOptions(
+            Placement.ToPlacementName(),
             Offset,
             Delay,
-            Disabled = Disabled || (TooltipContent is null && string.IsNullOrWhiteSpace(Text)),
-        });
+            Disabled || (TooltipContent is null && string.IsNullOrWhiteSpace(Text)));
+        if (options == _synced) return;
+
+        _synced = options;
+        var (succeeded, _) = await _js.TryInvokeAsync<object?>("sync", _triggerRef, _panelRef, options);
+        if (!succeeded) _synced = null; // The next render tries again.
     }
+
+    private sealed record SyncOptions(string Placement, int Offset, int Delay, bool Disabled);
 
     public async ValueTask DisposeAsync()
     {
         if (_js is null) return;
 
         await _js.InvokeVoidAsync("detach", _panelRef);
-        await _js.DisposeAsync();
     }
 }

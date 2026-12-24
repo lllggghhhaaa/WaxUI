@@ -80,6 +80,14 @@ internal static class WaxFileDrop
         };
     }
 
+    /// <summary>The hint for an accept list and size limit, e.g. "PNG or JPG up to 5 MB" or "Any file".</summary>
+    public static string DescribeLimits(string accept, long maxSize)
+    {
+        var formats = DescribeAccept(accept);
+        formats = formats.Length == 0 ? "Any file" : char.ToUpperInvariant(formats[0]) + formats[1..];
+        return maxSize > 0 ? $"{formats} up to {FormatSize(maxSize)}" : formats;
+    }
+
     /// <summary>Formats a byte count as "820 KB" / "1.5 MB" (invariant culture).</summary>
     public static string FormatSize(long bytes)
     {

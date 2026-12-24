@@ -1,5 +1,4 @@
-﻿@using LucideBlazor
-@using WaxUI.Spoiler
+﻿@using WaxUI.Spoiler
 @using WaxUI.Utils
 
 @inherits WaxComponent
@@ -7,6 +6,7 @@
 <button type="button"
         class="@CssClass"
         style="@Style"
+        aria-pressed="@WaxAria.Bool(Value)"
         @attributes="AdditionalAttributes"
         @onclick="Toggle">
     <span>@Emoji</span>

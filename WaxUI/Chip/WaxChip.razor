@@ -1,10 +1,39 @@
-﻿@using LucideBlazor
-@using WaxUI.Spoiler
+﻿@using WaxUI.Spoiler
 @using WaxUI.Utils
 
 @inherits WaxComponent
 
-<button type="button" @onclick="Toggle" class="@CssClass" style="@Style" @attributes="AdditionalAttributes">
+@if (Variant == WaxChipVariant.Input)
+{
+    @* Two buttons side by side: HTML does not allow one inside the other. *@
+    <span class="@CssClass" style="@Style">
+        <button type="button"
+                id="@LabelId"
+                aria-pressed="@WaxAria.Bool(Value)"
+                class="inline-flex cursor-pointer items-center gap-1.5 rounded-full py-1.5 pl-4 text-sm font-medium"
+                @onclick="Toggle"
+                @attributes="AdditionalAttributes">
+            @Body
+        </button>
+        <button type="button"
+                id="@RemoveId"
+                aria-label="Remove"
+                aria-labelledby="@($"{RemoveId} {LabelId}")"
+                class="ml-1 cursor-pointer rounded-full opacity-60 hover:opacity-100"
+                @onclick="() => OnRemove.InvokeAsync()">
+            <LucideIcon Name="x" Size="12"/>
+        </button>
+    </span>
+}
+else
+{
+    <button type="button" @onclick="Toggle" aria-pressed="@WaxAria.Bool(Value)" class="@CssClass" style="@Style" @attributes="AdditionalAttributes">
+        @Body
+    </button>
+}
+
+@code {
+    private RenderFragment Body => @<text>
     @if (!string.IsNullOrEmpty(Icon))
     {
         <LucideIcon Size="14" Name="@Icon" ClassName="@(Cn.Of("ml-0.5").Value)" />
@@ -28,19 +57,14 @@
     {
         <LucideIcon Size="14" Name="check" ClassName="@(Cn.Of("ml-0.5").Value)" />
     }
+    </text>;
 
-    @if (Variant == WaxChipVariant.Input)
-    {
-        <button type="button"
-                class="ml-1 opacity-60 hover:opacity-100"
-                @onclick:stopPropagation
-                @onclick="@(_ => OnRemove.InvokeAsync())">
-            <LucideIcon Name="x" Size="12"/>
-        </button>
-    }
-</button>
+    private readonly string _id = $"wax-chip-{Guid.NewGuid():N}";
 
-@code {
+    private string LabelId => AdditionalAttributes?.GetValueOrDefault("id")?.ToString() ?? $"{_id}-label";
+
+    private string RemoveId => $"{_id}-remove";
+
     /// <summary>The chip label.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
     /// <summary>Optional Lucide icon name shown before the label.</summary>
@@ -75,10 +99,10 @@
     private KhamsinClass SelectedClass =>
         Cn.Of(Value
             ? "bg-primary text-primary-foreground shadow-sm"
-            : "bg-muted text-foreground hover:bg-[#E8D4C0] border border-border");
+            : "bg-muted text-foreground border border-border hover:border-primary/40 hover:bg-primary/10");
 
     private KhamsinClass VariantClass =>
-        Cn.Of(Variant == WaxChipVariant.Input ? "pr-2" : null);
+        Cn.Of(Variant == WaxChipVariant.Input ? "gap-0 py-0 pl-0 pr-2" : null);
 
     private string SpoilerWrapperClass => Cn.Of(
         WaxSpoilerStyles.Wrapper,
@@ -113,10 +137,5 @@
 
         await ValueChanged.InvokeAsync(Value);
         await OnToggle.InvokeAsync(Value);
-    }
-
-    private async Task Remove()
-    {
-        await OnRemove.InvokeAsync();
     }
 }

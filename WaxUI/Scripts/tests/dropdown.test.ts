@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { anchorDropdown, createsFixedContainingBlock, releaseDropdown } from "../popover";
+import { anchorDropdown, createsFixedContainingBlock, releaseDropdown, revealOption } from "../popover";
 import { setBox, setViewport } from "./geometry";
 
 const options = { placement: "bottom-start", offset: 8, matchWidth: true, fitHeight: false };
@@ -89,6 +89,33 @@ describe("anchorDropdown()", () => {
 
         // Below: 768 - 340 - 8 - 8 = 412; above: 300 - 8 - 8 = 284.
         expect(panel.style.maxHeight).toBe("412px");
+    });
+});
+
+/** A 100px high list of 40px options, scrolled to the given position. */
+function list(scrollTop: number): HTMLElement {
+    document.body.innerHTML = "<div>" + [0, 1, 2, 3, 4].map((i) => `<p id="option-${i}"></p>`).join("") + "</div>";
+    const panel = document.body.firstElementChild as HTMLElement;
+    Object.defineProperty(panel, "clientHeight", { value: 100 });
+    [...panel.children].forEach((option, i) => {
+        Object.defineProperty(option, "offsetTop", { value: 8 + i * 40 });
+        Object.defineProperty(option, "offsetHeight", { value: 40 });
+    });
+    panel.scrollTop = scrollTop;
+    return panel;
+}
+
+describe("revealOption()", () => {
+    it.each([
+        ["down to an option below", 0, 4, 116],
+        ["up to an option above", 116, 0, 0],
+        ["not at all for a visible option", 40, 2, 40],
+    ])("scrolls %s", (_, from, option, expected) => {
+        const panel = list(from);
+
+        revealOption(panel, `option-${option}`);
+
+        expect(panel.scrollTop).toBe(expected);
     });
 });
 

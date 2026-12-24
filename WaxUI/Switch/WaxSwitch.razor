@@ -1,9 +1,8 @@
-@using LucideBlazor
 @using WaxUI.Utils
 
 @inherits WaxComponent
 
-<label class="@LabelClassCss" style="@Style" @attributes="AdditionalAttributes">
+<label class="@LabelClassCss" style="@Style" @attributes="@(Interactive ? WaxAria.Wrapper(AdditionalAttributes) : AdditionalAttributes)">
     @if (Interactive)
     {
         <button type="button"
@@ -11,7 +10,8 @@
                 aria-checked="@Value.ToString().ToLowerInvariant()"
                 disabled="@Disabled"
                 @onclick="HandleClick"
-                class="@TrackClassCss">
+                class="@TrackClassCss"
+                @attributes="WaxAria.Control(AdditionalAttributes)">
             <span class="@ThumbClassCss">
                 @if (Value && ShowCheck)
                 {
@@ -42,7 +42,7 @@
     [Parameter] public bool Value { get; set; }
     /// <summary>Raised with the new state when the switch is toggled.</summary>
     [Parameter] public EventCallback<bool> ValueChanged { get; set; }
-    /// <summary>Text next to the switch; also its accessible name.</summary>
+    /// <summary>Text next to the switch; also its accessible name. Without it, pass aria-label.</summary>
     [Parameter] public string? Label { get; set; }
     /// <summary>Disables the switch.</summary>
     [Parameter] public bool Disabled { get; set; }

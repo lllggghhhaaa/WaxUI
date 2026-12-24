@@ -1,11 +1,12 @@
-﻿@using LucideBlazor
-@using WaxUI.Spoiler
+﻿@using WaxUI.Spoiler
 @using WaxUI.Switch
 @using WaxUI.Utils
 
 @inherits WaxComponent
 
 <button type="button"
+        role="switch"
+        aria-checked="@WaxAria.Bool(IsOn)"
         class="@CssClass"
         disabled="@Disabled"
         style="@Style"

@@ -1,9 +1,8 @@
-@using LucideBlazor
 @using WaxUI.Utils
 
 @inherits WaxComponent
 
-<button type="button" class="@RootClass" style="@Style" @attributes="AdditionalAttributes">
+<button type="button" class="@RootClass" style="@Style" aria-label="@AccessibleName" title="@Title" @attributes="AdditionalAttributes">
     <LucideIcon Size="IconSize" Name="@Icon"></LucideIcon>
     @if (ChildContent is not null)
     {
@@ -16,10 +15,16 @@
     [Parameter] public WaxFabSize Size { get; set; } = WaxFabSize.Medium;
     /// <summary>Color scheme of the button.</summary>
     [Parameter] public WaxFabVariant Variant { get; set; } = WaxFabVariant.Primary;
-    /// <summary>Lucide icon name; also the accessible name when there is no label.</summary>
+    /// <summary>Lucide icon name.</summary>
     [Parameter, EditorRequired] public string Icon { get; set; }
+    /// <summary>Accessible name and tooltip. Set it when there is no label; otherwise screen readers only get the icon's name.</summary>
+    [Parameter] public string? Title { get; set; }
     /// <summary>Optional label; makes the button an extended FAB.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private string? AccessibleName => !string.IsNullOrEmpty(Title)
+        ? Title
+        : ChildContent is null ? Icon?.Replace('-', ' ') : null;
 
     private string RootClass =>
         Cn.Of("inline-flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer",

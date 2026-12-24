@@ -195,18 +195,6 @@ public abstract class WaxColorPickerBase : WaxComponent, IAsyncDisposable
         {
             await _escapeGuard.DisposeAsync();
         }
-
-        if (_jsInterop is not null)
-        {
-            try
-            {
-                await _jsInterop.DisposeAsync();
-            }
-            catch (JSDisconnectedException)
-            {
-                // Blazor Server: the circuit is already gone.
-            }
-        }
     }
 
     // Value shape (subclass hooks) ------------------------------------------------------------

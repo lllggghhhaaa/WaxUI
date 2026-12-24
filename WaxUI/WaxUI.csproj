@@ -6,6 +6,7 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <LangVersion>latest</LangVersion>
         <Title>WaxUI</Title>
+        <Description>Blazor component library with dialogs, menus, data tables, charts, pickers and Lucide icons, styled with Khamsin utility CSS in light and dark themes.</Description>
         <Authors>lllggghhhaaaa</Authors>
         <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
         <RepositoryUrl>https://github.com/lllggghhhaaa/WaxUI</RepositoryUrl>
@@ -13,7 +14,7 @@
         <PackageTags>blazor</PackageTags>
         <PackageReadmeFile>README.md</PackageReadmeFile>
         <!-- Version (not just PackageVersion) so the assembly carries it too; the docs read it. -->
-        <Version>1.5.0</Version>
+        <Version>2.0.0</Version>
         <!-- XML docs feed IntelliSense in consuming apps and the docs' API tables. -->
         <GenerateDocumentationFile>true</GenerateDocumentationFile>
         <NoWarn>$(NoWarn);CS1591</NoWarn>
@@ -22,9 +23,17 @@
 
     <ItemGroup>
         <None Include="../README.md" Pack="true" PackagePath="" />
+        <None Include="../THIRD-PARTY-NOTICES.txt" Pack="true" PackagePath="" />
         <Content Remove="package.json" />
         <Content Remove="tsconfig.json" />
         <Content Remove=".oxlintrc.json" />
+        <!-- Consuming apps don't need it: their Khamsin build finds this library's CSS without it. -->
+        <Content Update="khamsin.json" Pack="false" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <!-- Icon data: npm run icons:generate (Scripts/generate-icons.mjs). -->
+        <EmbeddedResource Include="Icon\lucide-icons.txt" LogicalName="WaxUI.lucide-icons.txt" />
     </ItemGroup>
 
     <!-- ==== TypeScript pipeline (Scripts/ -> esbuild, see Scripts/build.mjs) ====
@@ -116,7 +125,6 @@
 
     <ItemGroup>
         <PackageReference Include="Khamsin" Version="0.6.0" />
-        <PackageReference Include="LucideBlazor" Version="1.0.8" />
     </ItemGroup>
 
     <ItemGroup>

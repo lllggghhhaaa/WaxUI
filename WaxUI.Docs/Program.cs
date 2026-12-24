@@ -13,6 +13,10 @@ builder.Services.AddRazorComponents()
 // from the wax-theme cookie (see ThemeCookie; without it, Blazor's enhanced
 // navigation replays a classless <html> and the theme flashes on every change).
 builder.Services.AddWaxUI();
+builder.Services.AddWaxIcons(new Dictionary<string, string>
+{
+    ["bean-outline"] = "<ellipse cx=\"12\" cy=\"12\" rx=\"6\" ry=\"9\"/><path d=\"M12 3c-3 4 3 14 0 18\"/>",
+});
 builder.Services.AddSingleton<WaxUI.Docs.Services.DemoSources>();
 builder.Services.AddHttpContextAccessor();
 

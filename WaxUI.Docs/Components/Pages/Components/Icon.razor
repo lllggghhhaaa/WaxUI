@@ -1,0 +1,29 @@
+@page "/component/icon"
+
+<DocsPage Title="Icon">
+    <Lead>Draws a <a href="https://lucide.dev/icons" target="_blank" rel="noopener">Lucide</a> icon by name. The same names work in the <code>Icon</code> parameter of other components.</Lead>
+    <ChildContent>
+        <DocsExample Title="Basic" Demo="typeof(Demos.Icon.Basic)">
+            <Description>Use the <code>LucideIcons</code> constants to have names checked at compile time. A name that does not exist draws nothing and logs a warning.</Description>
+        </DocsExample>
+        <DocsExample Title="Icons with a meaning" Demo="typeof(Demos.Icon.WithTitle)">
+            <Description>Screen readers skip icons by default. Set <code>Title</code> when the icon says something the text around it does not.</Description>
+        </DocsExample>
+        <DocsExample Title="Your own icons" Demo="typeof(Demos.Icon.OwnIcons)">
+            <Description>Add brand logos or custom icons once, then use them by name everywhere. Draw them on a 24 by 24 grid.</Description>
+        </DocsExample>
+        <CodeBlock Code="@OwnIconsCode" Language="csharp" />
+
+        <DocsHeading Text="API" />
+        <ApiTable Component="typeof(LucideIcon)" />
+    </ChildContent>
+</DocsPage>
+
+@code {
+    private const string OwnIconsCode = """
+        builder.Services.AddWaxIcons(new Dictionary<string, string>
+        {
+            ["bean-outline"] = "<ellipse cx=\"12\" cy=\"12\" rx=\"6\" ry=\"9\"/><path d=\"M12 3c-3 4 3 14 0 18\"/>",
+        });
+        """;
+}

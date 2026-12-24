@@ -13,21 +13,23 @@
 <dialog @ref="_dialog"
         class="@DialogCss"
         style="@Style"
+        aria-labelledby="@(HasTitle && !HasOwnLabel ? TitleId : null)"
+        aria-describedby="@(HasDescription ? DescriptionId : null)"
         @attributes="AdditionalAttributes">
     <WaxCard Variant="WaxCardVariant.Elevated" Hoverable="false"
              Class="@CardClass">
-        @if (!string.IsNullOrEmpty(Title))
+        @if (HasTitle)
         {
-            <h3 class="mb-1.5 mt-0 shrink-0 text-lg">@Title</h3>
+            <h3 id="@TitleId" class="mb-1.5 mt-0 shrink-0 text-lg">@Title</h3>
         }
         @if (DescriptionContent is not null)
         {
             @* div, not p: the fragment may contain block content. *@
-            <div class="mb-3 mt-0 shrink-0 text-[13px] text-muted-foreground">@DescriptionContent</div>
+            <div id="@DescriptionId" class="mb-3 mt-0 shrink-0 text-[13px] text-muted-foreground">@DescriptionContent</div>
         }
         else if (!string.IsNullOrEmpty(Description))
         {
-            <p class="mb-3 mt-0 shrink-0 text-[13px] text-muted-foreground">@Description</p>
+            <p id="@DescriptionId" class="mb-3 mt-0 shrink-0 text-[13px] text-muted-foreground">@Description</p>
         }
 
         @if (ChildContent is not null)
@@ -135,6 +137,8 @@
     /// <summary>Replaces the default cancel/confirm footer entirely.</summary>
     [Parameter] public RenderFragment? FooterContent { get; set; }
 
+    private readonly string _id = $"wax-dialog-{Guid.NewGuid():N}";
+
     private ElementReference _dialog;
 
     private WaxJsModule? _jsInterop;
@@ -146,6 +150,17 @@
     private bool _shown;
 
     private bool _hidePending;
+
+    private string TitleId => $"{_id}-title";
+
+    private string DescriptionId => $"{_id}-description";
+
+    private bool HasTitle => !string.IsNullOrEmpty(Title);
+
+    private bool HasDescription => DescriptionContent is not null || !string.IsNullOrEmpty(Description);
+
+    // aria-labelledby would win over an aria-label the caller passes.
+    private bool HasOwnLabel => AdditionalAttributes?.ContainsKey("aria-label") == true;
 
     private bool HasCancelButton => !string.IsNullOrEmpty(CancelText) && OnClosed.HasDelegate;
 
@@ -238,10 +253,5 @@
         }
 
         _selfRef?.Dispose();
-
-        if (_jsInterop is not null)
-        {
-            await _jsInterop.DisposeAsync();
-        }
     }
 }

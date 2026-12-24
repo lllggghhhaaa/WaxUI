@@ -1,5 +1,4 @@
 @using System.Globalization
-@using LucideBlazor
 @using Microsoft.JSInterop
 @using WaxUI.Services
 @using WaxUI.Utils
@@ -82,6 +81,7 @@
 @code {
     private ElementReference _triggerRef;
     private DateTime? _value;
+    private DateTime? _lastValue;
     private DateTime _viewMonth;
     private bool _open;
     private readonly string _triggerId = $"wax-date-{Guid.NewGuid():N}";
@@ -118,7 +118,7 @@
         }
     }
 
-    /// <summary>Selected date; bind with <c>@bind-Value</c> to control it.</summary>
+    /// <summary>Selected date; bind with <c>@bind-Value</c> to control it. Without ValueChanged it sets the date, and the picker keeps the user's choice itself.</summary>
     [Parameter] public DateTime? Value { get; set; }
 
     /// <summary>Raised with the picked date, or null when cleared.</summary>
@@ -208,8 +208,18 @@
 
     protected override void OnInitialized()
     {
-        _value = (ValueChanged.HasDelegate ? Value : DefaultValue)?.Date;
+        _lastValue = Value;
+        _value = (ValueChanged.HasDelegate ? Value : Value ?? DefaultValue)?.Date;
         _viewMonth = StartOfMonth(CurrentDate ?? Today);
+    }
+
+    protected override void OnParametersSet()
+    {
+        // Only real changes: a parent re-render must not undo the user's choice.
+        if (Value == _lastValue) return;
+
+        _lastValue = Value;
+        _value = Value?.Date;
     }
 
     private static DateTime StartOfMonth(DateTime date) => new(date.Year, date.Month, 1);

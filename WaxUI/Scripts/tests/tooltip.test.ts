@@ -66,6 +66,17 @@ describe("tooltip", () => {
         expect(panel.hidden).toBe(true);
     });
 
+    it("describes an element that replaces the focusable one without another sync", async () => {
+        trigger.innerHTML = "<a href='/'>Open</a>";
+        await Promise.resolve();
+        expect(trigger.querySelector("a")!.getAttribute("aria-describedby")).toBe("tip");
+
+        detach(panel);
+        trigger.innerHTML = "<button>Save</button>";
+        await Promise.resolve();
+        expect(trigger.querySelector("button")!.hasAttribute("aria-describedby")).toBe(false);
+    });
+
     it("describes the focusable element and takes the description back when disabled", () => {
         const button = trigger.querySelector("button")!;
         expect(button.getAttribute("aria-describedby")).toBe("tip");

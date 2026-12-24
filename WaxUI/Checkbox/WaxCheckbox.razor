@@ -1,9 +1,8 @@
-@using LucideBlazor
 @using WaxUI.Utils
 
 @inherits WaxComponent
 
-<label class="@LabelClass group" style="@Style" @attributes="AdditionalAttributes">
+<label class="@LabelClass group" style="@Style" @attributes="WaxAria.Wrapper(AdditionalAttributes)">
     <button
         type="button"
         role="checkbox"
@@ -11,7 +10,8 @@
         aria-label="@AriaLabel"
         disabled="@Disabled"
         @onclick="HandleClick"
-        class="@BoxClass group">
+        class="@BoxClass group"
+        @attributes="WaxAria.Control(AdditionalAttributes)">
         <span class="@MarkClass" aria-hidden="true">
             <span class="w-2.5 h-0.5 bg-primary-foreground rounded-full"></span>
         </span>

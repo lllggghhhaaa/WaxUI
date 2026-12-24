@@ -9,7 +9,7 @@ namespace WaxUI.Services.Theme;
 /// Scripts/theme.ts and applies it to the document. State is committed only after the
 /// browser side succeeded, so <see cref="CurrentTheme"/> never runs ahead of the page.
 /// </summary>
-public sealed class ThemeService : IThemeService, IAsyncDisposable
+public sealed class ThemeService : IThemeService
 {
     private readonly WaxJsModule _js;
 
@@ -77,8 +77,6 @@ public sealed class ThemeService : IThemeService, IAsyncDisposable
                 return;
         }
     }
-
-    public ValueTask DisposeAsync() => _js.DisposeAsync();
 
     private void Commit(ThemeMode theme)
     {

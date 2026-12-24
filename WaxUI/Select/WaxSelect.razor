@@ -1,5 +1,4 @@
 @using System.Globalization
-@using LucideBlazor
 @using Microsoft.JSInterop
 @using WaxUI.Services
 @using WaxUI.Utils
@@ -164,6 +163,7 @@
     private ElementReference _panelRef;
     private ElementReference _backdropRef;
     private WaxKeyGuard? _keyGuard;
+    private int _revealedIndex = -1;
     private WaxDropdownAnchor? _anchor;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -172,12 +172,24 @@
         {
             _keyGuard = new WaxKeyGuard(Js, InteropLogger, Assets);
             await _keyGuard.AttachAsync(_rootRef, [..WaxKeyGuard.NavigationKeys, "Enter", " ", "Escape"],
-                "[aria-haspopup='listbox'][aria-expanded='true']");
+                "[aria-haspopup='listbox'][aria-expanded='true']",
+                // These also open the closed list, so they must not scroll the page then either.
+                always: ["ArrowDown", "ArrowUp"]);
         }
 
         _anchor ??= new WaxDropdownAnchor(Js, InteropLogger, Assets);
         await _anchor.SyncAsync(_open, _triggerRef, _panelRef, _backdropRef,
             "bottom-start", matchWidth: true, fitHeight: true);
+
+        // Focus stays on the trigger, so the browser doesn't scroll to the highlighted option.
+        var revealed = _open ? _highlightedIndex : -1;
+        if (revealed == _revealedIndex) return;
+
+        _revealedIndex = revealed;
+        if (revealed >= 0)
+        {
+            await _anchor.RevealAsync(_panelRef, OptionId(revealed));
+        }
     }
 
     public async ValueTask DisposeAsync()
@@ -353,8 +365,18 @@
 
     private async Task OnKeyDown(KeyboardEventArgs e)
     {
-        if (Disabled || !_open)
+        if (Disabled)
         {
+            return;
+        }
+
+        if (!_open)
+        {
+            if (e.Key is "ArrowDown" or "ArrowUp")
+            {
+                ToggleOpen();
+            }
+
             return;
         }
 

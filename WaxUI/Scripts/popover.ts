@@ -614,6 +614,18 @@ export function anchorDropdown(
     return applied;
 }
 
+/** Scrolls a dropdown's list just enough to show an option. Moves only the list, never the page. */
+export function revealOption(panel: HTMLElement | null, optionId: string): void {
+    const option = document.getElementById(optionId);
+    if (!panel || !option || !panel.contains(option)) return;
+
+    // offset* ignore the entrance animation's scale, unlike getBoundingClientRect().
+    const top = option.offsetTop - VIEWPORT_MARGIN;
+    const bottom = option.offsetTop + option.offsetHeight + VIEWPORT_MARGIN;
+    if (top < panel.scrollTop) panel.scrollTop = top;
+    else if (bottom > panel.scrollTop + panel.clientHeight) panel.scrollTop = bottom - panel.clientHeight;
+}
+
 export function releaseDropdown(key: string): void {
     const state = dropdowns.get(key);
     if (!state) return;

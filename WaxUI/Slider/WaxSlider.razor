@@ -4,7 +4,8 @@
 
 @inherits WaxComponent
 
-<div class="@CssClass" style="@Style" @attributes="AdditionalAttributes">
+@* A range has two inputs with names of their own, so there the caller's name goes to the group. *@
+<div class="@CssClass" style="@Style" role="@(IsRange ? "group" : null)" @attributes="@(IsRange ? AdditionalAttributes : WaxAria.Wrapper(AdditionalAttributes))">
     @if (!string.IsNullOrEmpty(Label) || ShowValue)
     {
         <div class="flex justify-between mb-2">
@@ -74,6 +75,7 @@
                    disabled="@Disabled"
                    @oninput="OnInput"
                    @onchange="OnNativeChange"
+                   @attributes="WaxAria.Control(AdditionalAttributes)"
                    class="wax-slider-input absolute w-full h-5 cursor-pointer disabled:cursor-not-allowed" />
             <div class="@ThumbClass" style="@ThumbStyleAt(Value)" aria-hidden="true"></div>
         }
@@ -110,7 +112,7 @@
     /// <summary>Fill and thumb color: a built-in token, any token name, or a custom CSS color.</summary>
     [Parameter] public WaxColor Color { get; set; } = WaxColor.Primary;
 
-    /// <summary>Visible label; also the accessible name of the input(s).</summary>
+    /// <summary>Visible label; also the accessible name of the input(s). Without it, pass aria-label.</summary>
     [Parameter] public string? Label { get; set; }
 
     /// <summary>Shows the current value next to the label.</summary>

@@ -2,7 +2,7 @@
 @using WaxUI.QrCode
 
 <DocsPage Title="QR Code">
-    <Lead>Inline SVG QR codes rendered from a pure C# encoder (byte mode, versions 1–40): theme-aware colors, module and eye shapes, quiet zone control, and a centered logo with module excavation. The default fill follows the theme foreground token, so the symbol stays scannable in light and dark mode.</Lead>
+    <Lead>Inline SVG QR codes rendered from a pure C# encoder (byte mode, versions 1–40): theme-aware colors, module and eye shapes, quiet zone control, and a centered logo with module excavation. By default the code is dark on light in both themes, because many scanners can't read light codes on dark.</Lead>
     <ChildContent>
         <DocsExample Title="Module Shapes" Demo="typeof(Demos.QrCode.ModuleShapes)" />
         <DocsExample Title="Error Correction" Demo="typeof(Demos.QrCode.ErrorCorrection)" />

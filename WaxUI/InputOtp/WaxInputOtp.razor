@@ -71,6 +71,9 @@
 
     protected override void OnParametersSet()
     {
+        // A binding to a string that isn't set yet passes null.
+        Value ??= string.Empty;
+
         if (!string.Equals(_patternSource, Pattern, StringComparison.Ordinal))
         {
             _patternSource = Pattern;

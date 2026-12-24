@@ -1,10 +1,9 @@
-@using LucideBlazor
 @using WaxUI.IconButton
 
 <div class="inline-flex items-center gap-1 rounded-2xl border border-border bg-card p-1.5">
-    <WaxIconButton Active="_bold" OnClick="() => _bold = !_bold" Title="Bold"><LucideIcon Name="letter-b" Size="16" /></WaxIconButton>
-    <WaxIconButton Active="_italic" OnClick="() => _italic = !_italic" Title="Italic"><LucideIcon Name="italic" Size="16" /></WaxIconButton>
-    <WaxIconButton Active="_underlined" OnClick="() => _underlined = !_underlined" Title="Underline"><LucideIcon Name="underline" Size="16" /></WaxIconButton>
+    <WaxIconButton Toggle="true" Active="_bold" OnClick="() => _bold = !_bold" Title="Bold"><LucideIcon Name="letter-b" Size="16" /></WaxIconButton>
+    <WaxIconButton Toggle="true" Active="_italic" OnClick="() => _italic = !_italic" Title="Italic"><LucideIcon Name="italic" Size="16" /></WaxIconButton>
+    <WaxIconButton Toggle="true" Active="_underlined" OnClick="() => _underlined = !_underlined" Title="Underline"><LucideIcon Name="underline" Size="16" /></WaxIconButton>
     <span class="mx-1 h-6 w-px bg-border"></span>
     <WaxIconButton Title="Link"><LucideIcon Name="link" Size="16" /></WaxIconButton>
     <WaxIconButton Title="More"><LucideIcon Name="ellipsis" Size="16" /></WaxIconButton>

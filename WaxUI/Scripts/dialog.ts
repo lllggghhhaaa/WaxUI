@@ -70,7 +70,10 @@ export function show(
         void dotnet.invokeMethodAsync("OnWaxDialogCancel");
     }, removers);
 
-    on(dialog, "close", () => closeOut(dialog, true), removers);
+    on(dialog, "close", () => {
+        // The event comes a frame after close(); one from before a reopening is not about this one.
+        if (!dialog.open) closeOut(dialog, true);
+    }, removers);
 
     if (options.modal) {
         on(dialog, "click", (e) => {
@@ -118,6 +121,9 @@ export function hide(dialog: HTMLDialogElement): void {
         if (finished) return;
         finished = true;
         dialog.classList.remove("wax-dialog-closing");
+        // Before the close event, which comes a frame later, so that the dialog can be reopened
+        // at once. The component asked for this and may be gone or open again: don't tell it.
+        closeOut(dialog, false);
         dialog.close();
     };
 

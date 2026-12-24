@@ -1,7 +1,6 @@
 @using Microsoft.JSInterop
 @using WaxUI.Services
 @using WaxUI.Slider
-@implements IAsyncDisposable
 @inject IJSRuntime Js
 @inject Microsoft.Extensions.Logging.ILoggerFactory LoggerFactory
 
@@ -42,7 +41,8 @@
         </span>
 
         <div class="min-w-0 flex-1">
-            <WaxSlider Min="0"
+            <WaxSlider aria-label="Hue"
+                       Min="0"
                        Max="360"
                        Step="1"
                        ShowValue="false"
@@ -63,7 +63,8 @@
             </span>
 
             <div class="min-w-0 flex-1">
-                <WaxSlider Min="0"
+                <WaxSlider aria-label="Alpha"
+                           Min="0"
                            Max="100"
                            Step="1"
                            ShowValue="false"
@@ -238,12 +239,4 @@
     private Task OnAlphaInput(double alpha) => OnInput.InvokeAsync((Hue, Saturation, Value, (int)Math.Round(alpha)));
 
     private Task OnAlphaCommitted(double alpha) => OnCommit.InvokeAsync((Hue, Saturation, Value, (int)Math.Round(alpha)));
-
-    public async ValueTask DisposeAsync()
-    {
-        if (_jsInterop is not null)
-        {
-            await _jsInterop.DisposeAsync();
-        }
-    }
 }

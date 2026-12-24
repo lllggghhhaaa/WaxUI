@@ -67,7 +67,7 @@ function describe(trigger: HTMLElement, panel: HTMLElement, state: TooltipState)
     state.described = target;
 }
 
-/** Idempotent: called after every render that may have changed the options or the trigger. */
+/** Idempotent: called after the first render and whenever the options change. */
 export function sync(trigger: HTMLElement, panel: HTMLElement, options: WaxTooltipOptions): void {
     let state = states.get(panel);
     if (!state) {
@@ -96,6 +96,11 @@ export function sync(trigger: HTMLElement, panel: HTMLElement, options: WaxToolt
         on(trigger, "focusout", () => hide(panel, created), created.removers);
         on(panel, "pointerenter", () => clearTimeout(created.timer), created.removers);
         on(panel, "pointerleave", hideSoon, created.removers);
+
+        // A render may replace the element that takes focus, or change whether it does.
+        const observer = new MutationObserver(() => describe(trigger, panel, created));
+        observer.observe(trigger, { childList: true, subtree: true, attributeFilter: ["href", "tabindex"] });
+        created.removers.push(() => observer.disconnect());
     }
 
     state.opts = options;
