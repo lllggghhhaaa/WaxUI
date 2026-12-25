@@ -36,3 +36,12 @@ export function perFrame(work: () => void, removers: (() => void)[]): () => void
         });
     };
 }
+
+/** The elements matching the selector around an event's target, the target included, innermost
+ *  first. For modules that listen once on the document instead of on every component. */
+export function* ancestors(target: EventTarget | null, selector: string): Generator<HTMLElement> {
+    const start = target instanceof Element ? target : target instanceof Node ? target.parentElement : null;
+    for (let el = start?.closest<HTMLElement>(selector); el; el = el.parentElement?.closest<HTMLElement>(selector)) {
+        yield el;
+    }
+}

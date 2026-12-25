@@ -54,8 +54,7 @@ public abstract class WaxColorPickerBase : WaxComponent, IAsyncDisposable
     protected ElementReference _panelRef;
     protected ElementReference _backdropRef;
     private WaxDropdownAnchor? _anchor;
-    private WaxKeyGuard? _escapeGuard;
-    protected ElementReference _rootRef;
+    private bool _keyGuardLoaded;
 
     /// <summary>Popover/swatch panels render hidden until WaxDropdownAnchor has placed them.</summary>
     protected string? PanelStyle => Variant == WaxColorPickerVariant.Inline ? null : WaxDropdownAnchor.HiddenStyle;
@@ -66,12 +65,12 @@ public abstract class WaxColorPickerBase : WaxComponent, IAsyncDisposable
     /// </summary>
     protected async Task SyncDropdownAsync()
     {
-        if (_escapeGuard is null)
+        if (!_keyGuardLoaded)
         {
             // Escape closes the open panel (or format menu) itself; without preventing its
             // default it would also cancel an enclosing modal WaxDialog.
-            _escapeGuard = new WaxKeyGuard(Js, InteropLogger, Assets);
-            await _escapeGuard.AttachAsync(_rootRef, ["Escape"], "[aria-expanded='true']");
+            _keyGuardLoaded = true;
+            await WaxKeyGuard.LoadAsync(Js, InteropLogger, Assets);
         }
 
         if (Variant == WaxColorPickerVariant.Inline) return;
@@ -189,11 +188,6 @@ public abstract class WaxColorPickerBase : WaxComponent, IAsyncDisposable
         if (_anchor is not null)
         {
             await _anchor.DisposeAsync();
-        }
-
-        if (_escapeGuard is not null)
-        {
-            await _escapeGuard.DisposeAsync();
         }
     }
 

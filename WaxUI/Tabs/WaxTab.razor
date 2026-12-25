@@ -3,13 +3,12 @@
 @using WaxUI.Utils
 
 @inherits WaxComponent
-@implements IAsyncDisposable
 @inject IJSRuntime Js
 
 <div class="@CssClass" style="@Style" @attributes="AdditionalAttributes">
     @if (Tabs is { Count: > 0 })
     {
-        <div @ref="_tabListRef" class="@GetTabListClass()" role="tablist" aria-label="@AriaLabel">
+        <div class="@GetTabListClass()" role="tablist" data-wax-keys="@WaxKeyGuard.NavigationKeys" aria-label="@AriaLabel">
             @for (var i = 0; i < Tabs.Count; i++)
             {
                 var index = i;
@@ -70,9 +69,6 @@
 
     private readonly string _componentId = $"wax-tab-{Guid.NewGuid():N}";
     private readonly Dictionary<int, ElementReference> _tabRefs = [];
-    private ElementReference _tabListRef;
-    private WaxKeyGuard? _keyGuard;
-    private bool _guardAttached;
     private bool _focusActiveTab;
     private int _activeIndex;
 
@@ -162,13 +158,8 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (!_guardAttached && Tabs is { Count: > 0 })
-        {
-            // Arrow/Home/End drive the tabs; stop them from also scrolling the page.
-            _guardAttached = true;
-            _keyGuard = new WaxKeyGuard(Js, InteropLogger, Assets);
-            await _keyGuard.AttachAsync(_tabListRef, WaxKeyGuard.NavigationKeys);
-        }
+        // Arrow/Home/End drive the tabs; stop them from also scrolling the page.
+        if (firstRender) await WaxKeyGuard.LoadAsync(Js, InteropLogger, Assets);
 
         if (_focusActiveTab)
         {
@@ -185,14 +176,6 @@
                     // Element went away between render and focus.
                 }
             }
-        }
-    }
-
-    public async ValueTask DisposeAsync()
-    {
-        if (_keyGuard is not null)
-        {
-            await _keyGuard.DisposeAsync();
         }
     }
 

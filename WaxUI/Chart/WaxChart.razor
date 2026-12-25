@@ -1,7 +1,11 @@
 @using System.Globalization
+@using System.Text
+@using Microsoft.JSInterop
+@using WaxUI.Services
 @using WaxUI.Utils
 
 @inherits WaxComponent
+@inject IJSRuntime Js
 
 <figure class="@CssClass" style="@Style" aria-label="@Label" aria-busy="@WaxAria.Bool(Loading)" @attributes="AdditionalAttributes">
     @if (Series.Count > 1)
@@ -49,9 +53,7 @@
                      aria-roledescription="chart"
                      aria-label="@($"{Label}. Use the left and right arrow keys to read the values.")"
                      tabindex="0"
-                     @onkeydown="OnKeyDown"
-                     @onpointerdown="ClearActive"
-                     @onblur="ClearActive">
+                     data-wax-chart="@_points">
                     @foreach (var tick in _scale.Ticks)
                     {
                         <div class="@GridLineClass(tick)" style="top: @Pct(_scale.Top(tick))"></div>
@@ -59,6 +61,7 @@
 
                     @if (IsBar)
                     {
+                        <div class="absolute inset-y-0 rounded-lg bg-muted-foreground/10" data-wax-chart-mark hidden></div>
                         @for (var i = 0; i < Labels.Count; i++)
                         {
                             @Bars(i)
@@ -89,11 +92,27 @@
                             }
                         </svg>
 
-                        @for (var i = 0; i < Labels.Count; i++)
+                        <div class="absolute inset-y-0 w-px bg-muted-foreground/50" data-wax-chart-mark hidden></div>
+                        @for (var s = 0; s < Series.Count; s++)
                         {
-                            @Crosshair(i)
+                            <div class="pointer-events-none absolute size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-card" style="background-color: @ColorOf(s)" data-wax-chart-dot hidden></div>
                         }
                     }
+
+                    @* One tooltip for the whole chart: Scripts/chart.ts fills it from data-wax-chart and moves
+                       it to the point under the pointer, so hovering never reaches .NET. *@
+                    <div class="pointer-events-none absolute top-0 z-20 w-max max-w-56 rounded-xl border border-border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-lg" data-wax-chart-tooltip hidden>
+                        <p class="m-0 mb-1 text-muted-foreground" data-wax-chart-label></p>
+                        @for (var s = 0; s < Series.Count; s++)
+                        {
+                            <p class="m-0 flex items-center gap-2 leading-5">
+                                <span class="h-0.5 w-3 shrink-0 rounded-full" style="background-color: @ColorOf(s)"></span>
+                                <span class="font-semibold tabular-nums" data-wax-chart-value></span>
+                                <span class="text-muted-foreground" data-wax-chart-name>@Series[s].Name</span>
+                            </p>
+                        }
+                    </div>
+                    <p class="sr-only" aria-live="polite" data-wax-chart-live></p>
                 </div>
 
                 <div class="relative mt-2 h-4 text-[11px] text-muted-foreground" aria-hidden="true">
@@ -105,16 +124,18 @@
             </div>
         </div>
 
-        <p class="sr-only" aria-live="polite">@ActiveText</p>
-
         @if (ShowData)
         {
-            <details class="wax-chart-data mt-3 text-xs text-muted-foreground">
+            <details class="wax-chart-data mt-3 text-xs text-muted-foreground" @ontoggle="() => _dataOpened = true">
                 <summary class="flex w-fit cursor-pointer list-none items-center gap-1 rounded-md hover:text-foreground">
                     <LucideIcon Name="chevron-right" Size="14" ClassName="transition-transform" />
                     View data
                 </summary>
-                <div class="mt-2 max-h-60 overflow-auto">@DataTable</div>
+                @* Two cells and more per point, so an interactive chart renders them once they are asked for. *@
+                @if (_dataOpened || AssignedRenderMode is null && !RendererInfo.IsInteractive)
+                {
+                    <div class="mt-2 max-h-60 overflow-auto">@DataTable</div>
+                }
             </details>
         }
         else
@@ -130,7 +151,8 @@
     private readonly string _id = $"wax-chart-{Guid.NewGuid():N}";
 
     private WaxChartScale _scale = WaxChartScale.For(0, 1, WaxChartUnit.Number);
-    private int? _active;
+    private string _points = string.Empty;
+    private bool _dataOpened;
 
     /// <summary>What the chart shows; its accessible name. It is not displayed, so give the chart a visible heading too.</summary>
     [Parameter, EditorRequired] public string Label { get; set; } = string.Empty;
@@ -183,8 +205,41 @@
             .ToList();
 
         HasData = points.Any(i => Series.Any(s => ValueOf(s, i) is not null));
-        if (HasData) _scale = WaxChartScale.For(values.Min(), values.Max(), Unit);
-        if (_active >= Labels.Count) _active = null;
+        if (!HasData) return;
+
+        _scale = WaxChartScale.For(values.Min(), values.Max(), Unit);
+        _points = DescribePoints();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender) await new WaxJsModule(Js, WaxModulePaths.Chart, InteropLogger, Assets).LoadAsync();
+    }
+
+    /// <summary>
+    /// What Scripts/chart.ts needs to show any point: "bar" or "line" and the tooltip's distance
+    /// from the middle of the point, then a line per point with its label and, for each series,
+    /// the value's text and (for lines) its position from the top. Fields are separated by tabs.
+    /// </summary>
+    private string DescribePoints()
+    {
+        // Half the width of the bars (at most 32px each, 2px apart), so the tooltip sits beside them.
+        var bars = Type == WaxChartType.StackedBar ? 1 : Series.Count;
+        var text = new StringBuilder(IsBar ? $"bar\tmin({Pct(40d / Labels.Count)}, {bars * 17 - 1}px)" : "line\t0px");
+
+        for (var i = 0; i < Labels.Count; i++)
+        {
+            text.Append('\n').Append(Field(Labels[i]));
+            foreach (var series in Series)
+            {
+                text.Append('\t').Append(Field(FormatPoint(series, i))).Append('\t');
+                if (!IsBar && ValueOf(series, i) is { } value) text.Append(Pct(_scale.Top(value)));
+            }
+        }
+
+        return text.ToString();
+
+        static string Field(string? value) => value?.ReplaceLineEndings(" ").Replace('\t', ' ') ?? string.Empty;
     }
 
     private static double? ValueOf(WaxChartSeries series, int index) =>
@@ -202,69 +257,16 @@
 
     private static string Pct(double value) => string.Create(CultureInfo.InvariantCulture, $"{value:0.###}%");
 
-    /* ---- Keyboard and touch ---- */
-
-    private void OnKeyDown(KeyboardEventArgs e)
-    {
-        var last = Labels.Count - 1;
-        _active = e.Key switch
-        {
-            "ArrowRight" => _active is { } i ? Math.Min(last, i + 1) : 0,
-            "ArrowLeft" => _active is { } i ? Math.Max(0, i - 1) : last,
-            "Escape" => null,
-            _ => _active,
-        };
-    }
-
-    private void ClearActive() => _active = null;
-
-    // Touch has no hover. Scrolling ends in pointercancel instead, so it doesn't count as a tap.
-    private void OnTap(PointerEventArgs e, int index)
-    {
-        if (e.PointerType == "touch") _active = index;
-    }
-
-    private string? ActiveText => _active is { } i
-        ? $"{Labels[i]}: {string.Join(", ", Series.Select(s => $"{s.Name} {FormatPoint(s, i)}"))}"
-        : null;
-
     /* ---- Marks ---- */
 
     // Inline, because Khamsin 0.6.0 rounds only one corner for rounded-t-[...] and rounded-b-[...].
     private const string RoundedTop = "6px 6px 0 0";
     private const string RoundedBottom = "0 0 6px 6px";
 
-    // Hovering is plain CSS (group-hover), so it stays instant on a slow connection.
-    private RenderFragment Crosshair(int index)
-    {
-        var x = WaxChartPath.X(index, Labels.Count);
-        var half = Labels.Count <= 1 ? 50 : 50d / (Labels.Count - 1);
-        var left = Math.Max(0, x - half);
-        var width = Math.Min(100, x + half) - left;
-        var offset = Pct((x - left) / width * 100);
-
-        return @<div class="group absolute inset-y-0 hover:z-20" @onpointerup="e => OnTap(e, index)" style="left: @Pct(left); width: @Pct(width)">
-            <div class="@Cn.Of("absolute inset-y-0 w-px bg-muted-foreground/50", Reveal(index)).Value" style="left: @offset"></div>
-            @for (var s = 0; s < Series.Count; s++)
-            {
-                if (ValueOf(Series[s], index) is { } value)
-                {
-                    <div class="@Cn.Of("absolute size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-card", Reveal(index)).Value"
-                         style="left: @offset; top: @Pct(_scale.Top(value)); background-color: @ColorOf(s)"></div>
-                }
-            }
-            @Tooltip(index, offset)
-        </div>;
-    }
-
     private RenderFragment Bars(int index)
     {
         var width = 100d / Labels.Count;
-        // Half the width of the bars (at most 32px each, 2px apart), so the tooltip sits beside them.
-        var bars = Type == WaxChartType.StackedBar ? 1 : Series.Count;
-        var clear = $"min(40%, {bars * 17 - 1}px)";
-        return @<div class="group absolute inset-y-0 hover:z-20" @onpointerup="e => OnTap(e, index)" style="left: @Pct(index * width); width: @Pct(width)">
-            <div class="@Cn.Of("absolute inset-y-0 inset-x-1 rounded-lg bg-muted-foreground/10", Reveal(index)).Value"></div>
+        return @<div class="absolute inset-y-0" style="left: @Pct(index * width); width: @Pct(width)">
             <div class="absolute inset-y-0 left-1/2 flex w-4/5 -translate-x-1/2 justify-center gap-0.5">
                 @if (Type == WaxChartType.StackedBar)
                 {
@@ -284,7 +286,6 @@
                     }
                 }
             </div>
-            @Tooltip(index, "50%", clear)
         </div>;
     }
 
@@ -304,19 +305,6 @@
     private RenderFragment Segment(int series, double top, double height, bool last) =>
         @<div class="absolute inset-x-0"
               style="@(last ? $"border-radius: {RoundedTop}; top: {Pct(top)}; height: {Pct(height)}" : $"top: calc({Pct(top)} + 2px); height: max(0px, calc({Pct(height)} - 2px))"); background-color: @ColorOf(series)"></div>;
-
-    private RenderFragment Tooltip(int index, string offset, string clear = "0px") =>
-        @<div class="@TooltipClass(index)" style="@(index * 2 < Labels.Count ? $"left: calc({offset} + {clear} + 10px)" : $"right: calc(100% - {offset} + {clear} + 10px)")">
-            <p class="m-0 mb-1 text-muted-foreground">@Labels[index]</p>
-            @for (var s = 0; s < Series.Count; s++)
-            {
-                <p class="m-0 flex items-center gap-2 leading-5">
-                    <span class="h-0.5 w-3 shrink-0 rounded-full" style="background-color: @ColorOf(s)"></span>
-                    <span class="font-semibold tabular-nums">@FormatPoint(Series[s], index)</span>
-                    <span class="text-muted-foreground">@Series[s].Name</span>
-                </p>
-            }
-        </div>;
 
     private RenderFragment DataTable => @<table class="w-full border-collapse text-xs">
         <caption class="sr-only">@Label</caption>
@@ -350,14 +338,6 @@
         "m-0 w-full transition-opacity duration-200",
         Loading ? "opacity-60" : null,
         Class).Value;
-
-    private KhamsinClass Reveal(int index) => Cn.Of(
-        "pointer-events-none",
-        _active == index ? "block" : "hidden group-hover:block");
-
-    private string TooltipClass(int index) => Cn.Of(
-        "absolute top-0 z-20 w-max max-w-56 rounded-xl border border-border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-lg",
-        Reveal(index)).Value;
 
     private string LegendKeyClass => Kx.When(IsBar, "size-2.5 rounded-[3px]", "h-0.5 w-3.5 rounded-full").Value;
 

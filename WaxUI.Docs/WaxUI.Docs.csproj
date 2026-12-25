@@ -11,10 +11,6 @@
         <RepoRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../'))</RepoRoot>
     </PropertyGroup>
 
-    <PropertyGroup>
-        <KhamsinRegisterStaticWebAsset>false</KhamsinRegisterStaticWebAsset>
-    </PropertyGroup>
-
     <ItemGroup>
       <PackageReference Include="Microsoft.AspNetCore.App.Internal.Assets" Version="11.0.1" />
     </ItemGroup>

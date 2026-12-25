@@ -105,7 +105,7 @@ public sealed partial class LucideIcon : ComponentBase
             }
         }
 
-        return LucideIconData.Icons.GetValueOrDefault(name);
+        return LucideIconData.Find(name);
     }
 
     [LoggerMessage(LogLevel.Warning, "There is no icon named \"{Name}\".")]

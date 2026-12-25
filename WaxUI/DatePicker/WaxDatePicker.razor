@@ -7,7 +7,7 @@
 @implements IAsyncDisposable
 @inject IJSRuntime Js
 
-<div @ref="_rootRef" class="@WrapperClass" style="@Style" @onkeydown="OnKeyDown" @attributes="AdditionalAttributes">
+<div class="@WrapperClass" style="@Style" data-wax-keys="Escape" data-wax-keys-when="[aria-expanded='true']" @onkeydown="OnKeyDown" @attributes="AdditionalAttributes">
     <label for="@_triggerId" class="mb-2 block font-mono text-xs text-muted-foreground">@Label.ToUpperInvariant()</label>
 
     <div class="relative">
@@ -88,8 +88,6 @@
     private ElementReference _panelRef;
     private ElementReference _backdropRef;
     private WaxDropdownAnchor? _anchor;
-    private WaxKeyGuard? _escapeGuard;
-    private ElementReference _rootRef;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -97,8 +95,7 @@
         {
             // Escape closes the calendar itself; without preventing its default it would
             // also cancel an enclosing modal WaxDialog.
-            _escapeGuard = new WaxKeyGuard(Js, InteropLogger, Assets);
-            await _escapeGuard.AttachAsync(_rootRef, ["Escape"], "[aria-expanded='true']");
+            await WaxKeyGuard.LoadAsync(Js, InteropLogger, Assets);
         }
 
         _anchor ??= new WaxDropdownAnchor(Js, InteropLogger, Assets);
@@ -110,11 +107,6 @@
         if (_anchor is not null)
         {
             await _anchor.DisposeAsync();
-        }
-
-        if (_escapeGuard is not null)
-        {
-            await _escapeGuard.DisposeAsync();
         }
     }
 

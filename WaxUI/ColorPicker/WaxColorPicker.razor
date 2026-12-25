@@ -1,6 +1,6 @@
 @inherits WaxColorPickerBase
 
-<div @ref="_rootRef" class="@WrapperClass" style="@Style" @attributes="AdditionalAttributes">
+<div class="@WrapperClass" style="@Style" data-wax-keys="Escape" data-wax-keys-when="[aria-expanded='true']" @attributes="AdditionalAttributes">
     @if (Name is { Length: > 0 })
     {
         <input type="hidden" name="@Name" value="@CurrentValue" />

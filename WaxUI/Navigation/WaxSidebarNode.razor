@@ -1,0 +1,154 @@
+@using Microsoft.AspNetCore.Components.Routing
+@using WaxUI.Utils
+
+@* One link of WaxSidebar, with the links under it. *@
+<li>
+    @if (Children.Count == 0)
+    {
+        <a href="@Item.Href" class="@RowClass" aria-current="@(_active ? "page" : null)">
+            @Content
+        </a>
+    }
+    else
+    {
+        @* The toggle can't be inside the link, so the two share a row that looks like one. *@
+        <div class="@Cn.Of("flex items-center rounded-xl transition-all duration-150 hover:bg-muted", (Item.Href is not null, "pr-1"), (Highlighted, "bg-primary/12")).Value">
+            @if (Item.Href is null)
+            {
+                <button type="button" class="@RowClass" aria-expanded="@WaxAria.Bool(_open)" aria-controls="@_id" @onclick="Toggle">
+                    @Content
+                    @Chevron
+                </button>
+            }
+            else
+            {
+                <a href="@Item.Href" class="@RowClass" aria-current="@(_active && !_childActive ? "page" : null)" @onclick="() => _open = true">
+                    @Content
+                </a>
+                <button type="button"
+                        class="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg"
+                        aria-label="@Item.Label"
+                        aria-expanded="@WaxAria.Bool(_open)"
+                        aria-controls="@_id"
+                        @onclick="Toggle">
+                    @Chevron
+                </button>
+            }
+        </div>
+        @* The height animates like in WaxAccordion; inert keeps hidden links out of the tab order. *@
+        <div id="@_id" class="@(_open ? "wax-accordion-body wax-accordion-open" : "wax-accordion-body")" inert="@(!_open)">
+            <div>
+                <ul class="m-0 ml-5 list-none space-y-0.5 border-l border-border py-1 pl-2">
+                    @foreach (var (key, child) in Keyed(Children))
+                    {
+                        <WaxSidebarNode @key="key" Item="child" Address="@Address" Nested="true" ItemClass="@ItemClass" />
+                    }
+                </ul>
+            </div>
+        </div>
+    }
+</li>
+
+@code {
+    private readonly string _id = $"wax-sidebar-{Guid.NewGuid():N}";
+    private bool _open;
+    private bool _active;
+    private bool _childActive;
+    private bool? _wasHere;
+
+    [Inject] private NavigationManager Navigation { get; set; } = null!;
+
+    [Parameter, EditorRequired] public WaxSidebarItem Item { get; set; } = null!;
+
+    /// <summary>The absolute URL of the current page.</summary>
+    [Parameter, EditorRequired] public string Address { get; set; } = string.Empty;
+
+    /// <summary>The link is under another one.</summary>
+    [Parameter] public bool Nested { get; set; }
+
+    [Parameter] public string ItemClass { get; set; } = string.Empty;
+
+    private IReadOnlyList<WaxSidebarItem> Children => Item.Items ?? [];
+
+    // While the current link is hidden, the one above it stands in for it.
+    private bool Highlighted => _childActive ? !_open : _active;
+
+    protected override void OnParametersSet()
+    {
+        _active = IsActive(Item);
+        _childActive = Children.Any(IsHere);
+
+        // Opens when the current page moves in and closes when it leaves; in between, the user decides.
+        var here = _active || _childActive;
+        if (here == _wasHere) return;
+        _wasHere = here;
+        _open = here || Item.Expanded;
+    }
+
+    private void Toggle() => _open = !_open;
+
+    private bool IsHere(WaxSidebarItem item) => IsActive(item) || (item.Items?.Any(IsHere) ?? false);
+
+    // Same rules as NavLink: All = same path; Prefix = same path or a sub-path (segment boundary, not a substring).
+    private bool IsActive(WaxSidebarItem item)
+    {
+        if (item.Href is null) return false;
+        var target = StripQueryAndFragment(Navigation.ToAbsoluteUri(item.Href).AbsoluteUri);
+        var current = StripQueryAndFragment(Address);
+
+        if (string.Equals(current, target, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(current + "/", target, StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
+        return item.Match == NavLinkMatch.Prefix
+            && current.StartsWith(target, StringComparison.OrdinalIgnoreCase)
+            && (target.EndsWith('/') || current[target.Length] == '/');
+    }
+
+    private static string StripQueryAndFragment(string uri)
+    {
+        var end = uri.IndexOfAny(['?', '#']);
+        return end < 0 ? uri : uri[..end];
+    }
+
+    /// <summary>
+    /// Keys that keep a link's open state when others are added or removed. Links that look the same are
+    /// numbered, because Blazor doesn't allow a key twice.
+    /// </summary>
+    internal static IEnumerable<(object Key, WaxSidebarItem Item)> Keyed(IEnumerable<WaxSidebarItem> items)
+    {
+        var seen = new Dictionary<(string?, string), int>();
+        foreach (var item in items)
+        {
+            var name = (item.Href, item.Label);
+            var number = seen.GetValueOrDefault(name);
+            seen[name] = number + 1;
+            yield return ((name, number), item);
+        }
+    }
+
+    private RenderFragment Content => @<text>
+        @if (Item.Leading is not null)
+        {
+            @Item.Leading
+        }
+        else if (Item.Icon is not null)
+        {
+            <LucideIcon Name="@Item.Icon" Size="@(Nested ? 14 : 15)" ClassName="@Cn.Of("shrink-0", (Highlighted, "text-primary", "text-muted-foreground")).Value" />
+        }
+        <span class="min-w-0 flex-1 truncate" title="@Item.Label">@Item.Label</span>
+    </text>;
+
+    private RenderFragment Chevron =>
+        @<LucideIcon Name="chevron-right" Size="14" ClassName="@Cn.Of("shrink-0 text-muted-foreground transition-transform duration-200", (_open, "rotate-90")).Value" />;
+
+    private string RowClass => Cn.Of(
+        "flex w-full min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-normal no-underline transition-all duration-150",
+        (Nested, "py-1.5"),
+        (Highlighted, "font-semibold text-primary", Nested ? "text-muted-foreground hover:text-foreground" : "text-foreground"),
+        (_childActive, "font-semibold"),
+        (Children.Count == 0, Highlighted ? "bg-primary/12" : "hover:bg-muted"),
+        ItemClass).Value;
+}

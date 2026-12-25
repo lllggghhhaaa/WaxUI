@@ -57,10 +57,8 @@
         </p>
         <CodeBlock Language="csharp" Code="@Snippet5" />
         <p class="text-sm text-muted-foreground mt-4">
-            On .NET 11 the static-web-assets compression pass rejects Khamsin's registration. Set
-            <code class="bg-muted px-1 rounded-[0.25rem]">KhamsinRegisterStaticWebAsset</code> to
-            <code class="bg-muted px-1 rounded-[0.25rem]">false</code> and use the endpoint. The
-            WaxUI docs app does exactly that.
+            Prefer the static web asset where you can: the build compresses it, while the endpoint sends
+            the file uncompressed. The WaxUI docs app links the static web asset.
         </p>
     </div>
 

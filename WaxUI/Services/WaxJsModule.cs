@@ -68,6 +68,12 @@ internal sealed partial class WaxJsModule
 #pragma warning restore BL0016
     }
 
+    /// <summary>
+    /// Only imports the module, for scripts that find their elements by attribute. Unlike calling an
+    /// export, it costs nothing once any component on the page has done it.
+    /// </summary>
+    public Task LoadAsync() => LoadModuleAsync();
+
     /// <summary>Invokes a module export; returns <c>default</c> when the call cannot run.</summary>
     public async Task<T?> InvokeAsync<T>(string identifier, params object?[] args)
     {

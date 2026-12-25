@@ -1,16 +1,16 @@
+@using System.Globalization
 @using Microsoft.JSInterop
 @using WaxUI.Popover
 @using WaxUI.Services
 @using WaxUI.Utils
 
 @inherits WaxComponent
-@implements IAsyncDisposable
 @inject IJSRuntime Js
 
 @* `hidden` is constant here and toggled by Scripts/tooltip.ts, so hovering never reaches .NET. *@
 <span class="inline-flex max-w-full" style="@Style" @attributes="AdditionalAttributes">
-    <span class="inline-flex min-w-0" @ref="_triggerRef">@ChildContent</span>
-    <span @ref="_panelRef" id="@_panelId" role="tooltip" class="@PanelClass" hidden>
+    <span class="inline-flex min-w-0" data-wax-tooltip="@Options">@ChildContent</span>
+    <span id="@_panelId" role="tooltip" class="@PanelClass" hidden>
         @if (TooltipContent is not null)
         {
             @TooltipContent
@@ -24,10 +24,6 @@
 
 @code {
     private readonly string _panelId = $"wax-tooltip-{Guid.NewGuid():N}";
-    private ElementReference _triggerRef;
-    private ElementReference _panelRef;
-    private WaxJsModule? _js;
-    private SyncOptions? _synced;
 
     /// <summary>The element the tooltip describes. Keyboard users only reach it when it is focusable.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
@@ -55,29 +51,14 @@
         WaxMotion.PanelEnter,
         Class).Value;
 
+    // Read by the script; without it the element is an ordinary one.
+    private string? Options => Disabled || (TooltipContent is null && string.IsNullOrWhiteSpace(Text))
+        ? null
+        : string.Create(CultureInfo.InvariantCulture, $"{Placement.ToPlacementName()} {Offset} {Delay}");
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        _js ??= new WaxJsModule(Js, WaxModulePaths.Tooltip, InteropLogger, Assets);
-
-        // Only when they changed: the script itself notices when the content does.
-        var options = new SyncOptions(
-            Placement.ToPlacementName(),
-            Offset,
-            Delay,
-            Disabled || (TooltipContent is null && string.IsNullOrWhiteSpace(Text)));
-        if (options == _synced) return;
-
-        _synced = options;
-        var (succeeded, _) = await _js.TryInvokeAsync<object?>("sync", _triggerRef, _panelRef, options);
-        if (!succeeded) _synced = null; // The next render tries again.
-    }
-
-    private sealed record SyncOptions(string Placement, int Offset, int Delay, bool Disabled);
-
-    public async ValueTask DisposeAsync()
-    {
-        if (_js is null) return;
-
-        await _js.InvokeVoidAsync("detach", _panelRef);
+        // Every tooltip on the page shares one import; the script finds them by themselves.
+        if (firstRender) await new WaxJsModule(Js, WaxModulePaths.Tooltip, InteropLogger, Assets).LoadAsync();
     }
 }

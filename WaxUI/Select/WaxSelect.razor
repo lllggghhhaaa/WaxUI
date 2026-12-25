@@ -10,8 +10,12 @@
 
 @typeparam TValue
 
-@* Default actions of the handled keys are prevented by WaxKeyGuard while open (Tab stays free). *@
-<div @ref="_rootRef" class="@WrapperClass" style="@Style"
+@* Default actions of the handled keys are prevented by WaxKeyGuard while open (Tab stays free).
+   The up and down arrows also open the closed list, so they must not scroll the page then either. *@
+<div class="@WrapperClass" style="@Style"
+     data-wax-keys="@($"{WaxKeyGuard.NavigationKeys} Enter {WaxKeyGuard.Space} Escape")"
+     data-wax-keys-when="[aria-haspopup='listbox'][aria-expanded='true']"
+     data-wax-keys-always="ArrowDown ArrowUp"
      @onkeydown="OnKeyDown"
      @onkeydown:stopPropagation="@_open">
     @* Select-only combobox pattern: role=combobox makes aria-activedescendant valid here. *@
@@ -69,17 +73,18 @@
             {
                 var index = i;
                 var option = resolvedOptions[i];
+                var selected = IsSelected(i);
                 <div id="@OptionId(index)"
                      role="option"
-                     aria-selected="@(IsSelected(option) ? "true" : "false")"
+                     aria-selected="@(selected ? "true" : "false")"
                      aria-disabled="@(option.Disabled ? "true" : "false")"
-                     class="@RowClass(option, index)"
+                     class="@RowClass(option, index, selected)"
                      @onclick="() => SelectOption(option)">
                     @if (!string.IsNullOrEmpty(option.Icon))
                     {
                         <LucideIcon Name="@option.Icon"
                                     Size="16"
-                                    ClassName="@RowIconClass(option)" />
+                                    ClassName="@RowIconClass(selected)" />
                     }
 
                     <span class="min-w-0 flex-1">
@@ -97,7 +102,7 @@
                         </span>
                     }
 
-                    @if (IsSelected(option))
+                    @if (selected)
                     {
                         <LucideIcon Name="check" Size="16" ClassName="shrink-0 text-primary" />
                     }
@@ -158,24 +163,15 @@
     private readonly string _id = $"wax-select-{Guid.NewGuid():N}";
     private bool _open;
     private int _highlightedIndex;
-    private ElementReference _rootRef;
     private ElementReference _triggerRef;
     private ElementReference _panelRef;
     private ElementReference _backdropRef;
-    private WaxKeyGuard? _keyGuard;
     private int _revealedIndex = -1;
     private WaxDropdownAnchor? _anchor;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (firstRender)
-        {
-            _keyGuard = new WaxKeyGuard(Js, InteropLogger, Assets);
-            await _keyGuard.AttachAsync(_rootRef, [..WaxKeyGuard.NavigationKeys, "Enter", " ", "Escape"],
-                "[aria-haspopup='listbox'][aria-expanded='true']",
-                // These also open the closed list, so they must not scroll the page then either.
-                always: ["ArrowDown", "ArrowUp"]);
-        }
+        if (firstRender) await WaxKeyGuard.LoadAsync(Js, InteropLogger, Assets);
 
         _anchor ??= new WaxDropdownAnchor(Js, InteropLogger, Assets);
         await _anchor.SyncAsync(_open, _triggerRef, _panelRef, _backdropRef,
@@ -194,11 +190,6 @@
 
     public async ValueTask DisposeAsync()
     {
-        if (_keyGuard is not null)
-        {
-            await _keyGuard.DisposeAsync();
-        }
-
         if (_anchor is not null)
         {
             await _anchor.DisposeAsync();
@@ -214,12 +205,14 @@
     // Options and the selected item are read many times per render; cache them until
     // parameters, the registered children or the value change.
     private IReadOnlyList<WaxSelectOptionItem>? _resolvedCache;
+    private TValue?[]? _valuesCache;
     private WaxSelectOptionItem? _selectedCache;
     private bool _selectedCached;
 
     private void InvalidateOptions()
     {
         _resolvedCache = null;
+        _valuesCache = null;
         _selectedCache = null;
         _selectedCached = false;
     }
@@ -231,8 +224,25 @@
             ? options.ToList()
             : _childOptions.Select(option => option.ToItem()).ToList();
 
-    private bool IsSelected(WaxSelectOptionItem option) =>
-        EqualityComparer<TValue>.Default.Equals(Value, Parse(option.Value));
+    /// <summary>The options' values as TValue, by index; converting them is too slow to repeat on every render.</summary>
+    private TValue?[] OptionValues =>
+        _valuesCache ??= ResolvedOptions.Select(option => Parse(option.Value)).ToArray();
+
+    private bool IsSelected(int index) =>
+        EqualityComparer<TValue>.Default.Equals(Value, OptionValues[index]);
+
+    private int SelectedIndex
+    {
+        get
+        {
+            for (var i = 0; i < ResolvedOptions.Count; i++)
+            {
+                if (IsSelected(i)) return i;
+            }
+
+            return -1;
+        }
+    }
 
     private WaxSelectOptionItem? SelectedOption
     {
@@ -240,7 +250,7 @@
         {
             if (!_selectedCached)
             {
-                _selectedCache = ResolvedOptions.FirstOrDefault(IsSelected);
+                _selectedCache = SelectedIndex is >= 0 and var index ? ResolvedOptions[index] : null;
                 _selectedCached = true;
             }
 
@@ -285,14 +295,14 @@
         "fixed z-[95] m-0 max-h-72 overflow-y-auto rounded-3xl border border-border bg-popover p-2 text-popover-foreground shadow-2xl shadow-black/15",
         WaxMotion.DropdownEnter).Value;
 
-    private string RowClass(WaxSelectOptionItem option, int index) =>
+    private string RowClass(WaxSelectOptionItem option, int index, bool selected) =>
         Cn.Of(
             "flex w-full cursor-pointer select-none items-center gap-3 rounded-2xl px-3 py-2 text-left transition-colors duration-150",
-            IsSelected(option) ? "bg-primary/10" : index == _highlightedIndex ? "bg-muted" : "hover:bg-muted",
+            selected ? "bg-primary/10" : index == _highlightedIndex ? "bg-muted" : "hover:bg-muted",
             option.Disabled ? "pointer-events-none opacity-40" : null).Value;
 
-    private string RowIconClass(WaxSelectOptionItem option) =>
-        Cn.Of(IsSelected(option) ? "shrink-0 text-primary" : "shrink-0 text-muted-foreground").Value;
+    private string RowIconClass(bool selected) =>
+        Cn.Of(selected ? "shrink-0 text-primary" : "shrink-0 text-muted-foreground").Value;
 
     private void ToggleOpen()
     {
@@ -308,14 +318,7 @@
         }
 
         var resolved = ResolvedOptions;
-        var selectedIndex = -1;
-        for (var i = 0; i < resolved.Count; i++)
-        {
-            if (!IsSelected(resolved[i])) continue;
-            
-            selectedIndex = i;
-            break;
-        }
+        var selectedIndex = SelectedIndex;
 
         _highlightedIndex = selectedIndex >= 0 && !resolved[selectedIndex].Disabled
             ? selectedIndex

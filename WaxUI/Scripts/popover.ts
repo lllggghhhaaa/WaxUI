@@ -389,6 +389,20 @@ export function sync(
     return null;
 }
 
+/** Sync for closed popovers rendered together, so a list of them costs one call. An element is
+ *  null when a later render has already removed it. */
+export function syncClosed(popovers: {
+    trigger: HTMLElement | null;
+    panel: HTMLElement | null;
+    arrow: HTMLElement | null;
+    dotnet: WaxPopoverCallback;
+    options: WaxPopoverSyncOptions;
+}[]): void {
+    for (const { trigger, panel, arrow, dotnet, options } of popovers) {
+        if (trigger && panel) sync(trigger, panel, arrow, dotnet, options);
+    }
+}
+
 export function detach(panel: HTMLElement): void {
     const state = states.get(panel);
     if (!state) return;

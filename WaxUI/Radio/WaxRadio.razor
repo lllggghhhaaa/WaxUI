@@ -3,13 +3,12 @@
 @using WaxUI.Utils
 
 @inherits WaxComponent
-@implements IAsyncDisposable
 @inject IJSRuntime Js
 
-<div @ref="_groupRef"
-     class="@GetContainerClass()"
+<div class="@GetContainerClass()"
      style="@Style"
      role="radiogroup"
+     data-wax-keys="@($"{WaxKeyGuard.NavigationKeys} {WaxKeyGuard.Space}")"
      aria-orientation="@(Orientation == WaxRadioOrientation.Horizontal ? "horizontal" : "vertical")"
      @attributes="AdditionalAttributes">
     @for (var i = 0; i < Options.Count; i++)
@@ -65,8 +64,6 @@
     public WaxRadioOrientation Orientation { get; set; } = WaxRadioOrientation.Vertical;
 
     private readonly Dictionary<int, ElementReference> _optionRefs = [];
-    private ElementReference _groupRef;
-    private WaxKeyGuard? _keyGuard;
     private int? _focusIndex;
 
     /// <summary>Roving tabindex: the checked option, else the first enabled one.</summary>
@@ -81,11 +78,7 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (firstRender)
-        {
-            _keyGuard = new WaxKeyGuard(Js, InteropLogger, Assets);
-            await _keyGuard.AttachAsync(_groupRef, [..WaxKeyGuard.NavigationKeys, " "]);
-        }
+        if (firstRender) await WaxKeyGuard.LoadAsync(Js, InteropLogger, Assets);
 
         if (_focusIndex is { } index)
         {
@@ -101,14 +94,6 @@
                     // Element went away between render and focus.
                 }
             }
-        }
-    }
-
-    public async ValueTask DisposeAsync()
-    {
-        if (_keyGuard is not null)
-        {
-            await _keyGuard.DisposeAsync();
         }
     }
 

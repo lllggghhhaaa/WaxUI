@@ -26,6 +26,7 @@ internal static class WaxModulePaths
             : "./" + resolved.TrimStart('/');
     }
 
+    public const string Chart = "./_content/WaxUI/js/chart.g.js";
     public const string ColorPicker = "./_content/WaxUI/js/colorPicker.g.js";
     public const string Dialog = "./_content/WaxUI/js/dialog.g.js";
     public const string Dropzone = "./_content/WaxUI/js/dropzone.g.js";

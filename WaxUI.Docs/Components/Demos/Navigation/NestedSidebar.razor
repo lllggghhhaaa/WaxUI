@@ -1,0 +1,45 @@
+@using WaxUI.Avatar
+@using WaxUI.Navigation
+
+@* As in the example above, the transform keeps the fixed sidebar inside this box. *@
+<div class="relative h-[480px] w-64 overflow-hidden rounded-3xl border border-border" style="transform: translateZ(0);">
+    <WaxSidebar Groups="Groups" NavLabel="Example" />
+</div>
+
+@code {
+    private List<WaxSidebarGroup> Groups =>
+    [
+        new("Projects",
+        [
+            // The current page is under this one, so it is open.
+            new WaxSidebarItem("component", "Web shop")
+            {
+                Leading = Avatar("Web shop"),
+                Items =
+                [
+                    new WaxSidebarItem("component/navigation", "Files", "folder"),
+                    new WaxSidebarItem("component/upload-queue", "Transfers", "upload"),
+                    new WaxSidebarItem("component/input-otp", "Keys", "keyboard"),
+                ],
+            },
+            new WaxSidebarItem("getting-started", "Blog")
+            {
+                Leading = Avatar("Blog"),
+                Items = [new WaxSidebarItem("getting-started", "Files", "folder")],
+            },
+        ])
+        {
+            Action = @<a href="component/dialog" aria-label="New project" title="New project" class="flex h-7 w-7 items-center justify-center rounded-xl text-muted-foreground hover:bg-muted hover:text-foreground"><LucideIcon Name="plus" Size="15" /></a>,
+        },
+        new("Help",
+        [
+            new WaxSidebarItem(null, "Guides", "book-open")
+            {
+                Items = [new WaxSidebarItem("theming", "Theming", "palette"), new WaxSidebarItem("services", "Services", "server")],
+            },
+        ]),
+    ];
+
+    private static RenderFragment Avatar(string name) =>
+        @<WaxAvatar Name="@name" Size="WaxAvatarSize.ExtraSmall" aria-hidden="true" />;
+}

@@ -70,6 +70,7 @@
     private bool _open;
     private bool _lastOpenParam;
     private bool _positioned;
+    private bool _disposed;
     private string? _appliedPlacement;
     private WaxPopoverSyncState? _lastSync;
 
@@ -107,6 +108,22 @@
         if (!firstRender && !_open && syncState == _lastSync) return;
         _lastSync = syncState;
 
+        if (!_open && firstRender)
+        {
+            // Nothing to measure or wait for yet, so popovers rendered together share a call.
+            await WaxPopoverBatch.For(Js).AddAsync(_js, () => _disposed || !ReferenceEquals(_lastSync, syncState)
+                ? null
+                : new
+                {
+                    trigger = _triggerRef,
+                    panel = _panelRef,
+                    arrow = ShowArrow ? _arrowRef : (ElementReference?)null,
+                    dotnet = _dotnetRef,
+                    options = syncState,
+                });
+            return;
+        }
+
         var applied = await _js.InvokeAsync<string?>("sync",
             _triggerRef,
             _panelRef,
@@ -133,7 +150,10 @@
 
     public async ValueTask DisposeAsync()
     {
-        if (_panelRef.Context is not null)
+        _disposed = true;
+
+        // A closed popover only has listeners on its own elements, which go away with them.
+        if (_lastSync is { Open: true } && _panelRef.Context is not null)
         {
             await _js.InvokeAsync<object?>("detach", _panelRef);
         }

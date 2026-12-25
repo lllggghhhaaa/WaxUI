@@ -3,7 +3,7 @@
 @using WaxUI.Slider
 @inherits WaxColorPickerBase
 
-<div @ref="_rootRef" class="@WrapperClass" style="@Style" @attributes="AdditionalAttributes">
+<div class="@WrapperClass" style="@Style" data-wax-keys="Escape" data-wax-keys-when="[aria-expanded='true']" @attributes="AdditionalAttributes">
     @if (Name is { Length: > 0 })
     {
         <input type="hidden" name="@Name" value="@CurrentValue" />
@@ -57,7 +57,7 @@
                 <div @ref="_trackRef"
                      class="@TrackClass"
                      @onpointerdown="OnTrackPointerDownAsync"
-                     @onpointermove="OnTrackPointerMove"
+                     @attributes="TrackMoveAttributes"
                      @onpointerup="OnTrackPointerUpAsync"
                      @onpointercancel="OnTrackPointerUpAsync"
                      @oncontextmenu="OnTrackContextMenuAsync"
@@ -494,6 +494,18 @@
         _draggingTrack = true;
         SetEditing(true);
     }
+
+    // pointermove is only subscribed while dragging, so hovering the track sends no
+    // events over the circuit.
+    private static readonly IReadOnlyDictionary<string, object> NoAttributes = new Dictionary<string, object>();
+    private IReadOnlyDictionary<string, object>? _trackMoveAttributes;
+
+    private IReadOnlyDictionary<string, object> TrackMoveAttributes => _draggingTrack
+        ? _trackMoveAttributes ??= new Dictionary<string, object>
+        {
+            ["onpointermove"] = EventCallback.Factory.Create<PointerEventArgs>(this, OnTrackPointerMove),
+        }
+        : NoAttributes;
 
     private void OnTrackPointerMove(PointerEventArgs e)
     {

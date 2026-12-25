@@ -31,7 +31,8 @@
                 Add <code>&lt;FontMap /&gt;</code> and <code>&lt;ThemePreloader /&gt;</code> to the root component, and render
                 the theme class on <code>&lt;html&gt;</code> from the <code>wax-theme</code> cookie through
                 <code>ThemeCookie</code>. Without the server-rendered class, enhanced navigation replays a classless
-                <code>&lt;html&gt;</code> and the theme flashes on every page change.
+                <code>&lt;html&gt;</code> and the theme flashes on every page change. <code>FontMap</code> loads Google Fonts;
+                at the end of the body it does not hold up the first paint.
             </p>
             <CodeBlock Code="@AppCode" />
             <p class="m-0 text-sm text-muted-foreground">Register the accessor the root component uses:</p>
@@ -85,13 +86,13 @@
         <html lang="en" class="@ThemeClassAttr">
         <head>
             <ThemePreloader />
-            <FontMap />
             <link rel="stylesheet" href="khamsin.css" />
             <HeadOutlet />
         </head>
         <body>
             <Routes />
             <script src="_framework/blazor.web.js"></script>
+            <FontMap />
         </body>
         </html>
 

@@ -32,13 +32,15 @@ dotnet add package Khamsin --version 0.6.0
 
 ```razor
 <link rel="stylesheet" href="khamsin.css" />
-<FontMap />
 <ThemePreloader />
+
+@* At the end of <body>, so Google Fonts do not hold up the first paint. *@
+<FontMap />
 ```
 
 `khamsin.css` contains the theme, Khamsin's preflight, WaxUI's base styles and only the
 utilities the app renders. Blazor Server apps can serve it from an endpoint instead with
-`app.MapKhamsinCss()`.
+`app.MapKhamsinCss()`, but only the static asset is compressed.
 
 ## Usage
 

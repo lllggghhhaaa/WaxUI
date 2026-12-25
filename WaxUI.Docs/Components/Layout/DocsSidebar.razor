@@ -214,7 +214,7 @@
         if (FilteredGroups.FirstOrDefault()?.Items.FirstOrDefault() is { } first)
         {
             _query = string.Empty;
-            Navigation.NavigateTo(first.Href);
+            Navigation.NavigateTo(first.Href!);
         }
     }
 

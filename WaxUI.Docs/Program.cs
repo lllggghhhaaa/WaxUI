@@ -7,7 +7,18 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
-    .AddInteractiveServerComponents();
+    .AddInteractiveServerComponents(options =>
+    {
+        // Each circuit holds a whole page of demos. They have no state worth keeping for long, so
+        // abandoned ones go sooner than the defaults (100 circuits, 3 minutes).
+        options.DisconnectedCircuitMaxRetained = 20;
+        options.DisconnectedCircuitRetentionPeriod = TimeSpan.FromMinutes(1);
+    });
+
+// Static assets are already compressed at build time; this is for the pages. Compressing HTML
+// over HTTPS can leak secrets next to reflected input (BREACH). The docs have no accounts or
+// secrets; don't copy EnableForHttps into an app that does.
+builder.Services.AddResponseCompression(options => options.EnableForHttps = true);
 
 // IHttpContextAccessor is injected in App.razor to SSR the <html> theme class
 // from the wax-theme cookie (see ThemeCookie; without it, Blazor's enhanced
@@ -25,6 +36,8 @@ var app = builder.Build();
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
+    // Not in development, where hot reload injects its script into the uncompressed page.
+    app.UseResponseCompression();
     app.UseExceptionHandler("/Error", createScopeForErrors: true);
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
@@ -36,7 +49,6 @@ app.UseHttpsRedirection();
 app.UseAntiforgery();
 
 app.MapStaticAssets();
-app.MapKhamsinCss();
 
 // Target of the Upload Queue demos: reads the file and throws it away.
 app.MapPut("/demo/upload", async (HttpRequest request, CancellationToken cancellationToken) =>
