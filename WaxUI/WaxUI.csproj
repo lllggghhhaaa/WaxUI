@@ -14,7 +14,7 @@
         <PackageTags>blazor</PackageTags>
         <PackageReadmeFile>README.md</PackageReadmeFile>
         <!-- Version (not just PackageVersion) so the assembly carries it too; the docs read it. -->
-        <Version>2.0.0</Version>
+        <Version>2.0.1</Version>
         <!-- XML docs feed IntelliSense in consuming apps and the docs' API tables. -->
         <GenerateDocumentationFile>true</GenerateDocumentationFile>
         <NoWarn>$(NoWarn);CS1591</NoWarn>
